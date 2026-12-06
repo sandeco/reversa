@@ -6,6 +6,9 @@ Baseado na rubrica em references/evaluation_rubric.md
 Uso:
     python scripts/spec_scorer.py --spec caminho/para/spec.md
     python scripts/spec_scorer.py --spec spec.md --json   # saída em JSON
+
+Exit codes: 0 score >= 65, 1 score abaixo de 65, 2 erro de uso ou de leitura do arquivo.
+Cabeçalhos reconhecidos em português, inglês e espanhol.
 """
 
 import argparse
@@ -15,6 +18,32 @@ import sys
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional
+
+
+EXIT_OK = 0
+EXIT_LOW_SCORE = 1
+EXIT_ERROR = 2
+
+# Cabeçalhos das seções em português, inglês e espanhol (doc_language)
+SEC_SUMMARY = r'^#{1,2}\s+1[\.\s]+(Resum|Summary|Overview)'
+SEC_CONTEXT = r'^#{1,2}\s+2[\.\s]+(Contexto|Context|Background)'
+SEC_GOALS = r'^#{1,2}\s+3[\.\s]+(Goals|Objetivos|Metas)'
+SEC_NON_GOALS = r'^#{1,2}\s+4[\.\s]+(Non.Goals|No.Objetivos|Fora do Escopo|Fuera del? Alcance|Out of Scope)'
+SEC_USERS = r'^#{1,2}\s+5[\.\s]+(Usuári|Usuari|Users?\b|Personas)'
+SEC_REQUIREMENTS = r'^#{1,2}\s+6[\.\s]+(Requisitos|(Functional\s+)?Requirements)'
+SEC_HAPPY_PATH = r'Fluxo Principal|Flujo Principal|Main Flow|Happy Path|6\.2'
+SEC_DEPENDENCIES = r'10[\.\s]+Integra|Dependências|Dependencies|Dependencias'
+SEC_ROLLOUT = r'Rollout|Plano de Lançamento|Launch Plan|Plan de Lanzamiento|Plan de Despliegue|13[\.\s]+'
+SEC_EDGE_CASES = r'^#{1,2}\s+11[\.\s]+(Edge|Casos)|Edge Cases|Casos (Límite|Limite|de Borde)'
+
+
+def configure_stdout():
+    """Força UTF-8 na saída (Windows com stdout em pipe usa cp1252 e quebra nos emojis)."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError, OSError):
+            pass
 
 
 # ─── Estruturas de dados ────────────────────────────────────────────────────
@@ -48,10 +77,14 @@ class SpecReport:
 
 def load_spec(path: str) -> str:
     p = Path(path)
-    if not p.exists():
+    if not p.is_file():
         print(f"❌ Arquivo não encontrado: {path}", file=sys.stderr)
-        sys.exit(1)
-    return p.read_text(encoding="utf-8")
+        sys.exit(EXIT_ERROR)
+    try:
+        return p.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"❌ Não foi possível ler {path}: {exc}", file=sys.stderr)
+        sys.exit(EXIT_ERROR)
 
 
 def has_section(text: str, section_pattern: str) -> bool:
@@ -125,12 +158,12 @@ def score_completude(text: str) -> DimensionScore:
 
     # Seções essenciais (1–6) presentes e com conteúdo
     required_sections = [
-        (r'^#{1,2}\s+1[\.\s]+Resum', "Seção 1 (Resumo)"),
-        (r'^#{1,2}\s+2[\.\s]+Contexto', "Seção 2 (Contexto)"),
-        (r'^#{1,2}\s+3[\.\s]+Goals', "Seção 3 (Goals)"),
-        (r'^#{1,2}\s+4[\.\s]+Non.Goals', "Seção 4 (Non-Goals)"),
-        (r'^#{1,2}\s+5[\.\s]+Usuári', "Seção 5 (Usuários)"),
-        (r'^#{1,2}\s+6[\.\s]+Requisitos', "Seção 6 (Requisitos)"),
+        (SEC_SUMMARY, "Seção 1 (Resumo)"),
+        (SEC_CONTEXT, "Seção 2 (Contexto)"),
+        (SEC_GOALS, "Seção 3 (Goals)"),
+        (SEC_NON_GOALS, "Seção 4 (Non-Goals)"),
+        (SEC_USERS, "Seção 5 (Usuários)"),
+        (SEC_REQUIREMENTS, "Seção 6 (Requisitos)"),
     ]
     present = 0
     for pattern, name in required_sections:
@@ -199,10 +232,10 @@ def score_testabilidade(text: str) -> DimensionScore:
         dim.issues.append(f"⚠️ Termos vagos encontrados: {', '.join(vague[:5])}")
 
     # Fluxo principal (happy path)
-    has_happy_path = has_section(text, r'Fluxo Principal|Happy Path|6\.2')
+    has_happy_path = has_section(text, SEC_HAPPY_PATH)
     if has_happy_path:
         # Verifica se tem pelo menos 3 passos numerados
-        happy_content = section_content(text, r'Fluxo Principal|Happy Path|6\.2')
+        happy_content = section_content(text, SEC_HAPPY_PATH)
         steps = count_pattern(happy_content, r'^\s*\d+\.')
         if steps >= 3:
             score += 8
@@ -214,7 +247,7 @@ def score_testabilidade(text: str) -> DimensionScore:
         dim.issues.append("❌ Fluxo principal (happy path) ausente — essencial para testes")
 
     # Métricas numéricas nos goals
-    goals_content = section_content(text, r'^#{1,2}\s+3[\.\s]+Goals')
+    goals_content = section_content(text, SEC_GOALS)
     if has_numeric_metric(goals_content) or has_numeric_metric(text[:2000]):
         score += 7
         dim.positives.append("✅ Métricas de sucesso numéricas presentes")
@@ -230,7 +263,7 @@ def score_clareza(text: str) -> DimensionScore:
     score = 0
 
     # Open questions sinalizadas
-    open_questions = count_pattern(text, r'⚠️\s*ABERTO:|OQ-\d+')
+    open_questions = count_pattern(text, r'⚠️\s*(ABERTO|ABIERTO|OPEN):|OQ-\d+')
     ambiguities_hidden = count_pattern(text, r'\?.*\?')  # múltiplas interrogações — sinal de dúvida
     if open_questions > 0:
         score += 6
@@ -239,8 +272,8 @@ def score_clareza(text: str) -> DimensionScore:
         dim.issues.append("⚠️ Possíveis ambiguidades não sinalizadas (use ⚠️ ABERTO: ou seção 14)")
 
     # Sujeito claro nos requisitos
-    rf_section = section_content(text, r'^#{1,2}\s+6[\.\s]+Requisitos')
-    subjects = count_pattern(rf_section, r'\b(o sistema|o usuário|a plataforma|the system|the user)\b')
+    rf_section = section_content(text, SEC_REQUIREMENTS)
+    subjects = count_pattern(rf_section, r'\b(o sistema|o usuário|a plataforma|the system|the user|the platform|el sistema|el usuario|la plataforma)\b')
     rf_count = count_rf_items(rf_section)
     if rf_count > 0 and subjects >= rf_count * 0.5:
         score += 6
@@ -270,7 +303,7 @@ def score_escopo(text: str) -> DimensionScore:
     score = 0
 
     # Non-goals úteis
-    ng_section = section_content(text, r'^#{1,2}\s+4[\.\s]+Non.Goals')
+    ng_section = section_content(text, SEC_NON_GOALS)
     ng_count = count_nf_items(text)
     if ng_count >= 3 and has_content(ng_section, 15):
         score += 7
@@ -282,9 +315,9 @@ def score_escopo(text: str) -> DimensionScore:
         dim.issues.append("❌ Non-goals ausentes")
 
     # Dependências mapeadas
-    has_deps = has_section(text, r'10[\.\s]+Integra|Dependências|Dependencies')
+    has_deps = has_section(text, SEC_DEPENDENCIES)
     if has_deps:
-        deps_content = section_content(text, r'10[\.\s]+Integra|Dependências')
+        deps_content = section_content(text, SEC_DEPENDENCIES)
         if has_content(deps_content, 5):
             score += 5
             dim.positives.append("✅ Dependências e integrações mapeadas")
@@ -295,7 +328,7 @@ def score_escopo(text: str) -> DimensionScore:
         dim.issues.append("⚠️ Dependências externas não mapeadas (seção 10)")
 
     # Plano de rollout
-    has_rollout = has_section(text, r'Rollout|Plano de Lançamento|13[\.\s]+')
+    has_rollout = has_section(text, SEC_ROLLOUT)
     if has_rollout:
         score += 3
         dim.positives.append("✅ Plano de rollout/rollback presente")
@@ -311,7 +344,7 @@ def score_edge_cases(text: str) -> DimensionScore:
     score = 0
 
     ec_count = count_ec_items(text)
-    ec_section = section_content(text, r'^#{1,2}\s+11[\.\s]+Edge|Edge Cases')
+    ec_section = section_content(text, SEC_EDGE_CASES)
 
     if ec_count == 0:
         dim.issues.append("❌ CRÍTICO: Nenhum edge case definido — a implementação não saberá como tratar erros")
@@ -338,7 +371,8 @@ def score_edge_cases(text: str) -> DimensionScore:
 
     # Cobertura de falhas externas
     covers_external = bool(re.search(
-        r'(timeout|indisponível|fora do ar|falha|erro\s+\d{3}|retry|fallback)',
+        r'(timeout|indisponível|fora do ar|falha|erro\s+\d{3}|retry|fallback'
+        r'|unavailable|failure|error\s+\d{3}|no disponible|fallo)',
         ec_section, re.IGNORECASE
     ))
     if covers_external:
@@ -460,16 +494,21 @@ def main():
     parser.add_argument("--spec", required=True, help="Caminho para o arquivo .md da spec")
     parser.add_argument("--json", action="store_true", help="Saída em formato JSON")
 
-    args = parser.parse_args()
-    report = build_report(args.spec)
+    configure_stdout()
+    args = parser.parse_args()  # erro de uso: argparse sai com 2
+    try:
+        report = build_report(args.spec)
+    except Exception as exc:
+        print(f"❌ Falha ao avaliar {args.spec}: {exc}", file=sys.stderr)
+        sys.exit(EXIT_ERROR)
 
     if args.json:
         print_json(report)
     else:
         print_report(report)
 
-    # Exit code não-zero se score < 65 (para uso em CI/CD)
-    sys.exit(0 if report.total_score >= 65 else 1)
+    # 0 score >= 65, 1 score abaixo do limiar (para uso em CI/CD), 2 erro
+    sys.exit(EXIT_OK if report.total_score >= 65 else EXIT_LOW_SCORE)
 
 
 if __name__ == "__main__":

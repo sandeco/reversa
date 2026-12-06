@@ -4,8 +4,8 @@ extract_modules.py — Produz modules.json para o Time Reversa Docs.
 
 Esqueleto da Onda 1. Implementação completa na TASK-07.
 
-Schema de saída: ver specs/reversa-docs/design.md, seção
-"JSONs intermediários em assets/data/" → "Schema de modules.json".
+Schema de saída: o JSON que este script grava (nodes de módulo) é a referência
+que o Mapper segue quando roda sem Python.
 
 Uso:
     python extract_modules.py --root . --out _reversa_docs/assets/data/modules.json
@@ -34,7 +34,15 @@ LANG_BY_EXT = {
 }
 
 IGNORED_DIRS = {".git", "node_modules", ".reversa", "_reversa_sdd",
-                "dist", "build", "__pycache__", ".venv", "venv", ".tmp-mkdocs-site"}
+                "dist", "build", "__pycache__", ".venv", "venv", ".tmp-mkdocs-site",
+                # Pastas de engine onde o Reversa instala skills (não são código do projeto)
+                ".claude", ".agents", ".kiro", ".cursor", ".windsurf", ".antigravity",
+                ".opencode", ".hermes", ".cline", ".roo", ".amazonq"}
+
+
+def is_ignored_dir(name: str) -> bool:
+    # _reversa_sdd, _reversa_docs, _reversa_forward etc. (inclusive output_folder customizado com esse prefixo)
+    return name in IGNORED_DIRS or name.startswith("_reversa_")
 
 
 def count_loc(path: Path) -> int:
@@ -47,7 +55,7 @@ def count_loc(path: Path) -> int:
 
 def walk_modules(root: Path):
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in IGNORED_DIRS]
+        dirnames[:] = [d for d in dirnames if not is_ignored_dir(d)]
         for name in filenames:
             ext = Path(name).suffix.lower()
             if ext not in LANG_BY_EXT:

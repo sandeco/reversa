@@ -32,7 +32,7 @@ Tras generar la spec, el agente prepara `.reversa/state.json` y `.reversa/plan.m
 
 ## Entrada
 
-El agente usa una carpeta dedicada: `n8n_json_workflows/`. La carpeta se crea automáticamente en la primera ejecución. Coloque los JSONs exportados de N8N allí. Si hay varios archivos, el agente pregunta cuál procesar.
+El agente usa una carpeta dedicada: `_reversa_n8n/workflows/`. La carpeta se crea automáticamente en la primera ejecución. Coloque los JSONs exportados de N8N allí. Si hay varios archivos, el agente pregunta cuál procesar.
 
 ---
 

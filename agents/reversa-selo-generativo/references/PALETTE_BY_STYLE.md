@@ -1,6 +1,6 @@
 # Paletas por Estilo Visual
 
-Tabela das paletas usadas pelo selo, derivadas do estilo visual escolhido pelo usuário do `/reversa-documentation`.
+Tabela das paletas usadas pelo selo, derivadas do estilo visual escolhido pelo usuário do `/reversa-docs`.
 
 Cada paleta tem 4 campos:
 

@@ -8,9 +8,15 @@ O que o hook bloqueia:
 
 - Qualquer escrita fora das pastas próprias do Reversa quando `allowLegacyEdits` é `false`, ou quando a config está ausente ou inválida (falha segura).
 - Escrita em caminho que não casa com nenhum glob de `allowedPaths` quando `allowLegacyEdits` é `true`.
-- Qualquer escrita do agente em `.reversa/reversa-config.json`: a config só muda pela mão do usuário.
+- Qualquer escrita do agente nos arquivos que configuram o enforcement: `.reversa/reversa-config.json`, `.reversa/hooks/` e `.claude/settings.json` / `.claude/settings.local.json`. Esses arquivos só mudam pela mão do usuário.
+- Escrita fora da raiz do projeto, exceto na pasta temporária do sistema e em `~/.claude`.
 
-As pastas próprias do Reversa continuam sempre graváveis, independentemente da política.
+As pastas próprias do Reversa continuam sempre graváveis, independentemente da política. Se você escolheu uma pasta de specs ou forward diferente do padrão, ela fica registrada em `reversa-config.json` (`outputFolder` / `forwardFolder`), e é de lá que o hook a lê.
+
+### Limites
+
+- O hook cobre as ferramentas de edição de arquivo (`Write`, `Edit`, `MultiEdit`, `NotebookEdit`). Comandos de terminal (`Bash`) não passam por ele. Para fechar esse caminho, restrinja o Bash nas permissões do Claude Code (`permissions.deny` / `permissions.ask` no `.claude/settings.json`).
+- É uma proteção contra escrita acidental, não um isolamento de segurança. Para isolamento real, rode o agente em container ou sandbox.
 
 ### Instalação (passo manual)
 
@@ -25,7 +31,7 @@ Adicione ao `.claude/settings.json` do projeto (crie o arquivo se não existir, 
         "hooks": [
           {
             "type": "command",
-            "command": "node .reversa/hooks/check-legacy-policy.mjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.reversa/hooks/check-legacy-policy.mjs\""
           }
         ]
       }

@@ -24,6 +24,8 @@ Decidir, regra por regra, o que migra para o sistema novo, o que descarta e o qu
 
 ## Pré-requisitos
 
+Leia `output_folder` em `.reversa/state.json` (padrão `_reversa_sdd`). Use o valor real onde este texto e os templates em `references/` mencionarem `_reversa_sdd/`.
+
 - `_reversa_sdd/migration/migration_brief.md` existe.
 - `_reversa_sdd/migration/paradigm_decision.md` existe (Paradigm Advisor já rodou).
 

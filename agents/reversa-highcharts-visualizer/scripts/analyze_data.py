@@ -19,6 +19,13 @@ import argparse
 import re
 from pathlib import Path
 
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except AttributeError:
+        pass
+
 
 def is_temporal(values: list) -> bool:
     """Detecta se uma lista de valores parece ser temporal."""
@@ -43,10 +50,11 @@ def is_temporal(values: list) -> bool:
 
 
 def analyze_series(values: list) -> dict:
-    """Analisa uma série de valores numéricos."""
+    """Analisa uma série de valores numéricos. Valores None (ausentes ou ilegíveis) são ignorados."""
     nums = [v for v in values if isinstance(v, (int, float)) and v is not None]
+    missing = sum(1 for v in values if v is None)
     if not nums:
-        return {"type": "non_numeric", "count": len(values)}
+        return {"type": "non_numeric", "count": len(values), "missing": missing}
 
     nums.sort()
     n = len(nums)
@@ -57,6 +65,7 @@ def analyze_series(values: list) -> dict:
     return {
         "type": "numeric",
         "count": n,
+        "missing": missing,
         "min": min(nums),
         "max": max(nums),
         "mean": round(mean, 2),
@@ -161,17 +170,27 @@ def main():
     from parse_data import parse_csv, parse_json_data, parse_excel, detect_encoding
 
     path = Path(args.filepath)
+    if not path.exists():
+        print(f"[ERRO] Arquivo não encontrado: {path}", file=sys.stderr)
+        sys.exit(1)
     ext = path.suffix.lower()
 
-    if ext in ('.csv', '.tsv', '.txt'):
-        enc = args.encoding or detect_encoding(str(path))
-        parsed = parse_csv(str(path), encoding=enc)
-    elif ext == '.json':
-        parsed = parse_json_data(str(path))
-    elif ext in ('.xlsx', '.xls'):
-        parsed = parse_excel(str(path), sheet=args.sheet)
-    else:
-        print(f"[ERRO] Formato não suportado: {ext}", file=sys.stderr)
+    try:
+        if ext in ('.csv', '.tsv', '.txt'):
+            enc = args.encoding or detect_encoding(str(path))
+            parsed = parse_csv(str(path), encoding=enc)
+        elif ext == '.json':
+            parsed = parse_json_data(str(path))
+        elif ext in ('.xlsx', '.xls'):
+            parsed = parse_excel(str(path), sheet=args.sheet)
+        else:
+            print(f"[ERRO] Formato não suportado: {ext}", file=sys.stderr)
+            sys.exit(1)
+    except ImportError:
+        print("[ERRO] Para ler Excel instale o openpyxl: pip install openpyxl", file=sys.stderr)
+        sys.exit(1)
+    except Exception as exc:
+        print(f"[ERRO] Não foi possível ler {path.name} ({type(exc).__name__}): {exc}", file=sys.stderr)
         sys.exit(1)
 
     if "error" in parsed:

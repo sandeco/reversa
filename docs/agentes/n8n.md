@@ -32,7 +32,7 @@ After the spec is generated, the agent prepares `.reversa/state.json` and `.reve
 
 ## Input
 
-The agent uses a dedicated input folder: `n8n_json_workflows/`. The folder is created automatically on first run. Drop your N8N workflow JSON exports there. If multiple files are present, the agent will ask which to process.
+The agent uses a dedicated input folder: `_reversa_n8n/workflows/`. The folder is created automatically on first run. Drop your N8N workflow JSON exports there. If multiple files are present, the agent will ask which to process.
 
 ---
 

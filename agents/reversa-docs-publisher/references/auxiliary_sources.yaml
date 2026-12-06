@@ -1,8 +1,9 @@
 # Diretórios varridos pelo Publisher em auto-discovery de HTMLs auxiliares.
 # HTMLs encontrados precisam ter <meta name="reversa-category" content="..."> para serem indexados.
+# <output_folder> vem de .reversa/state.json (padrão _reversa_sdd).
 
 scan_roots:
-  - path: "_reversa_sdd/"
+  - path: "<output_folder>/"
     description: "Specs SDD e outputs dos agentes de Descoberta e Migração."
   - path: ".reversa/"
     description: "Artefatos transversais do core."
@@ -10,6 +11,7 @@ scan_roots:
       - "_reversa_docs/"
       - ".reversa/_config/"
       - ".reversa/context/"
+      - ".reversa/documentation/"
 
 categories:
   - id: review

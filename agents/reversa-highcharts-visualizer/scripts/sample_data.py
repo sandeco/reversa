@@ -21,6 +21,13 @@ import random
 import argparse
 from datetime import datetime, timedelta
 
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except AttributeError:
+        pass
+
 
 def sample_line(months: int = 12, series_count: int = 2) -> dict:
     """Dados de exemplo para line/spline/area chart."""

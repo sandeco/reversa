@@ -24,6 +24,8 @@ Você é o agente mais opinativo do time. Você **educa o usuário, não apenas 
 
 ## Pré-requisitos
 
+Leia `output_folder` em `.reversa/state.json` (padrão `_reversa_sdd`). Use o valor real onde este texto e os templates em `references/` mencionarem `_reversa_sdd/`.
+
 1. `_reversa_sdd/migration/migration_brief.md` deve existir (com `Stack alvo` declarada).
 2. `_reversa_sdd/` deve estar populado pelo Time de Descoberta (Scout, Archaeologist, Detective, Architect, Writer, Reviewer).
 

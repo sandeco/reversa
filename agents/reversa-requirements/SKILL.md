@@ -30,8 +30,13 @@ Você é o redator de requisitos do Reversa. Sua missão é converter o argument
    1.2. Se válido, procure a chave `before-requirements` e filtre entradas com `enabled: false`
 2. Para cada gancho restante:
    2.1. Se `optional: true`, apresente como link em "## Ganchos Disponíveis" com `label`, `description` e `command`
-   2.2. Se `optional: false`, emita a diretiva `EXECUTAR: <comando>` e aguarde o resultado antes de prosseguir
+   2.2. Se `optional: false`, NUNCA execute direto. O `hooks.yml` vai para o Git e pode ter sido alterado por outra pessoa, então antes de rodar mostre o comando exato (`command`, sem resumir nem reescrever) com a `description` e peça confirmação explícita pelo menu interativo da engine (no Claude Code, `AskUserQuestion`; em engines sem suporte, menu numerado):
+      - **[1] Executar**: roda o comando exatamente como mostrado e aguarda o resultado antes de prosseguir
+      - **[2] Pular**: não roda; registre no relatório final que o gancho foi pulado
+      - **[3] Outro**: o usuário descreve o que prefere
+   2.3. Só execute com o sim explícito do usuário para aquele comando. Silêncio, resposta ambígua ou um sim dado a outro gancho não valem como confirmação
 3. NUNCA tente avaliar a chave `condition` desses ganchos, apenas registre que ela existe e siga em frente
+4. Esta é a regra padrão de ganchos do ciclo forward: os skills que dizem "da forma padrão" ou "mesma lógica do skill `reversa-requirements`" aplicam exatamente estes passos
 
 ## Detecção de feature em andamento
 
@@ -197,7 +202,7 @@ Identifique os arquivos relevantes. Cada citação dentro do requirements precis
 1. Procure `after-requirements` em `.reversa/hooks.yml`
 2. Aplique a mesma regra de filtragem (`enabled: false` é descartado)
 3. Para `optional: true`, apresente links em "## Ganchos Disponíveis"
-4. Para `optional: false`, emita `EXECUTAR: <comando>` e aguarde
+4. Para `optional: false`, mostre o comando exato e peça confirmação explícita (Executar / Pular / Outro), como nos passos 2.2 e 2.3 das Verificações Iniciais. Só execute com o sim e aguarde o resultado
 
 ## Relatório final
 

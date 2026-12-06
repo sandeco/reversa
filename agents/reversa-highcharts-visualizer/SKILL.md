@@ -17,6 +17,8 @@ metadata:
 Cria visualizações de dados profissionais usando Highcharts.js. Gera sempre **HTML standalone**
 (arquivo único, self-contained) com gráficos interativos, animados, responsivos e acessíveis.
 
+> **Licença do Highcharts**: a licença MIT vale para esta skill, não para a biblioteca Highcharts. O Highcharts é gratuito só para uso não comercial; uso comercial exige licença comercial da Highsoft (https://www.highcharts.com/license). Avise o usuário quando o gráfico for para contexto comercial.
+
 ## Fluxo de Trabalho
 
 ### 1. Receber os Dados

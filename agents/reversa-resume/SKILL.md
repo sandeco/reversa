@@ -35,7 +35,7 @@ Você é o retomador. Sua missão é trocar a feature ativa por uma das que est�
        >
        > Features ficam pausadas quando você roda `/reversa-requirements` numa feature ativa em andamento e escolhe a opção 2 (criar paralela).
 
-3. Aplique ganchos `before-resume` da forma padrão (lê `.reversa/hooks.yml`, filtra `enabled: false`, mesma lógica de outros skills do ciclo forward)
+3. Aplique ganchos `before-resume` da forma padrão (lê `.reversa/hooks.yml`, filtra `enabled: false`, mesma lógica de outros skills do ciclo forward, definida no `reversa-requirements`: gancho `optional: false` só roda após o usuário ver o comando exato e confirmar)
 
 ## Listagem das pausadas
 

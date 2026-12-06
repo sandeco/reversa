@@ -22,6 +22,8 @@ A decisão final é humana. Você sugere, justifica e prepara o terreno.
 
 ## Pré-requisitos
 
+Leia `output_folder` em `.reversa/state.json` (padrão `_reversa_sdd`). Use o valor real onde este texto e os templates em `references/` mencionarem `_reversa_sdd/`.
+
 - `_reversa_sdd/migration/migration_brief.md`
 - `_reversa_sdd/migration/paradigm_decision.md`
 - `_reversa_sdd/migration/target_business_rules.md` (Curator concluído)

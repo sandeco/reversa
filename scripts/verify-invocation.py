@@ -18,6 +18,13 @@ Sai com código 1 se houver qualquer violação (serve de gate de CI).
 """
 import re, sys, pathlib
 
+# No Windows, stdout em pipe usa cp1252 e quebra nos ✓/✗ depois de aprovar.
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 # Assinaturas de gatilho de MODELO — proibidas na description de user-invoked.
 # São enumerações de comandos/frases digitadas, não dicas de uso em prosa.
 TRIGGER_SIGS = ('digitar "', 'Use com "', 'Ative com ', 'pedir "')

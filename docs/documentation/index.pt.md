@@ -8,7 +8,7 @@ Ative com:
 /reversa-docs
 ```
 
-O orquestrador detecta quais fontes estão disponíveis (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`, código fonte), conduz uma breve entrevista de três perguntas (perfil de leitor, profundidade, estilo visual) e depois executa quatro agentes especialistas em ordem fixa.
+O orquestrador detecta quais fontes estão disponíveis (`_reversa_sdd/`, `<output_folder>/soul.md`, `.reversa/chronicle.md`, código fonte), conduz uma breve entrevista de três perguntas (perfil de leitor, profundidade, estilo visual) e depois executa quatro agentes especialistas em ordem fixa.
 
 ---
 
@@ -55,7 +55,7 @@ Há um checkpoint `CONTINUAR` entre agentes. Use `--auto` para pular a entrevist
 
 ## Onde os artefatos ficam
 
-Tudo é gravado em `_reversa_docs/`. O time **nunca** modifica artefatos do core (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`), apenas lê.
+Tudo é gravado em `_reversa_docs/`. O time **nunca** modifica artefatos do core (`_reversa_sdd/`, `<output_folder>/soul.md`, `.reversa/chronicle.md`), apenas lê.
 
 ```
 _reversa_docs/

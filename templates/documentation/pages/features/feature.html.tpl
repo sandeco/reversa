@@ -3,7 +3,7 @@
   Produtor: reversa-docs-storyteller
   Page ID: feature-<id>
   Categoria reversa: diagram
-  Dados consumidos: _reversa_sdd/<spec>/requirements.md + design.md + tasks.md
+  Dados consumidos: <output_folder>/<spec>/requirements.md + design.md + tasks.md
 
   Padrão: "How a Feature Works" (TL;DR + accordion + snippets em abas).
 

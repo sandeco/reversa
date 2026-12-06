@@ -16,6 +16,10 @@
 
 > Entre o Scout e o Arqueólogo, o Reversa pergunta como você quer organizar as specs (por módulo, caso de uso, endpoint, híbrida, por features ou customizada). A escolha fica persistida em `.reversa/config.toml` na seção `[specs]` e não será reperguntada em execuções futuras. Para reapresentar o menu, remova manualmente a seção.
 
+## Alma do projeto (opcional) 🫀
+
+> Logo após o Scout e a decisão de organização, o Reversa oferece rodar o `/reversa-extract-soul`, que gera `soul.md` com propósito, entidades centrais e decisões fundadoras. É leve, não substitui o Arqueólogo e não precisa ser marcado neste plano.
+
 ## Fase 2: Escavação 🏗️
 
 > O Reversa preenche esta seção com os módulos reais após o Scout concluir o reconhecimento.
@@ -53,7 +57,6 @@
 - [ ] **Visor** — Análise de interface via screenshots
 - [ ] **Data Master** — Análise completa do banco de dados
 - [ ] **Design System** — Extração de tokens de design
-- [ ] **Tracer** — Análise dinâmica (requer sistema acessível)
 
 ---
 

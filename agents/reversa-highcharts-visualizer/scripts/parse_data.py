@@ -14,39 +14,58 @@ Saída:
     JSON com: { categories, series, metadata }
 """
 
+import re
 import sys
 import json
 import argparse
 from pathlib import Path
 
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except AttributeError:
+        pass
+
 
 def detect_encoding(filepath: str) -> str:
-    """Tenta detectar encoding do arquivo."""
-    encodings = ['utf-8', 'utf-8-sig', 'latin1', 'iso-8859-1', 'cp1252']
-    for enc in encodings:
+    """Detecta o encoding lendo o arquivo inteiro: UTF-8 (com ou sem BOM), senão cp1252, senão latin-1."""
+    with open(filepath, 'rb') as f:
+        data = f.read()
+    for enc in ('utf-8-sig', 'cp1252'):
         try:
-            with open(filepath, 'r', encoding=enc) as f:
-                f.read(1000)
+            data.decode(enc)
             return enc
-        except (UnicodeDecodeError, UnicodeError):
+        except UnicodeDecodeError:
             continue
-    return 'utf-8'
+    return 'latin-1'  # decodifica qualquer sequência de bytes
 
 
-def parse_number(value: str) -> float | None:
-    """Converte string para número, tratando formatos BR e US."""
+def parse_number(value, br: bool = False) -> float | None:
+    """Converte valor para número, tratando formatos BR e US. Ausente ou ilegível vira None.
+
+    `1.234` é ambíguo: com br=True (CSV separado por `;`, padrão brasileiro) é
+    milhar; senão é decimal. Mais de um grupo (`1.234.567`) é sempre milhar.
+    """
     if not value or not isinstance(value, str):
         return value if isinstance(value, (int, float)) else None
-    value = value.strip().replace(' ', '')
+    value = value.strip().replace(' ', '').replace(' ', '')
+    # Remover símbolos de moeda antes de olhar os separadores
+    for symbol in ['R$', '$', '€', '£', '%']:
+        value = value.replace(symbol, '')
     # Formato BR: 1.234,56
     if ',' in value and '.' in value and value.rindex(',') > value.rindex('.'):
         value = value.replace('.', '').replace(',', '.')
+    # Formato US: 1,234.56
+    elif ',' in value and '.' in value:
+        value = value.replace(',', '')
     # Formato BR sem milhar: 123,45
-    elif ',' in value and '.' not in value:
+    elif ',' in value:
         value = value.replace(',', '.')
-    # Remover símbolos de moeda
-    for symbol in ['R$', '$', '€', '£', '%']:
-        value = value.replace(symbol, '')
+    # Formato BR só com milhar: 1.234.567 sempre; 1.234 só com br=True
+    elif re.fullmatch(r'-?[1-9]\d{0,2}(\.\d{3}){2,}', value) or (
+            br and re.fullmatch(r'-?[1-9]\d{0,2}\.\d{3}', value)):
+        value = value.replace('.', '')
     try:
         return float(value)
     except ValueError:
@@ -86,10 +105,9 @@ def parse_csv(filepath: str, encoding: str = 'utf-8', delimiter: str = None) -> 
         values = []
         for row in data_rows:
             if col_idx < len(row):
-                val = parse_number(row[col_idx])
-                values.append(val if val is not None else 0)
+                values.append(parse_number(row[col_idx], br=(delimiter == ';')))
             else:
-                values.append(0)
+                values.append(None)
         series.append({
             "name": headers[col_idx],
             "data": values
@@ -124,7 +142,7 @@ def parse_json_data(filepath: str) -> dict:
         categories = [str(item.get(category_key, '')) for item in data]
         series = []
         for key in keys[1:]:
-            values = [parse_number(str(item.get(key, 0))) or 0 for item in data]
+            values = [parse_number(item.get(key)) for item in data]
             series.append({"name": key, "data": values})
         return {
             "categories": categories,
@@ -138,8 +156,8 @@ def parse_json_data(filepath: str) -> dict:
         headers = data[0]
         series = []
         for col_idx in range(1, len(headers)):
-            values = [parse_number(str(row[col_idx])) or 0
-                      for row in data[1:] if col_idx < len(row)]
+            values = [parse_number(row[col_idx]) if col_idx < len(row) else None
+                      for row in data[1:]]
             series.append({"name": str(headers[col_idx]), "data": values})
         return {
             "categories": categories,
@@ -173,12 +191,8 @@ def parse_excel(filepath: str, sheet: str = None) -> dict:
     for col_idx in range(1, len(headers)):
         values = []
         for row in data_rows:
-            val = row[col_idx] if col_idx < len(row) else 0
-            if isinstance(val, (int, float)):
-                values.append(val)
-            else:
-                parsed = parse_number(str(val)) if val else 0
-                values.append(parsed or 0)
+            val = row[col_idx] if col_idx < len(row) else None
+            values.append(parse_number(val))
         series.append({"name": headers[col_idx], "data": values})
 
     return {
@@ -210,15 +224,22 @@ def main():
 
     ext = path.suffix.lower()
 
-    if ext in ('.csv', '.tsv', '.txt'):
-        encoding = args.encoding or detect_encoding(str(path))
-        result = parse_csv(str(path), encoding=encoding, delimiter=args.delimiter)
-    elif ext == '.json':
-        result = parse_json_data(str(path))
-    elif ext in ('.xlsx', '.xls'):
-        result = parse_excel(str(path), sheet=args.sheet)
-    else:
-        print(f"[ERRO] Formato não suportado: {ext}", file=sys.stderr)
+    try:
+        if ext in ('.csv', '.tsv', '.txt'):
+            encoding = args.encoding or detect_encoding(str(path))
+            result = parse_csv(str(path), encoding=encoding, delimiter=args.delimiter)
+        elif ext == '.json':
+            result = parse_json_data(str(path))
+        elif ext in ('.xlsx', '.xls'):
+            result = parse_excel(str(path), sheet=args.sheet)
+        else:
+            print(f"[ERRO] Formato não suportado: {ext}", file=sys.stderr)
+            sys.exit(1)
+    except ImportError:
+        print("[ERRO] Para ler Excel instale o openpyxl: pip install openpyxl", file=sys.stderr)
+        sys.exit(1)
+    except Exception as exc:
+        print(f"[ERRO] Não foi possível ler {path.name} ({type(exc).__name__}): {exc}", file=sys.stderr)
         sys.exit(1)
 
     if "error" in result:

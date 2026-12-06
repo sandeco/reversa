@@ -183,4 +183,4 @@ The original extraction artifacts are never edited. The addendum carries a valid
 
 ## Hooks
 
-Each skill applies the matching hook entries from `.reversa/hooks.yml`, in two slots: `before-<stage>` and `after-<stage>` (e.g. `before-plan`, `after-coding`). Hooks marked `optional: true` show up as suggested commands; `optional: false` blocks the skill until executed. The `condition` field is recorded but never auto-evaluated, the user owns that decision.
+Each skill applies the matching hook entries from `.reversa/hooks.yml`, in two slots: `before-<stage>` and `after-<stage>` (e.g. `before-plan`, `after-coding`). Hooks marked `optional: true` show up as suggested commands; `optional: false` shows the exact command and runs only after the user confirms (in autonomous mode, the INICIAR confirmation covers the hooks listed in the pre-check). The `condition` field is recorded but never auto-evaluated, the user owns that decision.

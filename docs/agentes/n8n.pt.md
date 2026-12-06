@@ -32,7 +32,7 @@ Após gerar a spec, o agente prepara `.reversa/state.json` e `.reversa/plan.md` 
 
 ## Entrada
 
-O agente usa uma pasta dedicada: `n8n_json_workflows/`. A pasta é criada automaticamente na primeira execução. Coloque os JSONs exportados do N8N lá. Se houver múltiplos arquivos, o agente pergunta qual processar.
+O agente usa uma pasta dedicada: `_reversa_n8n/workflows/`. A pasta é criada automaticamente na primeira execução. Coloque os JSONs exportados do N8N lá. Se houver múltiplos arquivos, o agente pergunta qual processar.
 
 ---
 

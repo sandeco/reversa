@@ -33,10 +33,10 @@ O advisor decide qual trilha vale (uma ou as duas) e o profile registra como o u
 
 1. Leia `.reversa/state.json`
    1.1. `output_folder`: pasta da extracao reversa (padrao `_reversa_sdd`)
-   1.2. `forward_folder`: pasta das features forward (padrao `_reversa_sdd/forward`)
+   1.2. `forward_folder`: pasta das features forward (padrao `_reversa_forward`)
    1.3. `user_name`: nome para personalizar a saudacao (se ausente, omita o nome na saudacao)
-2. Quando o texto deste skill mencionar `_reversa_sdd/` ou `_reversa_sdd/forward/`, use os valores reais resolvidos do state.json
-3. Se `state.json` nao existir, trate `_reversa_sdd` e `_reversa_sdd/forward` como literais e siga adiante
+2. Quando o texto deste skill mencionar `_reversa_sdd/` ou `_reversa_forward/`, use os valores reais resolvidos do state.json
+3. Se `state.json` nao existir, trate `_reversa_sdd` e `_reversa_forward` como literais e siga adiante
 4. Defina o caminho base `P = <output_folder>/_pricing`
 5. NAO bloqueie se `P` nao existir: isso significa estagio `sem_advisor`. Nao crie a pasta, quem cria e o advisor
 

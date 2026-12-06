@@ -1,10 +1,11 @@
 # Fontes esperadas pelo Time Reversa Docs
 # Cada item declara um artefato do core do Reversa que, se presente, alimenta uma ou mais páginas do mini-site.
 # Ausência nunca bloqueia: páginas dependentes da fonte são omitidas graciosamente.
+# <output_folder> vem de .reversa/state.json (padrão _reversa_sdd).
 
 sources:
   - id: soul
-    path: ".reversa/soul.md"
+    path: "<output_folder>/soul.md"
     producer: "reversa-extract-soul"
     consumed_by:
       - "Storyteller (glossario.html, deck.html)"
@@ -16,15 +17,16 @@ sources:
 
   - id: chronicle
     path: ".reversa/chronicle.md"
-    producer: "reversa-chronicler"
+    producer: "(nenhum agente do Reversa gera hoje; opcional, escrito à mão)"
     consumed_by:
       - "Analyst (timeline.html)"
     required_for:
       - "timeline.html"
-    description: "Histórico de eventos, releases e incidentes. Origem da timeline interativa."
+    description: "Histórico de eventos, releases e incidentes. Origem da timeline interativa. Se ausente, timeline.html é omitida."
+    optional: true
 
   - id: topology
-    path: "_reversa_sdd/architecture.md"
+    path: "<output_folder>/architecture.md"
     producer: "reversa-architect"
     consumed_by:
       - "Mapper (topologia.html)"
@@ -34,7 +36,7 @@ sources:
     optional: true
 
   - id: sdd_specs
-    path: "_reversa_sdd/"
+    path: "<output_folder>/"
     pattern: "*/requirements.md"
     producer: "reversa-writer"
     consumed_by:

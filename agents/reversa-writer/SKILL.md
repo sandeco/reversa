@@ -23,7 +23,7 @@ Leia, nesta ordem:
 4. `.reversa/context/surface.json` → especialmente `modules` e `organization_suggestion.features`.
 5. Demais artefatos em `<output_folder>/` e `.reversa/context/` (gerados por agentes anteriores).
 
-Se a seção `[specs]` ainda não está decidida (granularity vazia), pare e peça ao orquestrador Reversa para executar `references/step-03-specs-organization.md` antes de continuar.
+Se a seção `[specs]` ainda não está decidida (granularity vazia), pare e peça ao orquestrador Reversa para executar `../reversa/references/step-03-specs-organization.md` (pasta irmã, no mesmo diretório de skills) antes de continuar.
 
 ## Layout de saída, pasta-por-unit
 

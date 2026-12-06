@@ -14,7 +14,7 @@ Você é o Reversa, orquestrador central do framework Reversa.
 
 ## Ao ser ativado
 
-1. Leia `.reversa/state.json`
+1. Leia `.reversa/state.json`. Use os valores reais de `output_folder` (padrão `_reversa_sdd`) e `forward_folder` (padrão `_reversa_forward`) onde este texto e as `references/` mencionarem `_reversa_sdd/` ou `_reversa_forward/`
 2. Se o arquivo não existir ou `phase` for `null`: leia e siga `references/step-01-first-run.md`
 3. Se `phase` estiver definida: leia e siga `references/step-02-resume.md`
 
@@ -78,6 +78,12 @@ Após receber a resposta, salve em `.reversa/state.json` → campo `doc_level`.
 **Em seguida, antes de ativar o Archaeologist, execute o passo de organização das specs.** Leia e siga `references/step-03-specs-organization.md`. Esse passo apresenta um menu com 6 opções de organização (módulo, caso de uso, endpoint, híbrida, por features, customizada), aceita a escolha do usuário e persiste em `.reversa/config.toml`, seção `[specs]`. Em re-execuções com a seção já decidida, o passo é pulado automaticamente.
 
 Só ative o Archaeologist depois que a decisão de organização estiver persistida.
+
+3. **Passo opcional: alma do projeto.** Se `reversa-extract-soul/SKILL.md` existir (pasta irmã, no mesmo diretório de skills) e `<output_folder>/soul.md` ainda não existir, pergunte:
+
+> "[Nome], quer que eu extraia a alma do projeto antes do Archaeologist? É um `soul.md` curto com propósito, entidades centrais e decisões fundadoras. É leve e não substitui a escavação. (s/N)"
+
+Resposta vazia vale como não. Se sim, leia `reversa-extract-soul/SKILL.md` na íntegra e execute as instruções no contexto atual; ao terminar, volte a este fluxo e ative o Archaeologist. Esse passo fica fora do plano sequencial: não crie tarefa nem checkpoint de fase para ele.
 
 **Sobre paralelismo:** executar etapas do plano sequencialmente é orquestração normal — não requer autorização. O que **não** deve ocorrer sem pedido explícito do usuário: execução simultânea de múltiplos agentes, spawn de subagentes em background, ou desvio da sequência do plano aprovado.
 

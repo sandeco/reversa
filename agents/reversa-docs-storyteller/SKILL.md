@@ -21,8 +21,8 @@ Terceiro agente do pipeline `/reversa-docs`. **Não exige Analyst nem Cartograph
 
 ## Inputs
 
-- `_reversa_sdd/` (specs por feature)
-- `.reversa/soul.md` (alma do projeto)
+- `<output_folder>/` (specs por feature)
+- `<output_folder>/soul.md` (alma do projeto)
 - `_reversa_docs/.config.json`
 - `_reversa_docs/assets/data/features-index.json` (gerado pelo próprio Storyteller)
 - Skill `reversa-image-prompt-json` (opcional, capas em estilo premium)
@@ -37,9 +37,9 @@ Terceiro agente do pipeline `/reversa-docs`. **Não exige Analyst nem Cartograph
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
+1. Leia `.reversa/state.json` para `user_name`, `chat_language`, `output_folder` (padrão `_reversa_sdd`).
 2. Leia `_reversa_docs/.config.json`. Se ausente, conduza entrevista mínima.
-3. Verifique fontes disponíveis: `soul.md`, `_reversa_sdd/*/requirements.md`.
+3. Verifique fontes disponíveis: `<output_folder>/soul.md`, `<output_folder>/*/requirements.md`.
 4. Storyteller geralmente não usa libs externas pesadas (glossário é HTML puro + JS inline, deck é navegação por setas), mas se algum recurso premium (capa com canvas, slide com chart) for habilitado, garanta vendor disponível em `assets/vendor/` antes (em modo isolado, execute o Passo 0 do Publisher; em modo orquestrado já foi feito na Fase 0).
 
 ## Entrevista mínima
@@ -50,11 +50,11 @@ Pergunta única (estilo visual, mesma do orquestrador). Persiste em `.config.jso
 
 ### 1. Derivar `soul.json`
 
-Se `.reversa/soul.md` existe:
+Se `<output_folder>/soul.md` existe:
 
 ```
-python templates/documentation/scripts/convert_soul.py \
-    --src .reversa/soul.md \
+python .reversa/documentation/scripts/convert_soul.py \
+    --src "<output_folder>/soul.md" \
     --out _reversa_docs/assets/data/soul.json
 ```
 
@@ -65,17 +65,17 @@ Se `soul.md` ausente, **omita** `glossario.html` e registre em `pagesOmitted`.
 ### 2. Derivar `features-index.json`
 
 ```
-python templates/documentation/scripts/list_specs.py \
-    --sdd-root _reversa_sdd \
+python .reversa/documentation/scripts/list_specs.py \
+    --sdd-root "<output_folder>" \
     --out _reversa_docs/assets/data/features-index.json
 ```
 
-Filtra apenas pastas com `requirements.md` presente. Se `_reversa_sdd/` ausente ou vazio, registra `features-index.json` com `specs: []` e omite páginas de feature.
+Filtra apenas pastas com `requirements.md` presente. Se `<output_folder>/` ausente ou vazio, registra `features-index.json` com `specs: []` e omite páginas de feature.
 
 ### 3. Gerar `glossario.html`
 
 1. Carregue `soul.json`.
-2. Estruture os conceitos como cards (use o template `templates/documentation/pages/glossario.html.tpl` como guia).
+2. Estruture os conceitos como cards (use o template `.reversa/documentation/pages/glossario.html.tpl` como guia).
 3. Implemente busca textual cliente-side em JavaScript inline: filtra cards por `term` ou `definition`. **Leia os dados de `window.RV_DATA.glossary`** (injetado pelo Publisher). Sem fetch local: páginas com `fetch("assets/data/...")` quebram via `file://` por CORS.
 4. Âncoras navegáveis: cada card tem `id="concept-<slug>"` para deep-link.
 5. Aplique chassis `viewer.html`:
@@ -115,7 +115,7 @@ Slide deck navegável (setas direita/esquerda + fullscreen) com 6 a 10 slides, a
 
 **Mínimo viável (greenfield com apenas nome de pasta)**: 4 slides (capa, glossário, 1 feature destaque, encerramento). Aceita ainda menos se nada disso houver: capa + encerramento.
 
-**Navegação**: teclas ←/→, botões na nav, e tecla F para fullscreen. Use `templates/documentation/pages/deck.html.tpl`.
+**Navegação**: teclas ←/→, botões na nav, e tecla F para fullscreen. Use `.reversa/documentation/pages/deck.html.tpl`.
 
 **Quando profundidade é "Só features X, Y, Z"** (do `.config.json.interview.depth`): substitua slide 9 por uma sequência de slides, um por feature selecionada.
 
@@ -130,10 +130,10 @@ Para cada spec em `features-index.json` que deve ser renderizada:
    - Caso contrário: todas as specs em `features-index.json`.
 
 2. Para cada spec:
-   - Leia `_reversa_sdd/<id>/requirements.md`, `design.md` (se existir), `tasks.md` (se existir).
+   - Leia `<output_folder>/<id>/requirements.md`, `design.md` (se existir), `tasks.md` (se existir).
    - Extraia: TL;DR (primeiro parágrafo ou seção "Resumo"/"Visão geral"), seções principais como accordion, code snippets em abas (se houver).
-   - Use `templates/documentation/pages/features/feature.html.tpl`.
-   - Aplique chassis com PAGE_ID = `feature-<slug>`, REVERSA_TEMPLATE = "feature".
+   - Use `.reversa/documentation/pages/features/feature.html.tpl`.
+   - Aplique chassis com PAGE_ID = `feature-<slug>`, REVERSA_TEMPLATE = "feature". Como a página fica em `features/`, prefixe com `../` os caminhos relativos do chassis (`../assets/css/style.css`, `../assets/js/data.js`, `../assets/js/nav.js`, `../assets/js/sidebar.js`, `../index.html`).
    - Salve em `_reversa_docs/features/<slug>.html`.
 
 Se nenhuma spec disponível, omita totalmente o diretório `features/` e registre em `pagesOmitted`.
@@ -150,14 +150,14 @@ Se nenhuma spec disponível, omita totalmente o diretório `features/` e registr
 
 ## Diretiva non-destructive
 
-Apenas escreve em `_reversa_docs/`. `soul.md` e `_reversa_sdd/` são lidos sem modificação.
+Apenas escreve em `_reversa_docs/`. `soul.md` e `<output_folder>/` são lidos sem modificação.
 
 ## Tratamento gracioso
 
 | Fonte ausente | Comportamento |
 |---|---|
 | `soul.md` | Omite glossário. Deck pula slides de propósito/entidades/decisões. |
-| `_reversa_sdd/` | Omite todas as `features/<slug>.html` e o slide de feature destaque do deck. |
+| `<output_folder>/` | Omite todas as `features/<slug>.html` e o slide de feature destaque do deck. |
 | Sem nada (greenfield total) | Deck minimal de 2 slides (capa + encerramento). Sem glossário, sem features. |
 | Python indisponível | Parsing inline via Read + regex. |
 | Skill `reversa-image-prompt-json` ausente | Pula geração de capas premium, usa placeholder. Não bloqueia. |
@@ -183,7 +183,7 @@ Apenas escreve em `_reversa_docs/`. `soul.md` e `_reversa_sdd/` são lidos sem m
 ## Regras absolutas
 
 - Nunca escreva fora de `_reversa_docs/`.
-- Nunca modifique `soul.md`, `chronicle.md` ou specs em `_reversa_sdd/`.
+- Nunca modifique `soul.md`, `chronicle.md` ou specs em `<output_folder>/`.
 - Nunca rode varredura de credenciais.
 - Sempre backup antes de sobrescrever.
 - Texto em pt-br, sem travessão.

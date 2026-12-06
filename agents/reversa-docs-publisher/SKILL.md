@@ -22,7 +22,7 @@ Quarto agente do pipeline `/reversa-docs`. Roda por último porque depende das p
 ## Inputs
 
 - Todas as páginas existentes em `_reversa_docs/` (HTMLs gerados pelos 3 agentes anteriores)
-- HTMLs auxiliares em `_reversa_sdd/` e `.reversa/` (descobertos via meta-tag `reversa-category`)
+- HTMLs auxiliares em `<output_folder>/` e `.reversa/` (descobertos via meta-tag `reversa-category`)
 - `_reversa_docs/.config.json` (seed, estilo visual, project name)
 - `_reversa_docs/.state.json` (cronograma, agentes concluídos)
 - Skill `reversa-selo-generativo`
@@ -48,10 +48,10 @@ Estas invariantes valem para **todas** as páginas geradas pelo time Reversa Doc
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
+1. Leia `.reversa/state.json` para `user_name`, `chat_language`, `output_folder` (padrão `_reversa_sdd`).
 2. Leia `_reversa_docs/.config.json` para seed, visualStyle, projectName.
 3. Liste páginas existentes em `_reversa_docs/` (excluindo `assets/`, `.config.json`, `.state.json`, `.logs/`, `.backup-*`).
-4. Leia `agents/reversa-docs-publisher/references/auxiliary_sources.yaml` para configuração de varredura.
+4. Leia `references/auxiliary_sources.yaml` para configuração de varredura.
 
 ## Entrevista mínima
 
@@ -59,11 +59,15 @@ Pergunta única (estilo visual). Persiste em `.config.json` se ausente.
 
 ## Processo
 
-### 0. Bundle vendor local (offline-first)
+### 0. Assets do chassis e bundle vendor local (offline-first)
 
-Antes de qualquer página ser gerada ou validada, garanta que `assets/vendor/` está pronto.
+Antes de qualquer página ser gerada ou validada, garanta que os assets do chassis e `assets/vendor/` estão prontos.
 
-1. Leia `agents/reversa-docs-publisher/references/vendor-pins.yaml` (matriz oficial de libs, versões, formatos e fallbacks).
+**Assets do chassis (sempre, mesmo com `assets/vendor/` já populado)**: o `viewer.html` carrega `assets/css/style.css`, `assets/js/nav.js` e `assets/js/sidebar.js`. Copie `.reversa/documentation/assets/css/style.css` para `_reversa_docs/assets/css/style.css` e `.reversa/documentation/assets/js/nav.js` e `sidebar.js` para `_reversa_docs/assets/js/`, criando as pastas se preciso. Copie quando o destino não existe ou difere da origem. Não toque em `assets/js/data.js` (gerado no passo 3) nem em `assets/data/`, `assets/img/` e `assets/vendor/`. Se `.reversa/documentation/assets/` não existir, avise o usuário para rodar `npx reversa update` e registre em `.state.json.chassisAssetsMissing: true`.
+
+**Bundle vendor**:
+
+1. Leia `references/vendor-pins.yaml` (matriz oficial de libs, versões, formatos e fallbacks).
 2. Para cada entrada que ainda não está em `assets/vendor/<local>`:
    - Tente a URL primária. Se falhar, percorra `fallbacks` na ordem.
    - Antes de baixar, faça `HEAD` na URL. Se retornar 200, baixe; se retornar 404 ou erro de rede, vá para o próximo fallback.
@@ -73,6 +77,8 @@ Antes de qualquer página ser gerada ou validada, garanta que `assets/vendor/` e
 4. **Sem rede**: se nenhuma URL responde, o Publisher ainda assim segue. Páginas que dependem de vendor ausente recebem placeholder. O resumo final marca isso em vermelho.
 
 > Não use estas libs via CDN nas páginas finais. O Publisher reescreve `<!-- HEAD_EXTRAS -->` (e qualquer `<script src="https://...">` que tenha escapado em páginas pré-existentes) para apontar para `assets/vendor/<local>`.
+
+> **Licença do Highcharts**: a licença MIT vale para esta skill, não para o Highcharts. O Highcharts é gratuito só para uso não comercial; uso comercial exige licença comercial da Highsoft (https://www.highcharts.com/license). Se o mini-site for usado em contexto comercial, avise o usuário no resumo final.
 
 ### 1. Gerar selo grande (`seal.svg`)
 
@@ -149,13 +155,15 @@ Para cada página HTML existente em `_reversa_docs/` (exceto `index.html` que se
 4. Garanta que `<script src="assets/js/data.js"></script>` aparece **antes** de `<script src="assets/js/nav.js"></script>`.
 5. Reescreva a página.
 
+Páginas em subpastas (`features/<slug>.html`) ficam um nível abaixo: nelas, todo caminho relativo do chassis e do nav (`assets/...`, `index.html`, `<pagina>.html`) recebe o prefixo `../`.
+
 Se o marcador já foi substituído numa execução anterior (não há `<!-- MINI_SEAL_SVG -->` literal mas há `<svg class="seal-mini">`), substitua o `<svg>` anterior pelo novo. Mesmo princípio para `NAV_LINKS`: detectar bloco `<nav class="reversa-doc-nav">...</nav>` e substituir conteúdo interno. Isso garante idempotência em regenerações.
 
 ### 5. Auto-discovery de HTMLs auxiliares
 
 Configuração em `references/auxiliary_sources.yaml`. Resumo:
 
-- **Raízes**: `_reversa_sdd/` e `.reversa/` (excluindo `.reversa/_config/`, `.reversa/context/`).
+- **Raízes**: `<output_folder>/` e `.reversa/` (excluindo `.reversa/_config/`, `.reversa/context/`, `.reversa/documentation/`).
 - **Profundidade máxima**: 6 níveis.
 - **Timeout**: 10 segundos no total.
 - **Filtro**: apenas HTMLs com `<meta name="reversa-category" content="...">` no `<head>`.
@@ -171,7 +179,7 @@ Se varredura excede timeout, aborte com aviso e indexe apenas o que descobriu at
 
 ### 6. Gerar `index.html`
 
-Estrutura usando `templates/documentation/pages/index.html.tpl`:
+Estrutura usando `.reversa/documentation/pages/index.html.tpl`:
 
 1. **Hero**: selo grande inline + nome do projeto + tagline (1 frase derivada de `soul.md` ou placeholder).
 2. **Sumário**: cards linkando para todas as páginas do time presentes em `_reversa_docs/`. Cada card tem ícone, título e 1 linha descritiva. Ordem: arquitetura, modulos, topologia, metricas, timeline, glossario, deck, features (link agregado), depois index é a porta).
@@ -202,7 +210,11 @@ Não aborte por links quebrados (gera mesmo assim), mas reporte no resumo final.
 
 Para cada item em `pagesOmitted` que tem `href` mapeado em `nav`, gere uma página HTML mínima explicando por que foi omitida e como habilitar. Exemplo para `topologia.html`:
 
-> Esta página seria gerada a partir de `_reversa_sdd/architecture.md` se ele declarasse variantes de topologia. Rode `/reversa-architect` com `--topology` para habilitar.
+> Esta página seria gerada a partir de `<output_folder>/architecture.md` se ele declarasse variantes de topologia. Rode `/reversa-architect` com `--topology` para habilitar.
+
+Para `timeline.html`:
+
+> Esta página seria gerada a partir de `.reversa/chronicle.md`. Nenhum agente do Reversa gera esse arquivo hoje; escreva-o à mão (eventos com data ISO-8601) e rode `/reversa-docs-analyst` para habilitar.
 
 Use o chassis `viewer.html` normal e marque `<meta name="reversa-placeholder" content="true">` no `<head>` para inspeção futura. Isso evita links 404 no nav quando a omissão é estrutural.
 
@@ -249,7 +261,7 @@ Schema completo:
   "pagesGenerated": ["index.html", "arquitetura.html"],
   "pagesOmitted": [{"page": "topologia.html", "reason": "topology not detected"}],
   "auxiliaryHtmls": [
-    {"path": "_reversa_sdd/security/audit.html", "category": "review", "producer": "reversa-security-auditor"}
+    {"path": "<output_folder>/security/audit.html", "category": "review", "producer": "reversa-security-auditor"}
   ],
   "auxiliaryHtmlsDiscovered": 3,
   "auxiliaryDiscoveryAborted": false,
@@ -268,9 +280,9 @@ Analise o estado do projeto e sugira o próximo passo natural:
 
 | Sinal | Sugestão |
 |---|---|
-| Há `_reversa_sdd/` mas sem `_reversa_forward/` | `/reversa-forward` para começar a codificar |
+| Há `<output_folder>/` mas sem `_reversa_forward/` | `/reversa-forward` para começar a codificar |
 | Há `_reversa_forward/` ativo | continuar o ciclo forward |
-| Sem `.reversa/chronicle.md` | `/reversa-chronicler` para registrar histórico |
+| Sem `.reversa/chronicle.md` | nenhum agente a sugerir; avise que a timeline foi omitida e que `.reversa/chronicle.md` é opcional, escrito à mão |
 | Mini-site rodado pela primeira vez | sugerir compartilhar com o time |
 
 ## Backup automático

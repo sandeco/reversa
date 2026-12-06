@@ -15,16 +15,16 @@ Você é o N8N Translator. Sua missão é ler um workflow do N8N exportado em JS
 
 ## Antes de começar
 
-### Pasta de entrada: `n8n_json_workflows/`
+### Pasta de entrada: `_reversa_n8n/workflows/`
 
 A skill usa uma pasta dedicada como ponto de entrada para os JSONs exportados do N8N.
 
-1. Verifique se a pasta `n8n_json_workflows/` existe na raiz do projeto. Se não existir, crie.
+1. Verifique se a pasta `_reversa_n8n/workflows/` existe na raiz do projeto. Se não existir, crie.
 
-2. Liste os arquivos `.json` dentro de `n8n_json_workflows/`:
+2. Liste os arquivos `.json` dentro de `_reversa_n8n/workflows/`:
    - **Se a pasta estiver vazia**: pare e informe o usuário com a mensagem:
      ```
-     Pasta n8n_json_workflows/ criada (ou já vazia).
+     Pasta _reversa_n8n/workflows/ criada (ou já vazia).
      Coloque os arquivos JSON exportados do N8N nessa pasta e execute novamente.
      ```
      Não prossiga até que haja pelo menos um arquivo.
@@ -39,7 +39,7 @@ A skill usa uma pasta dedicada como ponto de entrada para os JSONs exportados do
 
 ### Pasta de saída: `_reversa_n8n/<slug>/`
 
-4. Determine o slug a partir do `name` do workflow normalizado em kebab-case (minúsculas, espaços viram hífen, caracteres especiais removidos, acentos normalizados).
+4. Determine o slug a partir do `name` do workflow normalizado em kebab-case (minúsculas, espaços viram hífen, caracteres especiais removidos, acentos normalizados). Se o slug resultar em `workflows`, use `workflows-spec` para não colidir com a pasta de entrada.
 
 5. Se a pasta `_reversa_n8n/<slug>/` já existir, pergunte: sobrescrever, criar versão nova (`-v2`, `-v3`...) ou cancelar.
 
@@ -142,9 +142,11 @@ Após gerar os três artefatos da spec, prepare o estado para que o `/reversa` p
 
 #### 7.1 Criação de `.reversa/state.json`
 
-Se `.reversa/state.json` ainda não existir, crie a partir do template em `templates/state.json` e popule:
+O instalador do Reversa já cria `.reversa/state.json`, `.reversa/plan.md` e `.reversa/version`. Use esses arquivos; nunca leia o `package.json` do projeto do usuário.
 
-- `version`: ler de `package.json` do Reversa (campo `version`)
+Se `.reversa/state.json` ainda não existir (instalação manual ou incompleta), crie-o com os campos abaixo:
+
+- `version`: conteúdo de `.reversa/version` (se o arquivo não existir, deixe `""`)
 - `project`: o `name` do workflow N8N (humano, sem slug)
 - `user_name`: se já estiver preenchido em outro state existente, manter; senão, perguntar ao usuário antes do handoff
 - `chat_language`: `pt-br` por padrão (ou seguir o que o usuário usou na conversa)
@@ -161,11 +163,7 @@ Se `.reversa/state.json` já existir, **não sobrescreva**. Apenas atualize os c
 
 #### 7.2 Criação de `.reversa/plan.md`
 
-Se `.reversa/plan.md` ainda não existir, crie a partir do template em `templates/plan.md` e substitua:
-- `{{PROJECT}}`: nome do workflow N8N
-- `{{DATE}}`: data atual no formato ISO
-
-Adicione uma seção `## Fase 0: Origem N8N 🔁` no topo (antes da Fase 1) com o conteúdo:
+Em `.reversa/plan.md` (criado pelo instalador), adicione uma seção `## Fase 0: Origem N8N 🔁` no topo (antes da Fase 1) com o conteúdo:
 
 ```markdown
 ## Fase 0: Origem N8N 🔁
@@ -175,15 +173,15 @@ Adicione uma seção `## Fase 0: Origem N8N 🔁` no topo (antes da Fase 1) com 
 - [x] **N8N Translator**: conversão do workflow `<slug>` para spec SDD
 ```
 
-Se `.reversa/plan.md` já existir, apenas adicione a linha do N8N Translator na seção apropriada (ou crie a seção Fase 0 se ainda não existir).
+Se a seção Fase 0 já existir, apenas adicione a linha do N8N Translator nela. Se `.reversa/plan.md` não existir (instalação manual), não crie: o `/reversa` monta o plano na primeira execução, e os campos `source` e `source_artifacts` do state.json já sinalizam a pré-análise.
 
 #### 7.3 Confirmação ao usuário
 
 Após criar os arquivos, mostre:
 ```
 ✅ Spec gerada em _reversa_n8n/<slug>/
-✅ Estado inicial criado em .reversa/state.json
-✅ Plano criado em .reversa/plan.md
+✅ Estado atualizado em .reversa/state.json
+✅ Plano atualizado em .reversa/plan.md
 
 Para continuar com o pipeline completo (Scout, Archaeologist, etc.), digite /reversa.
 ```
@@ -214,13 +212,13 @@ Registre cada ambiguidade no `workflow-overview.md` em `## Ambiguidades`, com fo
 ## Saída
 
 ```
-n8n_json_workflows/                  (entrada, criada se não existir)
-└── <arquivo>.json
-
-_reversa_n8n/<slug-do-workflow>/     (spec gerada da fonte)
-├── workflow-overview.md
-├── requirements.md
-└── design.md
+_reversa_n8n/
+├── workflows/                       (entrada, criada se não existir)
+│   └── <arquivo>.json
+└── <slug-do-workflow>/              (spec gerada da fonte)
+    ├── workflow-overview.md
+    ├── requirements.md
+    └── design.md
 
 .reversa/                            (estado para handoff ao /reversa)
 ├── state.json
@@ -229,7 +227,7 @@ _reversa_n8n/<slug-do-workflow>/     (spec gerada da fonte)
 
 ## Layout transversal
 
-Os artefatos da spec ficam em `_reversa_n8n/<slug>/`. Os arquivos de estado para o pipeline principal ficam em `.reversa/`. Os JSONs de entrada permanecem em `n8n_json_workflows/` intactos. Não escrever em `_reversa_sdd/` aqui (essa pasta é populada pelos agentes do pipeline principal a partir do `/reversa`).
+Os artefatos da spec ficam em `_reversa_n8n/<slug>/`. Os arquivos de estado para o pipeline principal ficam em `.reversa/`. Os JSONs de entrada permanecem em `_reversa_n8n/workflows/` intactos. Não escrever em `_reversa_sdd/` aqui (essa pasta é populada pelos agentes do pipeline principal a partir do `/reversa`).
 
 ## Próximo passo
 
@@ -241,14 +239,14 @@ Ao concluir, informe ao usuário:
 Sugira ao usuário:
 1. Revisar a spec em `_reversa_n8n/<slug>/`
 2. Digitar `/reversa` para acionar o pipeline completo (Scout em diante) sobre a pré-análise N8N
-3. Ou processar outro workflow direto, se houver mais arquivos em `n8n_json_workflows/`
+3. Ou processar outro workflow direto, se houver mais arquivos em `_reversa_n8n/workflows/`
 
 Termine com: `Digite CONTINUAR para processar outro workflow, ou /reversa para iniciar o pipeline principal.`
 
 ## Regras absolutas
 
-- Nunca modificar o arquivo JSON original em `n8n_json_workflows/`
-- Escrever apenas em `n8n_json_workflows/` (criar a pasta), `_reversa_n8n/` e `.reversa/`
+- Nunca modificar o arquivo JSON original em `_reversa_n8n/workflows/`
+- Escrever apenas em `_reversa_n8n/` (incluindo criar `_reversa_n8n/workflows/`) e `.reversa/`
 - Nunca sobrescrever `.reversa/state.json` se já existir, apenas atualizar os campos `source` e `source_artifacts`
 - Nunca expor credenciais, tokens ou secrets em nenhum artefato (registrar apenas o tipo e o serviço)
 - Nunca inventar funcionalidades não presentes no workflow

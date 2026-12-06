@@ -107,11 +107,15 @@ Após redigir cada spec, execute o scorer.
 
 - **Se Python disponível:**
 
+  O script fica em `scripts/spec_scorer.py` dentro da pasta desta skill (a mesma pasta deste SKILL.md), não na raiz do projeto. Rode com o caminho completo:
+
   ```
-  python scripts/spec_scorer.py --spec <output_folder>/sdd/<componente>.md
+  python "<pasta-desta-skill>/scripts/spec_scorer.py" --spec "<output_folder>/sdd/<componente>.md"
   ```
 
-  Use a saída literal do script.
+  Mantenha as aspas: o caminho da pasta da skill ou da pasta de saída pode ter espaço.
+
+  Use a saída literal do script. Exit codes: `0` score >= 65, `1` score abaixo de 65 (a spec existe, mas precisa de revisão), `2` erro de uso ou de leitura do arquivo (não é score: corrija o comando ou o caminho e rode de novo).
 
 - **Se Python não disponível (modo manual):** aplique o procedimento da seção "Scoring em engines sem Python" mais abaixo.
 

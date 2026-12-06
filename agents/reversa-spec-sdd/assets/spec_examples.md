@@ -4,7 +4,7 @@ Estes exemplos usam a feature "Notificações por E-mail" para ilustrar a difere
 
 ---
 
-## ❌ Spec Ruim — Score: 32/100
+## ❌ Spec Ruim (Score: 18/100)
 
 ```markdown
 # Spec: Notificações
@@ -36,7 +36,7 @@ Usar SendGrid ou SES. Talvez usar fila SQS.
 
 ---
 
-## ✅ Spec Boa — Score: 87/100
+## ✅ Spec Boa (Score: 92/100)
 
 ```markdown
 # Spec: Notificações por E-mail — Atividades da Conta
@@ -123,7 +123,7 @@ na pesquisa de churn de Dez/2024.
 
 ---
 
-## 🔶 Spec Média — Score: 63/100
+## 🔶 Spec Média (Score: 31/100)
 
 ```markdown
 # Spec: Login com Google
@@ -151,9 +151,9 @@ Permitir que usuários façam login usando a conta Google deles.
 - Non-goals presentes ✅
 - Edge cases identificados (mas sem resposta) ⚠️
 
-### O que está faltando (-37 pontos):
-- Edge cases sem comportamento definido — "e se?" sem resposta (-10)
-- Nenhum critério de aceite nos requisitos (-7)
-- Seção de segurança ausente (dados OAuth, tokens) (-8)
-- Sem métricas de sucesso (-7)
-- RF-03 "criar sessão" — por quanto tempo? Com quais dados? (-5)
+### O que está faltando (-69 pontos, conforme o `scripts/spec_scorer.py`):
+- Seções sem a numeração do template (`## 1. Resumo`, `## 3. Goals`, `## 6. Requisitos`...) e non-goals sem ID `NG-` (Completude, -17)
+- Sem fluxo principal e sem métricas de sucesso numéricas (Testabilidade, -15)
+- Nenhuma open question sinalizada com `⚠️ ABERTO:` e requisitos fora de uma seção `## 6. Requisitos` reconhecível (Clareza, -12)
+- Non-goals sem ID, dependências não mapeadas e sem plano de rollout (Escopo, -15)
+- Edge cases sem ID `EC-` e sem comportamento definido, "e se?" sem resposta (Edge Cases, -10)

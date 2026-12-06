@@ -2,14 +2,16 @@
 # Ganchos opcionais executados antes ou depois dos skills forward do Reversa.
 #
 # Esquema por gancho:
-#   command:     comando que será sugerido (optional: true) ou exigido (optional: false)
+#   command:     comando que será sugerido (optional: true) ou proposto para execução (optional: false)
 #   description: texto curto exibido ao usuário
 #   enabled:     true | false. Sem esse campo, vale como true.
-#   optional:    true (apresenta link clicável) | false (executa automaticamente e aguarda)
+#   optional:    true (apresenta link clicável) | false (executa após confirmação do usuário e aguarda)
 #
 # Regras:
 #   YAML inválido aqui é tolerado: o skill segue normalmente, apenas sem ganchos.
 #   Não há DSL de condição neste arquivo. Se um gancho não deve rodar, use enabled: false.
+#   Ganchos optional: false nunca rodam sozinhos: o skill mostra o comando exato e só executa com o sim do usuário
+#   (no /reversa-forward-autonomous, o INICIAR confirma os comandos listados na pré-checagem).
 #
 # Por padrão, todos os ganchos chegam vazios. Adicione apenas os que fazem sentido para o seu projeto.
 
@@ -58,3 +60,7 @@ after-sync: []
 # Ganchos do /reversa-principles
 before-principles: []
 after-principles: []
+
+# Ganchos do /reversa-resume
+before-resume: []
+after-resume: []

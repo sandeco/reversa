@@ -19,7 +19,7 @@ Esse agente é deliberadamente leve. Não faz escavação módulo a módulo (iss
 
 ## Posicionamento
 
-Esse skill faz parte do Time de Descoberta (Reversa Core), mas **não entra no plano sequencial automático do orquestrador**. É invocado manualmente pelo usuário com `/reversa-extract-soul`, geralmente logo após o Scout, quando ainda não há tempo para rodar o pipeline completo, ou pontualmente em qualquer momento para ter uma visão executiva do sistema.
+Esse skill faz parte do Time de Descoberta (Reversa Core). O orquestrador `/reversa` o oferece como **passo opcional logo após o Scout** (antes do Archaeologist). Também pode ser invocado manualmente pelo usuário com `/reversa-extract-soul`, geralmente logo após o Scout, quando ainda não há tempo para rodar o pipeline completo, ou pontualmente em qualquer momento para ter uma visão executiva do sistema.
 
 ## Antes de começar
 
@@ -211,6 +211,8 @@ Após salvar `soul.md`, apresente ao usuário um resumo curto:
 > Próximo passo natural: rodar `/reversa-archaeologist` para escavar módulo a módulo, ou `/reversa` para o pipeline completo.
 >
 > Digite **CONTINUAR** para prosseguir com a próxima ação que desejar."
+
+Quando chamado pelo orquestrador `/reversa`, o fluxo continua sozinho a partir daqui: não sugira `/reversa-archaeologist`, apenas apresente o resumo e devolva o controle ao orquestrador. A sugestão de `/reversa-archaeologist` vale só quando o agente é rodado manualmente.
 
 ## Regras absolutas
 

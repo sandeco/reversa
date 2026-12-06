@@ -49,7 +49,7 @@ Se NENHUMA existir, aborte sem escrever nada:
 
 ## Verificações Iniciais
 
-1. Aplique `before-code-express` da forma padrão (leia `.reversa/hooks.yml`, filtre `enabled: false`, ganchos `optional: true` viram link, `optional: false` viram `EXECUTAR: <comando>`; nunca avalie a chave `condition`)
+1. Aplique `before-code-express` da forma padrão (leia `.reversa/hooks.yml`, filtre `enabled: false`, ganchos `optional: true` viram link, `optional: false` só rodam depois que o usuário vê o comando exato e confirma explicitamente, com as opções Executar / Pular / Outro; nunca avalie a chave `condition`). Faça essa pergunta na MESMA mensagem da entrevista, para não gastar um turno só com isso
 2. Leia `.reversa/active-requirements.json` e detecte o estágio físico da feature anterior pelas MESMAS regras do `/reversa-requirements` (artefato físico manda, não o campo `current-stage`)
    2.1. Sem arquivo, JSON inválido, `feature-dir` inexistente, estágio `done` ou `vazio`: siga em frente
    2.2. Estágio `requirements`, `plan` ou `coding-em-progresso`: há feature em andamento, apresente o menu abaixo junto com a entrevista, na MESMA mensagem, para não gastar um turno só com isso
@@ -233,7 +233,7 @@ Esses dois arquivos são a razão de o express ainda ser Reversa e não código 
 
 ## Ganchos Pós-execução
 
-Aplique `after-code-express` da forma padrão.
+Aplique `after-code-express` da forma padrão. Ganchos `optional: false` aqui não rodam sem confirmação: mostre o comando exato de cada um no relatório final, que é a parada do skill, e execute só depois do sim do usuário.
 
 ## Relatório final
 

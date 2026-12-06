@@ -41,11 +41,12 @@ Execute estritamente nesta ordem:
 
 ### Passo 1: Pré-condições
 
-1. Verifique que `_reversa_sdd/` existe.
+1. Leia `output_folder` em `.reversa/state.json` (padrão `_reversa_sdd`). Use o valor real onde este texto, os templates em `references/` e os agentes do time mencionarem `_reversa_sdd/`.
+2. Verifique que `<output_folder>/` existe.
    - Se não: encerre com a mensagem:
-     > "Não encontrei `_reversa_sdd/`. Execute `/reversa` primeiro para gerar as specs do sistema legado."
-2. Carregue a lista de artefatos esperados em `references/expected_legacy_artifacts.yaml` (cópia local da skill).
-3. Para cada artefato `required: true`, verifique presença em `_reversa_sdd/` (considere também aliases declarados).
+     > "Não encontrei `<output_folder>/`. Execute `/reversa` primeiro para gerar as specs do sistema legado."
+3. Carregue a lista de artefatos esperados em `references/expected_legacy_artifacts.yaml` (cópia local da skill).
+4. Para cada artefato `required: true`, verifique presença em `<output_folder>/` (considere também aliases declarados).
    - Se algum faltar: liste todos os faltantes, informe que o pipeline está bloqueado, peça ao usuário rodar `/reversa` novamente, e encerre.
 
 ### Passo 2: Estado e modo

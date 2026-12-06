@@ -45,16 +45,18 @@ Se `user_name` estiver vazio no `state.json`, colete **em um único bloco** (nã
 
 ### 2. Nível de documentação
 
-A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Se `doc_level` já estiver preenchido no `state.json`, pule.
+A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Esta pergunta é sempre feita na entrevista inicial, mesmo com `doc_level` preenchido no `state.json`, porque o template de instalação já traz um valor que o usuário nunca escolheu. Com valor preenchido, mostre o atual e ofereça mantê-lo como primeira opção:
 
-> Qual nível de documentação você quer para este projeto?
+> Nível atual em `state.json`: **[doc_level]**. Qual nível de documentação você quer para este projeto?
+>
+> 0. **Manter [doc_level]** (padrão quando há valor preenchido)
 >
 > 1. **Essencial** (padrão): artefatos principais (code-analysis, domain, architecture, specs SDD). Ideal para projetos simples.
 > 2. **Completo**: diagramas C4, ERD, ADRs, OpenAPI e matrizes de rastreabilidade. Recomendado para a maioria dos projetos.
-> 3. **Detalhado**: máxima profundidade, flowcharts por função, ADRs expandidos, deployment, revisão cruzada obrigatória.
+> 3. **Detalhado**: máxima profundidade, flowcharts por função, ADRs expandidos, deployment, revisão cruzada via Codex oferecida.
 > 4. **Outro**: descreva o que precisa.
 
-Resposta vazia assume `essencial`. Salve em `state.json` → `doc_level`.
+Resposta vazia mantém o valor atual; só sem valor preenchido ela assume `essencial`. Salve em `state.json` → `doc_level`.
 
 ### 3. Organização das specs
 
@@ -77,6 +79,8 @@ Resposta vazia assume `automática`. Guarde a escolha em `state.json` → campo 
 
 ### 4. Lacunas durante a análise
 
+Esta pergunta também é sempre feita na entrevista inicial: o modo autônomo não herda o `answer_mode` do `state.json` (o template de instalação traz `chat`, que pausaria a cada dúvida). Resposta vazia assume a opção 1.
+
 > Se surgirem dúvidas durante a análise (regras ambíguas, código sem contexto), o que prefiro fazer?
 >
 > 1. **Não parar** (padrão do modo autônomo): registro cada dúvida em `<output_folder>/questions.md`, marco 🔴 LACUNA na spec e sigo em frente. Você responde depois.
@@ -97,13 +101,13 @@ Após o INICIAR, salve tudo em `state.json`, atualize `phase` para `"reconhecime
 
 Execute o plano sequencialmente, um agente por vez, exatamente como o `reversa` faz (informar o agente, ler o `SKILL.md` dele e executar no contexto atual, salvar checkpoint, marcar ✅ no `plan.md`, resumo breve). Com estes overrides:
 
-1. **Nenhuma confirmação intermediária.** Não pergunte "podemos começar com o Scout?", não ofereça o checkpoint preventivo de `/clear` + nova sessão, não peça CONTINUAR entre agentes.
+1. **Nenhuma confirmação intermediária.** Não pergunte "podemos começar com o Scout?", não ofereça o checkpoint preventivo de `/clear` + nova sessão, não peça CONTINUAR entre agentes. A pergunta do Reviewer sobre revisão cruzada via Codex também não é feita: o padrão seguro é não enviar as specs a outro provedor, e isso vai para o relatório final.
 2. **Handoff automático.** Os skills dos agentes terminam sugerindo o próximo passo e pedindo "Digite CONTINUAR". Em modo autônomo, o orquestrador é quem responde: prossiga imediatamente para a próxima tarefa do plano, sem esperar o usuário.
 3. **Após o Scout:** expanda a Fase 2 do `plan.md` com uma tarefa por módulo (igual ao fluxo normal). **Não** apresente o menu de `doc_level` (já respondido). Em seguida, persista a organização das specs em `config.toml` seguindo as regras de escrita do `step-03` (atomic write, `scout_suggestion` imutável, non-destructive), usando a resposta da entrevista:
    - `specs_choice = "auto"`: use `organization_suggestion.granularity` do `surface.json`. Se o Scout não tiver produzido sugestão, use `module` e registre aviso no relatório final.
    - Qualquer outro valor: use o valor escolhido (e `custom_folders`, se houver).
 4. **Conflitos que o fluxo normal pergunta viram avisos.** Detecção de estrutura divergente em disco (RF-11) e override em `config.user.toml` (RF-18): aplique o comportamento seguro (criar estrutura nova em paralelo, preservar tudo, manter o override ativo) e acumule o aviso para o relatório final, sem parar.
-5. **Lacunas:** com `answer_mode = "file"`, nenhum agente pergunta no chat. Toda dúvida vai para `<output_folder>/questions.md` com contexto e marcador 🔴 LACUNA na spec correspondente. Com `answer_mode = "chat"`, as pausas de dúvida são permitidas (o usuário escolheu isso).
+5. **Lacunas:** vale a resposta da entrevista (seção 4), nunca um `answer_mode` herdado. Com `answer_mode = "file"`, nenhum agente pergunta no chat. Toda dúvida vai para `<output_folder>/questions.md` com contexto e marcador 🔴 LACUNA na spec correspondente. Com `answer_mode = "chat"`, as pausas de dúvida são permitidas (o usuário escolheu isso).
 6. **Checkpoints continuam obrigatórios.** Salve `state.json` após cada agente, seguindo `checkpoint-guide.md`. O modo autônomo não dispensa a retomabilidade.
 7. **Final do plano:** execute a verificação de regressão semântica (`step-04-regression-check.md`) normalmente.
 
@@ -112,7 +116,7 @@ Execute o plano sequencialmente, um agente por vez, exatamente como o `reversa` 
 Só interrompa a execução nestes casos:
 
 1. **Migração em andamento** detectada na entrevista (seção 0) e o usuário ainda não decidiu.
-2. **`answer_mode = "chat"`**: dúvidas dos agentes pausam, porque o usuário pediu.
+2. **`answer_mode = "chat"` escolhido na entrevista (seção 4)**: dúvidas dos agentes pausam, porque o usuário pediu.
 3. **Erro irrecuperável**: falha de IO, `state.json`/`config.toml` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que o usuário precisa corrigir.
 4. **Risco de violar a regra non-destructive**: qualquer situação em que prosseguir exigiria tocar arquivo fora das pastas do Reversa.
 5. **Estouro de contexto**: salve checkpoint imediatamente e diga:
@@ -124,7 +128,7 @@ Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão 
 
 Se `phase` já estiver definida no `state.json`, esta é uma retomada:
 
-1. Refaça apenas a seção 0 da entrevista (migração em andamento) e as perguntas cujas respostas ainda não estejam persistidas.
+1. Refaça apenas a seção 0 da entrevista (migração em andamento) e as perguntas cujas respostas ainda não estejam persistidas. As seções 2 e 4 não são refeitas: o INICIAR já confirmou `doc_level` e `answer_mode`.
 2. Mostre o resumo de progresso (✅ concluídas, 🔄 atual, ⏳ pendentes) e retome a próxima tarefa pendente do `plan.md` **sem pedir CONTINUAR**.
 3. Não ofereça `/clear` + nova sessão na retomada.
 

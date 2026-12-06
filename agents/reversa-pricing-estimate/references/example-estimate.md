@@ -1,6 +1,6 @@
 # Estimativa de Preco
 
-**Feature:** `_reversa_sdd/forward/042-pagamento-pix`
+**Feature:** `_reversa_forward/042-pagamento-pix`
 **Gerado em:** 2026-05-06 16:42 UTC
 **Versao dos calculos:** Esforco v2.0, Valor v2.0, Mercado v2.0
 

@@ -48,7 +48,7 @@ Regras:
 
 Ao ser ativado, verifique primeiro se há execução em andamento (seção "Retomada"). Senão, monte a entrevista só com o que **ainda não foi respondido**, seja no argumento da invocação, seja em `.reversa/state.json` ou `.reversa/config.toml`.
 
-**Sem entrevista:** se o argumento já identifica a fila e contém "sem entrevista", "use os padrões" ou equivalente (típico de `/goal`), pule as perguntas, aplique os padrões marcados abaixo e dispense a confirmação INICIAR. A pré-checagem continua obrigatória.
+**Sem entrevista:** se o argumento já identifica a fila e contém "sem entrevista", "use os padrões" ou equivalente (típico de `/goal`), pule as perguntas, aplique os padrões marcados abaixo e dispense a confirmação INICIAR. A pré-checagem continua obrigatória. Exceção: se a pré-checagem encontrar ganchos `optional: false` ativos, o INICIAR não é dispensado, porque ele é a confirmação desses ganchos (item 4 da pré-checagem).
 
 Use o menu interativo da engine (no Claude Code, `AskUserQuestion`). Em engines sem suporte, use menus numerados. Toda pergunta de escolha tem opção final "Outro" aberta.
 
@@ -74,15 +74,15 @@ Tudo o que bloquearia a fila no meio do caminho é verificado agora, não na fea
 3. **Política de edição** (se a fila chega ao coding): leia `.reversa/reversa-config.json`.
    - Ausente, inválida ou `allowLegacyEdits: false`: mostre o estado atual e o snippet que o usuário deve salvar (`{"version": 1, "allowLegacyEdits": true, "allowedPaths": [...]}`). Ofereça duas saídas: o usuário edita a config e confirma, ou a fila roda "até o to-do". Não siga para o coding com a política bloqueada.
    - `allowedPaths` preenchido: avise que caminhos fora da lista vão bloquear a feature.
-4. **Ganchos:** leia `.reversa/hooks.yml` e liste os ganchos `optional: false` que vão rodar sozinhos. Os que têm efeito externo (ex. sincronizar com Plane, Jira ou GitHub) aparecem destacados.
+4. **Ganchos (obrigatório, nunca dispensado):** leia `.reversa/hooks.yml` e liste todos os ganchos `optional: false` ativos (sem `enabled: false`) de todas as fases que a fila vai percorrer, com o slot (ex. `before-coding`) e o comando exato de cada um, sem resumir nem reescrever. Os que têm efeito externo (ex. sincronizar com Plane, Jira ou GitHub) aparecem destacados. O INICIAR do usuário vale como a confirmação explícita de exatamente esses comandos. Se o usuário não quiser algum, ele o desliga em `hooks.yml` (`enabled: false`) antes do INICIAR, e a pré-checagem é refeita. Nunca avalie a chave `condition`.
 
-No modo **sem entrevista**, qualquer item pendente da pré-checagem (granularity não decidida, âncora ausente, política bloqueada) interrompe antes de começar, dizendo o que o usuário precisa resolver. Não reduza o alvo por conta própria.
+No modo **sem entrevista**, qualquer item pendente da pré-checagem (granularity não decidida, âncora ausente, política bloqueada) interrompe antes de começar, dizendo o que o usuário precisa resolver. Não reduza o alvo por conta própria. Ganchos `optional: false` ativos também interrompem: mostre a lista do item 4 e peça o INICIAR.
 
 Encerre com:
 
 > "[Nome], fila pronta: [N] features, de [primeira] a [última], indo até [alvo]. A partir daqui não vou mais parar, exceto por necessidade real. Digite **INICIAR** para começar."
 
-Após o INICIAR, grave o checkpoint (seção "Checkpoint") e comece.
+Após o INICIAR, grave o checkpoint (seção "Checkpoint"), incluindo em `confirmed-hooks` a lista exata de ganchos mostrada no item 4, e comece.
 
 ## Execução
 
@@ -111,16 +111,17 @@ Com as etapas opcionais ligadas, rode `reversa-audit` e depois `reversa-quality`
 | `reversa-coding`, deleção de arquivo pré-existente | Não apaga. Registra o arquivo no relatório para o usuário decidir |
 | `reversa-coding`, caminho fora de `allowedPaths` ou ação que falha | Não escreve. A feature fica **bloqueada** com os globs que faltam; aplica a regra de falha da entrevista |
 | `reversa-sync`, ações ainda abertas | Opção 2, aguardar: não gera adendo parcial. A feature fica bloqueada |
-| Gancho `optional: false` ("EXECUTAR e aguarde") | Executa o comando e aguarda, como o `hooks.yml` define. Falha do gancho bloqueia a feature |
+| Gancho `optional: false` confirmado no INICIAR (slot e comando idênticos a uma entrada de `confirmed-hooks`) | Executa o comando e aguarda. Falha do gancho bloqueia a feature |
+| Gancho `optional: false` que apareceu ou mudou depois do INICIAR (não bate com `confirmed-hooks`) | Não executa. Registra em `warnings` e no relatório final, com o slot e o comando |
 | Gancho `optional: true` | Não executa. Lista no relatório final |
 
-Os ganchos `optional: false` rodam mesmo tendo efeito externo porque foram configurados pelo usuário como obrigatórios. Por isso a pré-checagem os mostra antes do INICIAR.
+Os ganchos `optional: false` só rodam porque o usuário viu o comando exato de cada um na pré-checagem e confirmou com o INICIAR. Releia `hooks.yml` antes de cada fase e compare com `confirmed-hooks`: qualquer diferença no comando conta como gancho novo e não roda.
 
 ## Paradas legítimas (lista fechada)
 
 Só interrompa a execução nestes casos:
 
-1. **Pré-checagem pendente:** política de edição bloqueada, âncora ausente ou granularity não decidida, e o usuário ainda não resolveu.
+1. **Pré-checagem pendente:** política de edição bloqueada, âncora ausente ou granularity não decidida, e o usuário ainda não resolveu; ou, no modo sem entrevista, ganchos `optional: false` ativos aguardando o INICIAR.
 2. **Modo "parar e perguntar"** para dúvidas: o clarify pausa, porque o usuário pediu.
 3. **Falha de feature com regra "parar a fila"**: explique a falha, o que foi concluído e o que o usuário precisa corrigir.
 4. **Erro irrecuperável:** falha de IO, `state.json` ou `active-requirements.json` corrompido, pasta sem permissão de escrita.
@@ -144,6 +145,9 @@ Arquivo `.reversa/forward-autonomous.json`, escrito atomicamente (tempfile mais 
     "optional-stages": false,
     "on-failure": "stop | skip"
   },
+  "confirmed-hooks": [
+    { "slot": "<ex. before-coding>", "command": "<comando exato confirmado no INICIAR>" }
+  ],
   "queue": [
     {
       "item": "<NNN-short-name ou descrição da feature nova>",
@@ -164,7 +168,7 @@ O checkpoint só registra progresso. O estágio real de cada feature continua vi
 Se `.reversa/forward-autonomous.json` existir com `status` diferente de `done`:
 
 1. Mostre o progresso (✅ concluídas, 🔄 atual, ⏳ pendentes, ⛔ bloqueadas).
-2. Refaça só a pré-checagem, porque a config pode ter mudado. Não refaça a entrevista.
+2. Refaça só a pré-checagem, porque a config pode ter mudado. Não refaça a entrevista. Ganchos `optional: false` que não batem com `confirmed-hooks` não rodam e vão para o relatório final; a retomada não pede novo INICIAR para eles.
 3. Retome o item atual a partir do estágio físico dele, **sem pedir CONTINUAR**. Um item bloqueado cuja causa foi corrigida (ex. globs adicionados à config) volta para `running`.
 
 Se o usuário passou uma fila nova no argumento, pergunte uma vez se ele quer descartar a execução anterior ou retomá-la. Descartar só reescreve o checkpoint, nunca apaga pasta de feature.
@@ -176,7 +180,7 @@ Ao terminar a fila, grave `status: done` e apresente:
 1. Por feature: estágio final, artefatos gerados e, para as que passaram pelo coding, os arquivos do projeto tocados (do `legacy-impact.md`).
 2. Features bloqueadas ou puladas, com o motivo e o que fazer para destravar.
 3. Premissas assumidas no lugar de `[DÚVIDA]`, apontando os `questions.md` que o usuário deve revisar.
-4. Arquivos que o coding quis apagar e não apagou, ganchos opcionais não executados e demais avisos acumulados.
+4. Arquivos que o coding quis apagar e não apagou, ganchos opcionais não executados, ganchos `optional: false` que apareceram ou mudaram depois do INICIAR (não executados) e demais avisos acumulados.
 5. Próximos passos: revisar o diff, rodar os testes do projeto e, quando a fila foi até o coding, rodar o sync depois.
 
 ## Regra absoluta

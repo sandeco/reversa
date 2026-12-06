@@ -14,6 +14,7 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
   "answer_mode": "chat",
   "doc_level": null,
   "output_folder": "_reversa_sdd",
+  "forward_folder": "_reversa_forward",
   "phase": "reconhecimento",
   "completed": ["reconhecimento"],
   "pending": ["escavacao", "interpretacao", "geracao", "revisao"],
@@ -59,6 +60,7 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
 | `answer_mode` | string | Como o usuário responde às lacunas: `chat` ou `file` |
 | `doc_level` | string \| null | Volume de documentação gerada: `essencial`, `completo` ou `detalhado`. Começa `null` — obrigatório preencher via escolha do usuário após o Scout. |
 | `output_folder` | string | Pasta de saída das specs (padrão: `_reversa_sdd`) |
+| `forward_folder` | string | Pasta do ciclo forward (padrão: `_reversa_forward`) |
 | `phase` | string \| null | Fase atual. `null` = não iniciado |
 | `completed` | string[] | Fases concluídas |
 | `pending` | string[] | Fases pendentes |

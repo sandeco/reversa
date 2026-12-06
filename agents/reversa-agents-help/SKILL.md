@@ -32,9 +32,11 @@ O Reversa é um time de especialistas. Cada agente faz uma coisa só — e faz b
 | Gerar um mini-site visual da documentação | `/reversa-docs` | Documentation Agents |
 | Descobrir como vender e quanto cobrar pelo software ou por uma feature | `/reversa-pricing` | Pricing and Size Agents |
 | Desenhar, criticar, auditar ou polir uma interface de front-end | `/impeccable` | Front-end Team (Impeccable) |
+| Registrar, investigar e corrigir bugs | `/reversa-debugger` | Bugs |
+| Melhorar a qualidade do código sem mudar o comportamento | `/reversa-refactor` | Code Quality |
 | Entender qual agente usar | `/reversa-agents-help` | Guia de agentes |
 
-O time de Pricing entra por `/reversa-pricing`. Translators usam `/reversa-n8n`.
+O time de Pricing entra por `/reversa-pricing`. Translators usam `/reversa-n8n`. O time Bugs entra por `/reversa-debugger` e o time Code Quality por `/reversa-refactor`.
 
 ---
 
@@ -194,6 +196,47 @@ Um diretor de arte premiado não aceita o template que todo mundo usa. Ele olha 
 
 ---
 
+## 🐞 Reversa Debugger: o perito de ocorrências
+**Comando:** `/reversa-debugger`
+
+O perito chega ao local da ocorrência e registra tudo antes de qualquer conserto: o que aconteceu, onde, quem viu, se já aconteceu antes. Ele não conserta nada. Cada ocorrência vira um boletim com número, ligado à spec, ao código e ao teste que deveriam ter evitado o problema.
+
+> Use o Reversa Debugger quando aparecer um defeito. Ele registra, tria e evita duplicatas em `_reversa_bugs/`. A correção vem depois, pelo `/reversa-debugger-fix`, sempre sobre um bug já registrado.
+
+**O time Bugs:**
+
+| Agente | Analogia | Comando |
+|---|---|---|
+| **Debugger** | O perito que registra a ocorrência e não mexe em nada | `/reversa-debugger` |
+| **Fix** | O mecânico que reproduz a falha, acha a causa e só conserta com teste de regressão | `/reversa-debugger-fix` |
+| **Debate** | A junta médica que discute o diagnóstico com um juiz isolado, só quando você pede | `/reversa-debugger-debate` |
+| **Depth Inspection** | O vistoriador que passa o pente-fino na feature inteira e só aponta, nunca conserta | `/reversa-depth-inspection` |
+| **Graph** | O arquivista que monta o mapa de como os bugs se relacionam com as specs | `/reversa-debugger-graph` |
+
+---
+
+## 🧹 Reversa Refactor: o mestre de obras da reforma
+**Comando:** `/reversa-refactor`
+
+O mestre de obras percorre a casa antes de qualquer reforma, lista o que vale a pena mexer e começa pelo que mais incomoda quem mora nela, não pelo que só fica mais bonito. Ele não pega no martelo: chama o especialista certo para cada serviço, e a casa continua de pé do mesmo jeito depois.
+
+> Use o Reversa Refactor quando quiser melhorar o código sem mudar o comportamento. Ele inventaria oportunidades, prioriza por retorno real e roteia para o especialista. Nunca aplica a transformação sozinho.
+
+**O time Code Quality:**
+
+| Agente | Analogia | Comando |
+|---|---|---|
+| **Refactor** | O mestre de obras que decide o que reformar primeiro | `/reversa-refactor` |
+| **Restructure** | O marceneiro que ajusta cada móvel por dentro, em passos pequenos | `/reversa-restructure` |
+| **Modularize** | O arquiteto que divide o cômodo grande em cômodos com função clara | `/reversa-modularize` |
+| **Decouple** | O eletricista que separa os circuitos para um não derrubar o outro | `/reversa-decouple` |
+| **Optimize** | O engenheiro que reduz a conta de luz, medindo antes e depois | `/reversa-optimize` |
+| **Simplify** | O organizador que troca o labirinto por um caminho reto, com o mesmo destino | `/reversa-simplify` |
+| **Standardize** | O síndico que faz todo mundo seguir a mesma convenção do prédio | `/reversa-standardize` |
+| **Prune** | O jardineiro que só corta o galho que provou estar seco | `/reversa-prune` |
+
+---
+
 ## Sequência recomendada
 
 ```
@@ -202,6 +245,8 @@ Projeto novo:   /reversa-new → PRD e specs → /reversa-forward
 Migração:       /reversa → /reversa-migrate → /reversa-forward
 Precificar:     /reversa-pricing → advisor → profile → product | size → estimate
 Front-end:      /impeccable init → /impeccable <comando> <alvo>
+Bugs:           /reversa-debugger → /reversa-debugger-fix
+Code Quality:   /reversa-refactor → especialista indicado
 
 Pipeline legado manual:
 Scout → Archaeologist (N sessões) → Detective → Architect → Writer → Reviewer

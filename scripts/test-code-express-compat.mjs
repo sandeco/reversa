@@ -16,6 +16,11 @@
 // estágio de fato depende desse arquivo. Se ele passar a dar `done`, a razão de
 // o express escrever um roadmap magro deixou de existir e a seção correspondente
 // do SKILL.md pode ser revista.
+//
+// Caso de controle opcional: aponte REVERSA_CONTROL_PROJECT para a pasta de uma
+// feature real gerada pelo ciclo forward completo (ex.:
+// <projeto>/_reversa_forward/001-minha-feature). Sem a variável, o caso é pulado;
+// com a variável apontando para uma pasta que não existe, conta como falha.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -319,15 +324,16 @@ try {
 
   console.log('\n=== controle: feature real do ciclo completo');
   {
-    const real = 'C:\\CHUPA-CABRA\\deepseek-harness\\_reversa_forward\\001-plugin-reconhecimento-de-voz';
-    if (existsSync(real)) {
+    const real = process.env.REVERSA_CONTROL_PROJECT;
+    if (real) check(existsSync(real), `REVERSA_CONTROL_PROJECT existe (${real})`);
+    if (real && existsSync(real)) {
       eq(detectStage(real), 'done', 'a mesma detecção classifica a feature real do pipeline completo');
       const cut = ['investigation.md', 'data-delta.md', 'onboarding.md', 'audit', 'interfaces'];
       const presentes = cut.filter(f => existsSync(join(real, f)));
       eq(presentes.length, cut.length, 'a feature real tem os artefatos que o express corta');
       console.log(`  · o express não escreveria: ${presentes.join(', ')}`);
-    } else {
-      console.log('  · pulado, projeto de controle ausente nesta máquina');
+    } else if (!real) {
+      console.log('  · pulado, defina REVERSA_CONTROL_PROJECT para rodar o controle');
     }
   }
 } finally {

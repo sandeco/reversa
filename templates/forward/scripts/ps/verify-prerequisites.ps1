@@ -1,29 +1,71 @@
 # verify-prerequisites.ps1
 # Helper genérico de pré-condições, chamado pelos skills forward do Reversa.
 # Saída padrão JSON em uma única linha.
+# Pastas lidas de .reversa/state.json (output_folder e forward_folder, padrões _reversa_sdd e _reversa_forward).
 #
 # Uso:
-#   verify-prerequisites.ps1 [-Json] [-Require <campo>] [-Require <campo>] ...
+#   verify-prerequisites.ps1 [-Json] [-Require <campo>[,<campo>...]] [-Require <campo>] ...
+#   Exemplo: powershell -File verify-prerequisites.ps1 -Json -Require active-requirements,feature-dir
 #
 # Campos suportados:
 #   active-requirements, feature-dir, requirements, roadmap, actions, sdd, principles
 #
 # Códigos de saída: 0 ok, 1 faltando algo, 2 uso inválido.
 
-[CmdletBinding()]
 param(
-  [switch]$Json,
-  [string[]]$Require = @()
+  [switch]$Json
 )
 
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 
+# Raiz do projeto: primeira pasta acima do script que contém .reversa\ (fallback: ..\..\..).
 $scriptDir   = Split-Path -Parent $PSCommandPath
-$projectRoot = (Resolve-Path (Join-Path $scriptDir '..\..')).Path
+$projectRoot = $null
+$d = $scriptDir
+while ($d) {
+  if (Test-Path -LiteralPath (Join-Path $d '.reversa') -PathType Container) { $projectRoot = $d; break }
+  $d = Split-Path -Parent $d
+}
+if (-not $projectRoot) { $projectRoot = (Resolve-Path (Join-Path $scriptDir '..\..\..')).Path }
 $reversaDir  = Join-Path $projectRoot '.reversa'
-$sddDir      = Join-Path $projectRoot '_reversa_sdd'
-$forwardDir  = Join-Path $projectRoot '_reversa_forward'
+
+$outputFolder  = '_reversa_sdd'
+$forwardFolder = '_reversa_forward'
+$statePath = Join-Path $reversaDir 'state.json'
+if (Test-Path -LiteralPath $statePath) {
+  try {
+    $state = Get-Content -LiteralPath $statePath -Raw -Encoding utf8 | ConvertFrom-Json
+    if ($state.output_folder)  { $outputFolder  = [string]$state.output_folder }
+    if ($state.forward_folder) { $forwardFolder = [string]$state.forward_folder }
+  } catch { }
+}
+$sddDir      = Join-Path $projectRoot $outputFolder
+$forwardDir  = Join-Path $projectRoot $forwardFolder
 $active      = Join-Path $reversaDir 'active-requirements.json'
+
+# -Require é lido de $args: aceita -Require repetido e lista separada por virgula, tambem sob powershell -File.
+$Require = New-Object System.Collections.Generic.List[string]
+for ($i = 0; $i -lt $args.Count; $i++) {
+  $a = [string]$args[$i]
+  if ($a -ne '-Require') {
+    [Console]::Error.WriteLine("uso invalido: $a")
+    exit 2
+  }
+  $before = $Require.Count
+  if ($i + 1 -lt $args.Count) {
+    $i++
+    foreach ($v in @($args[$i])) {
+      foreach ($part in ([string]$v -split ',')) {
+        if ($part.Trim()) { $Require.Add($part.Trim()) | Out-Null }
+      }
+    }
+  }
+  if ($Require.Count -eq $before) {
+    [Console]::Error.WriteLine('uso invalido: -Require sem valor')
+    exit 2
+  }
+}
 
 $missing  = New-Object System.Collections.Generic.List[string]
 $featureDir = ''
@@ -32,7 +74,7 @@ if (Test-Path -LiteralPath $active) {
   try {
     $payload    = Get-Content -LiteralPath $active -Raw -Encoding utf8 | ConvertFrom-Json
     $rel        = $payload.'feature-dir'
-    if ($rel) { $featureDir = Join-Path $projectRoot $rel }
+    if ($rel) { $featureDir = [System.IO.Path]::GetFullPath((Join-Path $projectRoot (([string]$rel).Replace('\', '/')))) }
   } catch {
     # JSON invalido, deixa featureDir vazio
   }

@@ -435,6 +435,7 @@ npx reversa install      # Install Reversa in the project (all agents)
 npx reversa status       # Show current analysis state
 npx reversa update       # Update everything to the latest version (all agents)
 npx reversa add-engine   # Add support for a new engine
+npx reversa export-diagrams  # Export Mermaid diagrams as SVG/PNG (--format=svg|png --output=<folder>, needs @mermaid-js/mermaid-cli)
 npx reversa uninstall    # Remove Reversa from the project
 ```
 

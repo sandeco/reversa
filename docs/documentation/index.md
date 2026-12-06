@@ -8,7 +8,7 @@ Activate with:
 /reversa-docs
 ```
 
-The orchestrator detects which sources are available (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`, source code), runs a short three-question interview to choose reader profile, depth and visual style, then drives four specialist agents in fixed order.
+The orchestrator detects which sources are available (`_reversa_sdd/`, `<output_folder>/soul.md`, `.reversa/chronicle.md`, source code), runs a short three-question interview to choose reader profile, depth and visual style, then drives four specialist agents in fixed order.
 
 ---
 
@@ -55,7 +55,7 @@ There is a `CONTINUAR` checkpoint between agents. Add `--auto` to skip the inter
 
 ## Where artifacts land
 
-Everything lands under `_reversa_docs/`. The Team **never** modifies core artifacts (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`), it only reads them.
+Everything lands under `_reversa_docs/`. The Team **never** modifies core artifacts (`_reversa_sdd/`, `<output_folder>/soul.md`, `.reversa/chronicle.md`), it only reads them.
 
 ```
 _reversa_docs/

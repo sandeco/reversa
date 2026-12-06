@@ -40,7 +40,7 @@ NÃO bloqueie em nenhum caso. Verifique e prepare a estrutura seguindo as MESMAS
 3. Se a pasta `output_folder` NÃO existe ou está vazia, registre internamente como **greenfield** e:
    3.1. Crie a pasta `<output_folder>/` (criação recursiva, equivalente a `mkdir -p`)
    3.2. Crie também a pasta `<forward_folder>/` se ainda não existir (pelo mesmo método)
-   3.3. NÃO crie nenhum arquivo dentro dessas pastas. Sem `.gitkeep`, sem placeholders. A pasta `output_folder` já está no `.gitignore` (gerenciado pelo installer), criar arquivos só introduziria ruído
+   3.3. NÃO crie nenhum arquivo dentro dessas pastas. Sem `.gitkeep`, sem placeholders. A pasta `output_folder` só está no `.gitignore` se, na instalação, o usuário escolheu adicionar os artefatos ao `.gitignore`; na opção recomendada (versionar com o projeto) ela vai para o Git. Em qualquer caso, criar arquivos só introduziria ruído
    3.4. NÃO altere `.reversa/state.json#created_files` nem `.gitignore`, isso é responsabilidade do installer e do `/reversa` original, não deste skill
    3.5. Comunique ao usuário: "Sem extração reversa neste projeto, vou operar em modo greenfield. Criei `<output_folder>/` e `<forward_folder>/` para que os skills do pipeline possam escrever artefatos quando precisarem. Se quiser ancorar em legado depois, rode `/reversa` a qualquer momento."
 

@@ -27,9 +27,9 @@ O campo `doc_level` do state.json controla o comportamento da revisão:
 
 | Aspecto | essencial | completo | detalhado |
 |---------|-----------|----------|-----------|
-| Revisão cruzada via Codex | não oferece | oferece (opcional) | obrigatória |
+| Revisão cruzada via Codex | não oferece | oferece (opcional) | oferece (recomendada) |
 | `questions.md` | só para 🔴 críticos que bloqueiam reimplementação | todos os 🔴 | todos os 🔴 |
-| `gaps.md` | não (incorpora no confidence-report) | sim | sim com categorização por severidade (crítico/moderado/cosmético) |
+| `gaps.md` | sim (versão mínima: só as lacunas 🔴 restantes, ou "sem lacunas") | sim | sim com categorização por severidade (crítico/moderado/cosmético) |
 | Validação de matrizes | não (pula code-spec e spec-impact) | sim | sim |
 | `confidence-report.md` | sim (simplificado) | sim (completo) | sim (completo) |
 
@@ -41,17 +41,17 @@ Verifique se o plugin do Codex está ativo nesta sessão — ele estará dispon�
 
 **Se o Codex NÃO estiver disponível:** ignore este passo completamente. Não mencione revisão cruzada, não explique o motivo. Vá direto para o Processo de revisão.
 
-**Se o Codex estiver disponível e `doc_level` for `completo`:** pergunte ao usuário:
+**Se o Codex estiver disponível e `doc_level` for `completo` ou `detalhado`:** pergunte SEMPRE ao usuário antes de chamar o Codex, porque o conteúdo das specs vai para outro provedor:
 
-> "[Nome], o plugin do Codex está ativo nesta sessão. Quer que eu chame o Codex para fazer uma revisão independente das specs antes da minha? Isso garante uma segunda opinião de uma LLM diferente da que gerou o código.
+> "[Nome], o plugin do Codex está ativo nesta sessão. Quer que eu chame o Codex para fazer uma revisão independente das specs antes da minha? Isso garante uma segunda opinião de uma LLM diferente da que gerou o código. Atenção: o conteúdo das specs será enviado ao Codex, que é outro provedor.
 >
-> 1. Sim — chamar o Codex agora para revisão cruzada
-> 2. Não — revisar só eu mesmo"
+> 1. Sim, chamar o Codex agora para revisão cruzada
+> 2. Não, revisar só eu mesmo"
+
+Em `detalhado`, marque a opção 1 como recomendada. Em `completo`, nenhuma é recomendada.
 
 Se o usuário escolher **Não**, vá direto para o Processo de revisão.
-Se escolher **Sim**, siga o fluxo abaixo.
-
-**Se o Codex estiver disponível e `doc_level` for `detalhado`:** não pergunte. Execute a revisão cruzada obrigatoriamente antes do processo de revisão.
+Se escolher **Sim**, siga o fluxo abaixo. Sem a resposta do usuário, nunca chame o Codex.
 
 ---
 
@@ -143,8 +143,9 @@ Se houve revisão cruzada, inclua uma seção adicional no relatório:
 - `_reversa_sdd/confidence-report.md` — contagem de 🟢/🟡/🔴 por spec e percentual geral (simplificado se `essencial`)
 - `_reversa_sdd/questions.md` — se `essencial`: apenas lacunas 🔴 que bloqueiam reimplementação; se `completo`/`detalhado`: todos os 🔴
 
+- `_reversa_sdd/gaps.md`: lacunas que permaneceram sem resposta, gerado em todos os níveis porque o `/reversa-migrate` exige esse arquivo. Em `essencial`, versão mínima: só a lista das lacunas 🔴 restantes, ou a linha "Sem lacunas" se não sobrou nenhuma. Em `detalhado`, categorize por severidade (crítico/moderado/cosmético)
+
 **Apenas se `doc_level` for `completo` ou `detalhado`:**
-- `_reversa_sdd/gaps.md` — lacunas que permaneceram sem resposta (se `detalhado`: categorize por severidade: crítico/moderado/cosmético)
 - `_reversa_sdd/cross-review-result.md` — apontamentos do Codex (se revisão cruzada realizada)
 
 Specs nas pastas de unit em `<output_folder>/` são atualizadas in-place com as reclassificações (cada unit tem seus próprios `requirements.md`, `design.md`, `tasks.md`).

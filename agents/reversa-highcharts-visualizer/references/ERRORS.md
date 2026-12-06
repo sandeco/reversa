@@ -20,6 +20,7 @@ Avisar o usuário:
 
 **Ação:** Validar dados com `scripts/parse_data.py` antes de embutir. O script converte automaticamente
 strings numéricas ("1.234,56" → 1234.56) e datas em múltiplos formatos.
+Valores ausentes ou ilegíveis saem como `null` (o Highcharts mostra lacuna, não zero).
 
 ## Módulo CDN não carrega
 

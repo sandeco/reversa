@@ -99,6 +99,7 @@ plugins:
             Strategies: Estratégias
             Brief schema: Schema do brief
             Contributing: Contribuindo
+            Invocation policy: Política de invocação
             Code New Project Agents: Code New Project Agents
             The greenfield agents: Os agentes do greenfield
             Code Forward Agents: Code Forward Agents
@@ -161,6 +162,7 @@ plugins:
             Strategies: Estrategias
             Brief schema: Schema del brief
             Contributing: Contribuir
+            Invocation policy: Política de invocación
             Code New Project Agents: Code New Project Agents
             The greenfield agents: Los agentes del greenfield
             Code Forward Agents: Code Forward Agents
@@ -250,3 +252,4 @@ nav:
   - Generated outputs: saidas/index.md
   - Developing from specs: desenvolvendo-com-specs.md
   - Contributing: contribuindo.md
+  - Invocation policy: invocation-policy.md

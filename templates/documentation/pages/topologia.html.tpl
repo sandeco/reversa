@@ -4,7 +4,7 @@
   Skill invocada: especialista-d3 (modo hierárquico) ou HTML manual
   Page ID: topologia
   Categoria reversa: diagram
-  Dados consumidos: _reversa_sdd/architecture.md (parseado)
+  Dados consumidos: <output_folder>/architecture.md (parseado)
 
   Marcadores:
   - TOPOLOGY_LEGACY: coluna esquerda, topologia detectada do legado

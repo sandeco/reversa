@@ -22,6 +22,8 @@ A tradução visual, hoje, não tem dono no pipeline: o Designer cobre arquitetu
 
 ## Pré-requisitos
 
+Leia `output_folder` em `.reversa/state.json` (padrão `_reversa_sdd`). Use o valor real onde este texto e os templates em `references/` mencionarem `_reversa_sdd/`.
+
 - `_reversa_sdd/migration/migration_brief.md`
 - `_reversa_sdd/migration/paradigm_decision.md`
 - `_reversa_sdd/migration/topology_decision.md` (Designer Fase 1 aprovada)

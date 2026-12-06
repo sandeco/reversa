@@ -3,7 +3,7 @@
   Produtor: reversa-docs-storyteller
   Page ID: glossario
   Categoria reversa: diagram
-  Dados consumidos: assets/data/soul.json (derivado de .reversa/soul.md)
+  Dados consumidos: assets/data/soul.json (derivado de <output_folder>/soul.md)
 
   Marcadores:
   - GLOSSARY_SEARCH: input de busca cliente-side

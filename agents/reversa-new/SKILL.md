@@ -286,7 +286,9 @@ Ao final do coding com todas as ações `[X]`, atualize `stage` para `done` e ex
 2. **Erro irrecuperável:** falha de IO, `state.json` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que corrigir.
 3. **Ação do `reversa-coding` falhou:** a fase para e o problema é relatado, comportamento herdado do coding.
 4. **Risco non-destructive:** qualquer ação que exigiria modificar ou apagar arquivo pré-existente do projeto.
-5. **Estouro de contexto:** salve checkpoint imediatamente e diga:
+5. **Bloqueio pela política de edição:** `.reversa/reversa-config.json` ausente, inválido ou com `allowLegacyEdits: false` faz o `reversa-coding` parar antes da primeira escrita no projeto (seção "Política de edição do legado" do coding). Mostre o estado atual da config e o snippet com `allowLegacyEdits: true` e `allowedPaths` preenchido com os globs das pastas de código que o plano do projeto novo cria, oriente o usuário a salvá-lo e a digitar `/reversa-new` para retomar. Caminho fora de `allowedPaths` também para aqui. NUNCA crie nem edite essa config por conta própria.
+6. **Gancho `optional: false` em `.reversa/hooks.yml`:** pausa para o usuário confirmar o comando exato, pela regra padrão de ganchos do `reversa-requirements`. Sem o sim, o gancho não roda.
+7. **Estouro de contexto:** salve checkpoint imediatamente e diga:
    > "[Nome], vou pausar para preservar o contexto. Tudo salvo. Digite `/reversa-new` em uma nova sessão para retomar de onde paramos."
 
 Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão seguro, registre no relatório final e siga.

@@ -84,6 +84,16 @@ Adiciona suporte a uma engine de IA que não estava presente quando você instal
 
 ---
 
+### `export-diagrams`
+
+```bash
+npx reversa export-diagrams [--format=svg|png] [--output=<pasta>]
+```
+
+Exporta os diagramas Mermaid encontrados na pasta de saída (`_reversa_sdd/` por padrão) como imagens SVG (padrão) ou PNG, gravadas em `<pasta de saída>/diagrams/` ou na pasta de `--output`, que precisa ficar dentro do projeto. Requer `npm install -g @mermaid-js/mermaid-cli`.
+
+---
+
 ### `uninstall`
 
 ```bash

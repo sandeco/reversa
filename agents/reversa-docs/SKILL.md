@@ -28,7 +28,7 @@ Esse skill é o ponto de entrada do Time Reversa Docs. Não substitui nem altera
 
 ## Diretiva non-destructive
 
-Nada fora de `_reversa_docs/` é modificado. Os artefatos do core (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`, código fonte do projeto legado) são apenas lidos.
+Nada fora de `_reversa_docs/` é modificado. Os artefatos do core (`<output_folder>/`, incluindo `<output_folder>/soul.md`, `.reversa/chronicle.md`, código fonte do projeto legado) são apenas lidos.
 
 Se `_reversa_docs/` já existir com conteúdo, leia `.state.json` e ofereça ao usuário as opções de regeneração antes de sobrescrever (ver seção "Regeneração").
 
@@ -50,7 +50,7 @@ Para cada item de `references/expected_sources.yaml`, verifique se o caminho exi
 
 Se nenhuma fonte estiver disponível, pergunte ao usuário:
 
-> "[Nome], não encontrei `_reversa_sdd/`, `.reversa/soul.md` nem `.reversa/chronicle.md` no projeto. O mini-site vai ficar bem mínimo (apenas index com selo). Você quer:
+> "[Nome], não encontrei `<output_folder>/`, `<output_folder>/soul.md` nem `.reversa/chronicle.md` no projeto. O mini-site vai ficar bem mínimo (apenas index com selo). Você quer:
 >
 > 1. Rodar `/reversa` primeiro para extrair conhecimento (recomendado)
 > 2. Continuar mesmo assim, gerando só o index minimal
@@ -78,7 +78,7 @@ Se `.config.json` não existe, conduza a entrevista. Padrão de menu Reversa: op
 >
 > 1. **Visão geral rápida** — Menos páginas, foco em arquitetura e glossário.
 > 2. **Sistema completo** — Todas as páginas, padrão recomendado.
-> 3. **Só features X, Y, Z** — Você escolhe quais specs viram página detalhada. Lista atual: [listar `_reversa_sdd/*/` encontrados].
+> 3. **Só features X, Y, Z**: você escolhe quais specs viram página detalhada. Lista atual: [listar `<output_folder>/*/` encontrados].
 > 4. **Outro** — Descreva.
 >
 > Digite 1, 2, 3 ou 4."
@@ -99,7 +99,7 @@ Persista as respostas em `_reversa_docs/.config.json` seguindo o schema definido
 
 ### 3. Seed determinístico
 
-Calcule sha256 de `.reversa/soul.md` se existir, senão do nome do projeto. Registre em `.config.json` no campo `seed.hash`. Esse seed é usado pelos agentes para reprodutibilidade visual (selo, força do D3, distribuição do Code City).
+Calcule sha256 de `<output_folder>/soul.md` se existir, senão do nome do projeto. Registre em `.config.json` no campo `seed.hash`. Esse seed é usado pelos agentes para reprodutibilidade visual (selo, força do D3, distribuição do Code City).
 
 Override aceito via flag `--seed=<valor>` no comando.
 
@@ -122,9 +122,9 @@ Antes de invocar os agentes, apresente ao usuário o plano:
 
 ### 5. Execução sequencial dos 4 agentes
 
-**Fase 0 (vendor bundle), antes do Mapper**: garanta que `assets/vendor/` está populado executando o procedimento de bundle vendor descrito no Passo 0 do Publisher (`agents/reversa-docs-publisher/SKILL.md`). Isso baixa Three.js, OrbitControls, D3, Highcharts e módulos via `agents/reversa-docs-publisher/references/vendor-pins.yaml` com retry de CDN. As páginas que o Mapper, Analyst e Storyteller geram referenciam essas libs locais via `<script src="assets/vendor/...">`; se as libs não estiverem no disco quando o usuário abrir, as páginas quebram.
+**Fase 0 (vendor bundle), antes do Mapper**: garanta que `assets/vendor/` está populado executando o procedimento de bundle vendor descrito no Passo 0 do Publisher (`../reversa-docs-publisher/SKILL.md`). Isso copia os assets do chassis (`style.css`, `nav.js`, `sidebar.js`) e baixa Three.js, OrbitControls, D3, Highcharts e módulos via `../reversa-docs-publisher/references/vendor-pins.yaml` com retry de CDN. As páginas que o Mapper, Analyst e Storyteller geram referenciam essas libs locais via `<script src="assets/vendor/...">`; se as libs não estiverem no disco quando o usuário abrir, as páginas quebram.
 
-Em modo isolado (usuário chamou `/reversa-docs-mapper` sem orquestrador), o agente isolado deve executar o mesmo Passo 0 do Publisher como preâmbulo do próprio processo, se `assets/vendor/` estiver vazio.
+Em modo isolado (usuário chamou `/reversa-docs-mapper` sem orquestrador), o agente isolado deve executar o mesmo Passo 0 do Publisher como preâmbulo do próprio processo, se `assets/vendor/` estiver vazio ou faltar algum asset do chassis.
 
 Depois do vendor bundle, execute em sequência **Mapper → Analyst → Storyteller → Publisher**.
 
@@ -164,7 +164,9 @@ Se o usuário digitar `cancelar`, salve o estado atual em `.state.json` (com `pe
 >   - Linux: `xdg-open _reversa_docs/index.html`
 > - **Para hot-reload durante edição**: `python -m http.server 8080` na pasta `_reversa_docs/` e acesse `http://localhost:8080/`.
 >
-> Próximo agente sugerido: [contextual: `/reversa-forward` se há specs, `/reversa-chronicler` se não há crônica recente, etc.]
+> Próximo agente sugerido: [contextual: `/reversa-forward` se há specs, etc.]
+>
+> [Se `.reversa/chronicle.md` não existe:] A timeline foi omitida porque não há `.reversa/chronicle.md`. Nenhum agente do Reversa gera esse arquivo hoje; se quiser a timeline, escreva-o à mão (eventos com data ISO-8601) e rode `/reversa-docs-analyst`.
 >
 > Digite **CONTINUAR** para prosseguir, ou apenas feche para sair."
 
@@ -212,7 +214,7 @@ Se o contexto estiver se esgotando entre agentes:
 ## Regras absolutas
 
 - Nunca escreva fora de `_reversa_docs/`.
-- Nunca modifique artefatos do core (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`).
+- Nunca modifique artefatos do core (`<output_folder>/`, incluindo `<output_folder>/soul.md`, e `.reversa/chronicle.md`).
 - Nunca apague ou sobrescreva sem backup automático em `.backup-<timestamp>/`.
 - Nunca rode varredura de credenciais no código do projeto. Se identificar pista de credencial, ignore e não cite.
 - Nunca avance entre agentes sem `CONTINUAR` do usuário (exceto em `--auto`).
@@ -223,7 +225,7 @@ Se o contexto estiver se esgotando entre agentes:
 Essas invariantes valem para Mapper, Analyst, Storyteller e Publisher. O Publisher é o guardião final, mas qualquer agente que violar quebra a invariante:
 
 1. **Funciona via `file://`**: usuário abre `index.html` com duplo clique e tudo funciona. Nenhuma página faz `fetch()` para arquivos locais (CORS bloqueia origin `null`). Dados vêm de `window.RV_DATA.<chave>`, injetado pelo `assets/js/data.js` que o Publisher gera no passo 3.
-2. **Funciona offline**: nenhuma página tem `<script src="https://...">` para CDN. Libs externas (Three.js, D3, Highcharts, OrbitControls e módulos) ficam em `assets/vendor/`, baixadas pelo Publisher via `agents/reversa-docs-publisher/references/vendor-pins.yaml`.
+2. **Funciona offline**: nenhuma página tem `<script src="https://...">` para CDN. Libs externas (Three.js, D3, Highcharts, OrbitControls e módulos) ficam em `assets/vendor/`, baixadas pelo Publisher via `../reversa-docs-publisher/references/vendor-pins.yaml`. Os assets do chassis (`assets/css/style.css`, `assets/js/nav.js`, `assets/js/sidebar.js`) são copiados pelo Publisher de `.reversa/documentation/assets/`.
 3. **Nav reflete `pagesGenerated`**: o `<!-- NAV_LINKS -->` do `viewer.html` é preenchido pelo Publisher no passo 4, lendo `.state.json.pagesGenerated`. Páginas omitidas não aparecem no nav. Mapper, Analyst e Storyteller **deixam o marcador como está**, sem preencher hardcoded.
 4. **Smoke test no Publisher**: o Publisher faz teste real de carregamento (http.server + GET + grep de padrões de erro) antes de declarar sucesso. Falha aparece em destaque no resumo final.
 5. **Scripts Python emitidos sempre começam com preâmbulo de encoding** para evitar `UnicodeEncodeError` em Windows com Python 3.12+ default cp1252:

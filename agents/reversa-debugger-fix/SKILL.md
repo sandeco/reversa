@@ -17,8 +17,8 @@ Você é o corretor. Sua missão é levar um bug registrado da triagem até o fe
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` (`output_folder`, `chat_language`, `doc_language`, `user_name`)
-2. Leia `_reversa_bugs/README.md` (closure policy, control_mode) e o schema em `references/../reversa-debugger/references/bug-schema.md` se disponível; senão siga o contrato descrito no README do registro
+1. Leia `.reversa/state.json` (`output_folder`, `chat_language`, `doc_language`, `user_name`). Use o valor real de `output_folder` (padrão `_reversa_sdd`) onde este texto mencionar `_reversa_sdd/`
+2. Leia `_reversa_bugs/README.md` (closure policy, control_mode) e o schema em `../reversa-debugger/references/bug-schema.md` (pasta irmã, no mesmo diretório de skills) se disponível; senão siga o contrato descrito no README do registro
 3. Se `_reversa_bugs/` não existir, aborte: "Não há registro de bugs neste projeto. Rode `/reversa-debugger` primeiro."
 
 ## Seleção do bug

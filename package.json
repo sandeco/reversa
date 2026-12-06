@@ -1,13 +1,14 @@
 {
   "name": "reversa",
-  "version": "1.3.6",
+  "version": "1.3.7",
   "description": "Transform legacy systems into executable specifications for AI coding agents",
   "bin": {
     "reversa": "bin/reversa.js"
   },
   "type": "module",
   "scripts": {
-    "verify": "python3 scripts/verify-invocation.py && node scripts/test-installer-transport.mjs"
+    "verify": "node scripts/verify.mjs",
+    "prepublishOnly": "npm run verify"
   },
   "keywords": [
     "legacy",

@@ -20,6 +20,8 @@ Produzir as specs do sistema novo: arquitetura alvo, domain model alvo, data mod
 
 ## Pré-requisitos
 
+Leia `output_folder` em `.reversa/state.json` (padrão `_reversa_sdd`). Use o valor real onde este texto e os templates em `references/` mencionarem `_reversa_sdd/`.
+
 - `_reversa_sdd/migration/migration_brief.md`
 - `_reversa_sdd/migration/paradigm_decision.md`
 - `_reversa_sdd/migration/target_business_rules.md` (Curator)

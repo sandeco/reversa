@@ -22,6 +22,8 @@ Os artefatos produzidos são **specs de paridade**, não testes executáveis. O 
 
 ## Pré-requisitos
 
+Leia `output_folder` em `.reversa/state.json` (padrão `_reversa_sdd`). Use o valor real onde este texto e os templates em `references/` mencionarem `_reversa_sdd/`.
+
 - `_reversa_sdd/migration/paradigm_decision.md`
 - `_reversa_sdd/migration/migration_strategy.md` (com estratégia confirmada)
 - `_reversa_sdd/migration/target_architecture.md` (Designer concluído e arquitetura aprovada)
