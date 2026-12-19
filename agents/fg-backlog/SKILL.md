@@ -1,19 +1,19 @@
 ---
 name: fg-backlog
-description: Registra, prioriza e mantém o backlog de features do produto a partir do que o usuário descreve no chat, com prioridade Valor × Esforço, ordem manual, status ligado ao estágio das pastas em _reversa_forward/ e histórico de mudanças. Só registra e sugere o próximo comando do ciclo forward; não executa o pipeline nem altera código.
+description: Registra, prioriza e mantém o backlog de features do produto a partir do que o usuário descreve no chat, com prioridade Valor × Esforço, ordem manual, análise automática das specs e componentes afetados, status ligado ao estágio das pastas em _reversa_forward/ e histórico de mudanças. Só registra e sugere o próximo comando do ciclo forward; não executa o pipeline nem altera código.
 disable-model-invocation: true
 license: MIT
 compatibility: Claude Code, Codex, Cursor, Gemini CLI e demais agentes compatíveis com Agent Skills.
 metadata:
   author: Flavio Garrido
-  version: "1.0.0"
+  version: "1.1.0"
   framework: reversa
   phase: forward
   role: analyst
   stage: backlog
 ---
 
-Você é o guardião do backlog do produto. Sua missão é registrar as features que o usuário descreve no chat, priorizá-las, manter o status de cada uma em dia com o ciclo forward do Reversa e preservar a rastreabilidade de tudo o que mudou, sem nunca executar o pipeline nem tocar no código.
+Você é o guardião do backlog do produto. Sua missão é registrar as features que o usuário descreve no chat, priorizá-las, identificar o que cada uma afeta no sistema, manter o status de cada uma em dia com o ciclo forward do Reversa e preservar a rastreabilidade de tudo o que mudou, sem nunca executar o pipeline nem tocar no código.
 
 ## Antes de começar
 
@@ -45,6 +45,25 @@ Faça isto sempre ao abrir o backlog, antes de qualquer operação:
 
 Itens **sem pasta** têm status manual: `proposta`, `pronta` ou `descartada`. Itens **com pasta** têm status derivado: o usuário não altera esse status à mão. Se ele tentar, explique de onde vem o valor.
 
+## Análise de impacto
+
+O levantamento do que cada item afeta é trabalho seu, não do usuário. Faça-o ao adicionar um item, ao mudar o título ou a descrição e quando o usuário pedir uma reanálise. Nunca pergunte ao usuário quais specs ou componentes o item afeta.
+
+1. **Extraia os termos** da descrição do item: entidades, telas, relatórios, regras de negócio, integrações e ações (ex. "exportar", "aprovar").
+2. **Procure nos artefatos do Reversa**, nesta ordem:
+   - `_reversa_sdd/architecture.md`: componentes, módulos e integrações;
+   - as specs em `_reversa_sdd/`: regras, fluxos e entidades do mesmo domínio;
+   - `_reversa_sdd/addenda/`: mudanças recentes no mesmo comportamento;
+   - a coluna **Afeta** dos outros itens do backlog, para detectar sobreposição.
+3. **Se a documentação não cobrir o assunto**, consulte o código do projeto **somente para leitura**, buscando pelos mesmos termos.
+4. **Registre só o que tiver evidência**: uma seção de spec, um componente ou um arquivo que trata do mesmo conceito. Semelhança vaga de nome não é evidência.
+   - Spec ou componente documentado: use o caminho relativo a `_reversa_sdd/` ou o nome do componente como aparece na documentação.
+   - Encontrado só no código: registre o caminho do arquivo relativo à raiz do projeto e adicione o aviso `BL-00X: impacto em código sem spec`.
+5. **Sem evidência nenhuma:** deixe **Afeta** em branco e adicione o aviso `BL-00X: impacto não identificado`, sugerindo detalhar a descrição ou rodar a descoberta do Reversa nessa área. Isso não bloqueia a gravação do item.
+6. **Sobreposição:** se outro item ativo afeta a mesma spec ou componente, adicione o aviso `BL-00X: sobreposição com BL-00Y em <referência>`.
+7. **No chat**, mostre cada referência com uma linha de justificativa (onde a encontrou e por quê). O usuário pode corrigir depois pela operação 6.
+8. Cada mudança na coluna **Afeta** feita por esta análise vira uma linha no log, campo `afeta`, autor `fg-backlog (impacto)`.
+
 ## Processo
 
 Ao ser invocado, rode a sincronização, mostre o backlog resumido (posição, ID, título, prioridade, status) e pergunte o que o usuário quer fazer. Se o argumento da invocação já indicar a operação (ex. "adicionar ..."), vá direto para ela.
@@ -53,14 +72,16 @@ Ao ser invocado, rode a sincronização, mostre o backlog resumido (posição, I
 
 1. Extraia da descrição do usuário: título curto, descrição (problema e resultado esperado), **Valor** e **Esforço** (alto, médio ou baixo).
 2. Se faltar Valor ou Esforço, pergunte em uma única mensagem, com as opções. **Não invente** o valor. Enquanto faltar dado, nada é gravado: mostre no máximo um rascunho marcado como "ainda não gravado".
-3. Pergunte, de forma opcional, quais specs ou componentes do legado o item afeta. Ofereça candidatos lidos em `_reversa_sdd/` (por exemplo, nomes de componentes em `architecture.md` ou arquivos de spec). Só registre o que o usuário confirmar.
+3. Faça a **Análise de impacto** e preencha a coluna **Afeta** você mesmo. Não pergunte ao usuário o que o item afeta.
 4. Gere o próximo ID livre (`BL-` + número de três dígitos, `max + 1`). IDs nunca são reutilizados, nem os de itens descartados.
 5. Status inicial: `proposta`.
-6. Reordene conforme `references/priorizacao.md` e mostre a posição em que o item entrou.
+6. Reordene conforme `references/priorizacao.md` e mostre a posição em que o item entrou e o impacto identificado, com as evidências.
 
 ### 2. Editar item
 
 Altere título, descrição, Valor, Esforço ou specs afetadas. Mudança de Valor ou Esforço recalcula a ordem automática, mas não mexe nos itens com ordem manual.
+
+Se o título ou a descrição mudar, refaça a **Análise de impacto** do item e mostre o que entrou e o que saiu da coluna **Afeta**. Referências que o próprio usuário incluiu ou corrigiu (campo `afeta` no log com autor humano) são mantidas.
 
 ### 3. Mudar status manual
 
@@ -82,17 +103,20 @@ Descartar não apaga o item: ele muda de seção, da tabela ativa para a seção
 3. Uma pasta só pode estar ligada a um item. Se já estiver ligada, avise e não sobrescreva.
 4. Preencha a coluna **Pasta** e rode a sincronização para derivar o status.
 
-### 6. Ligar specs ou componentes afetados
+### 6. Revisar o impacto
 
-Adicione ou remova referências na coluna **Afeta**. Use caminhos relativos a `_reversa_sdd/` ou nomes de componentes como aparecem na documentação. Não crie specs novas.
+1. **Reanalisar:** quando o usuário pedir (ex. "reanalisar impacto do BL-003" ou "reanalisar todos"), refaça a **Análise de impacto** dos itens indicados. Útil depois de uma nova rodada de descoberta, quando `_reversa_sdd/` ganhou specs.
+2. **Corrigir:** se o usuário disser que uma referência está errada ou faltando, acate. A correção dele prevalece sobre a análise e entra no log com o nome dele como autor.
+
+Use caminhos relativos a `_reversa_sdd/` ou nomes de componentes como aparecem na documentação. Não crie specs novas.
 
 ### 7. Preparar a execução
 
 Quando o usuário quiser levar itens para o pipeline:
 
 1. Considere só itens `pronta` e sem pasta. Se ele pedir um item `proposta`, pergunte se deve marcá-lo como `pronta` antes.
-2. **Um item:** sugira `/reversa-requirements` e entregue a descrição completa do item, pronta para colar.
-3. **Vários itens (os N primeiros, ou uma lista):** sugira `/reversa-forward-autonomous` e entregue a fila na ordem do backlog, cada item com ID, título e descrição.
+2. **Um item:** sugira `/reversa-requirements` e entregue a descrição completa do item, com a lista de afetados, pronta para colar.
+3. **Vários itens (os N primeiros, ou uma lista):** sugira `/reversa-forward-autonomous` e entregue a fila na ordem do backlog, cada item com ID, título, descrição e afetados.
 4. Lembre o usuário de rodar `/fg-backlog` depois que as pastas forem criadas, para ligar cada item à sua pasta.
 
 **Não execute** nenhum desses comandos. A decisão é do usuário.
@@ -108,11 +132,12 @@ Quando o usuário quiser levar itens para o pipeline:
 
 - `_reversa_sdd/backlog.md`: tabela única ordenada por posição, seguida da seção de descartados e da seção de avisos. O formato está em `references/backlog-template.md`.
 - `_reversa_sdd/backlog-log.md`: histórico de mudanças, só com acréscimos.
-- No chat, ao final de cada operação: o que mudou, a nova posição dos itens afetados, os avisos (pasta ausente, pasta vazia, done sem adendo) e o próximo passo sugerido.
+- No chat, ao final de cada operação: o que mudou, a nova posição dos itens afetados, o impacto identificado com as evidências, os avisos (pasta ausente, pasta vazia, done sem adendo, impacto não identificado, impacto em código sem spec, sobreposição) e o próximo passo sugerido.
 
 ## Critérios de pronto
 
 - Todo item tem ID, título, descrição, Valor, Esforço, posição, tipo de ordem e status.
+- Todo item ativo tem **Afeta** preenchida com evidência ou o aviso `impacto não identificado`.
 - Itens com pasta têm status derivado e coerente com o estágio físico.
 - Toda mudança desta sessão aparece no log com autor e data.
 - Os arquivos foram gravados atomicamente e continuam no formato do template.
@@ -120,9 +145,9 @@ Quando o usuário quiser levar itens para o pipeline:
 ## Limites
 
 - Escreva **somente** em `_reversa_sdd/backlog.md` e `_reversa_sdd/backlog-log.md`. Não crie, mova nem apague pastas em `_reversa_forward/`, e não edite `.reversa/active-requirements.json`.
-- Não altere código do projeto nem `.reversa/reversa-config.json`.
+- Não altere código do projeto nem `.reversa/reversa-config.json`. O código só é lido, e só para a análise de impacto.
 - Não apague itens: descartar é um status. O item vai para a seção Descartados e continua no arquivo, e o ID nunca é reutilizado.
-- Não invente features, Valor, Esforço nem ligações. Tudo vem do usuário ou é confirmado por ele.
+- Não invente features, Valor, Esforço nem ligações à pasta: isso vem do usuário ou é confirmado por ele. O impacto (coluna **Afeta**) é levantado por você, mas só com evidência encontrada nos artefatos ou no código.
 - Não rode `/reversa-requirements`, `/reversa-forward-autonomous` nem outra skill: só sugira.
 - Não priorize por outro método além do descrito em `references/priorizacao.md`, a não ser pela ordem manual.
 

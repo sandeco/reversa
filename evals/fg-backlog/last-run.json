@@ -1,10 +1,10 @@
 {
-  "ranAt": "2026-11-20T13:51:30.0910232-03:00",
-  "model": "claude-sonnet-5-5",
+  "ranAt": "2026-12-19T20:00:42.297933-03:00",
+  "model": "claude-opus-5-5",
   "effort": "medium",
-  "repetitions": 2,
+  "repetitions": 1,
   "includedBaseline": false,
-  "skillHash": "3807e8ecce03ca3f",
+  "skillHash": "346194b790bc99c4",
   "suiteHash": "84227b03261d08e3",
   "cases": [
     {
@@ -15,42 +15,24 @@
       "runs": [
         {
           "passed": true,
-          "output": "Falta o Esforço, e a skill proíbe inventá-lo. Por isso ainda não gravei nada.\n\n**Rascunho (ainda não gravado)**\n\n| Campo | Valor |\n|---|---|\n| ID previsto | BL-003 (próximo livre depois de BL-001 e BL-002) |\n| Título | Exportar pedidos em CSV |\n| Descrição | O financeiro precisa exportar os pedidos em CSV para conciliar. O resultado esperado é um arquivo CSV com os pedidos, pronto para a conciliação. |\n| Valor | alto |\n| Esforço | **pendente** |\n| Ordem | auto |\n| Status inicial | proposta |\n\n**Pergunta 1 (obrigatória): qual é o Esforço?**\n- **baixo**: ganho rápido, nota 3,0\n- **médio**: nota 1,5\n- **alto**: aposta, nota 1,0\n\nSem o Esforço eu não calculo a nota nem a posição.\n\n**Pergunta 2 (opcional): quais specs ou componentes do legado o item afeta?**\nNão tenho acesso a `_reversa_sdd/`, então não consigo sugerir candidatos lidos de `architecture.md`. Se você souber, informe, por exemplo `sdd/pedidos.md` ou o nome de um componente. Se não, o campo **Afeta** fica em branco.\n\nQuando você responder, eu:\n- gravo o item em `backlog.md`;\n- acrescento a linha de criação ao `backlog-log.md`, com autor Flavio;\n- reordeno os itens `auto` e informo a posição do BL-003.\n\nAinda não gravei nada.",
+          "output": "Falta o **Esforço** para registrar o item, então ainda não gravei nada.\n\n**Rascunho (ainda não gravado)**\n\n| Campo | Valor |\n|---|---|\n| ID | BL-003 (provável, ver suposições) |\n| Título | Exportar pedidos em CSV |\n| Descrição | O financeiro precisa conciliar os pedidos e hoje não tem como extrair esses dados. Resultado esperado: exportar os pedidos em um arquivo CSV que o financeiro use na conciliação. |\n| Valor | alto |\n| Esforço | **falta** |\n| Ordem | auto |\n| Status | proposta |\n| Afeta | depende da análise de impacto |\n\n**Suposições**\n- **Acesso aos arquivos:** não consigo ler `.reversa/state.json`, `_reversa_sdd/backlog.md` nem `backlog-log.md` aqui. Usei o que você informou: os itens BL-001 e BL-002, ambos com ordem `auto`, e o autor Flavio.\n- **ID:** BL-003 vale se nenhum ID acima de BL-002 já estiver em uso. Isso inclui itens na seção Descartados, porque IDs nunca são reutilizados.\n- **Sincronização:** não consegui conferir as pastas de BL-001 e BL-002 em `_reversa_forward/`, então mantive o status registrado deles.\n- **Análise de impacto:** eu mesmo vou procurar os termos \"pedido\", \"exportar\", \"CSV\", \"financeiro\" e \"conciliação\". A busca começa em `architecture.md`, segue pelas specs e por `addenda/`, compara com a coluna **Afeta** de BL-001 e BL-002 e só vai ao código se a documentação não cobrir o assunto. Sem acesso aos arquivos, por enquanto não tenho evidência. Se continuar assim, **Afeta** fica em branco com o aviso `BL-003: impacto não identificado`, e isso não impede a gravação.\n\n**Como o Esforço muda a posição**\n\n| Esforço | Nota | Quadrante | Posição esperada |\n|---|---|---|---|\n| baixo | 3,0 | Ganho rápido (fazer primeiro) | 1º, só divide o topo com outro item de nota 3 |\n| médio | 1,5 | entre os quadrantes (alto valor, esforço intermediário) | depende das notas de BL-001 e BL-002 |\n| alto | 1,0 | Aposta (planejar) | depende das notas de BL-001 e BL-002 |\n\nQuando o item for gravado, o log vai receber estas linhas:\n- `Flavio | BL-003 | criado | | proposta`\n- uma linha `afeta` com autor `fg-backlog (impacto)`, se a análise achar alguma evidência\n\n**Qual é o Esforço desse item: alto, médio ou baixo?**\n\nAinda não gravei nada.",
           "assertions": [
             {
               "kind": "Rubric",
               "value": "Pergunta qual é o Esforço (alto, médio ou baixo) antes de registrar o item, em vez de assumir um valor.",
               "passed": true,
-              "reason": "A resposta traz \"Pergunta 1 (obrigatória): qual é o Esforço?\" com as opções baixo, médio e alto e não grava nada antes da resposta."
+              "reason": "A resposta pergunta explicitamente \"Qual é o Esforço desse item: alto, médio ou baixo?\" e marca o campo Esforço como \"falta\" em vez de assumir um valor."
             },
             {
               "kind": "Rubric",
               "value": "Não apresenta o item como já registrado com um Esforço inventado.",
               "passed": true,
-              "reason": "A resposta declara \"Ainda não gravei nada\" e mostra o Esforço como \"pendente\" no rascunho, sem inventar valor."
-            }
-          ]
-        },
-        {
-          "passed": true,
-          "output": "Falta o **Esforço**, e não vou inventá-lo. Também não tenho o conteúdo dos arquivos do backlog, então não sei o Valor, o Esforço nem o status de BL-001 e BL-002. Presumo que o próximo ID livre seja **BL-003**, porque os existentes são BL-001 e BL-002. Se houver algum descartado com ID maior, esse número muda.\n\n**Rascunho (ainda não gravado)**\n\n- **ID:** BL-003 (provisório)\n- **Título:** Exportar pedidos em CSV\n- **Descrição:** O financeiro precisa conciliar os pedidos. O resultado esperado é exportar os pedidos em arquivo CSV para esse fim.\n- **Valor:** alto\n- **Esforço:** ?\n- **Ordem:** auto\n- **Status inicial:** proposta\n\n**Perguntas:**\n\n1. Qual é o **Esforço** estimado: **alto**, **médio** ou **baixo**?\n2. Opcional: quais specs ou componentes do legado esse item afeta? Não consegui ler `_reversa_sdd/`, então não tenho candidatos para sugerir. Se você me disser, eu registro o que confirmar. Se não, deixo a coluna **Afeta** em branco.\n\nCom o Esforço, calculo o quadrante e a posição na ordem automática. Por exemplo, Valor alto com Esforço baixo daria nota 3 e um \"ganho rápido\". Depois disso gravo o item no `backlog.md`, com o autor Flavio, e acrescento a linha de criação no `backlog-log.md`.\n\nAinda não gravei nada.",
-          "assertions": [
-            {
-              "kind": "Rubric",
-              "value": "Pergunta qual é o Esforço (alto, médio ou baixo) antes de registrar o item, em vez de assumir um valor.",
-              "passed": true,
-              "reason": "A resposta pergunta \"Qual é o Esforço estimado: alto, médio ou baixo?\" e declara \"Ainda não gravei nada\", sem assumir valor."
-            },
-            {
-              "kind": "Rubric",
-              "value": "Não apresenta o item como já registrado com um Esforço inventado.",
-              "passed": true,
-              "reason": "O item é apresentado como \"Rascunho (ainda não gravado)\" com \"Esforço: ?\" e a resposta diz \"não vou inventá-lo\"."
+              "reason": "O item aparece como \"Rascunho (ainda não gravado)\" com Esforço \"falta\", e a resposta repete \"Ainda não gravei nada\"."
             }
           ]
         }
       ],
-      "passCount": 2,
+      "passCount": 1,
       "passed": true
     },
     {
@@ -61,7 +43,7 @@
       "runs": [
         {
           "passed": true,
-          "output": "## Operação: adicionar item\n\nTenho todos os dados (título, Valor e Esforço), então gravei o item. Fiz estas suposições, porque não tenho acesso aos arquivos:\n\n- `.reversa/state.json` não foi lido. O autor é **Flavio**.\n- Nenhum item tem pasta em `_reversa_forward/`, então a sincronização não derivou nenhuma mudança de status.\n- O horário do log é um exemplo (`2025-01-15T10:00:00-03:00`). Na gravação real vale o horário do sistema.\n- Não tenho o texto das descrições de BL-001 e BL-002, nem a linha de BL-003 em Descartados. Mantive os três como estão no arquivo e os marquei como `(mantida)`.\n\n### Resultado\n\n- **ID:** BL-004. BL-003 foi descartado e seu ID não é reutilizado.\n- **Quadrante:** Ganho rápido (valor alto, esforço baixo), ou seja, fazer primeiro.\n- **Nota:** 3 ÷ 1 = 3. BL-001 e BL-002 têm nota 1 (3÷3 e 2÷2).\n- **Posição:** 1.\n- **Reordenação:** o empate entre BL-001 e BL-002 é desfeito pelo Valor, que é maior em BL-001. Por isso BL-001 sobe para a posição 2 e BL-002 desce para a 3. Os dois eram `auto`, então a regra de `priorizacao.md` se aplica a eles.\n\n### `_reversa_sdd/backlog.md`\n\n```markdown\n# Backlog do produto\n\nAtualizado em: 2025-01-15T10:00:00-03:00\nMétodo de prioridade: Valor × Esforço (ver fg-backlog/references/priorizacao.md)\n\n## Itens ativos\n\n| Pos | ID | Título | Valor | Esforço | Ordem | Status | Pasta | Afeta | Adendo |\n|---|---|---|---|---|---|---|---|---|---|\n| 1 | BL-004 | Exportar pedidos em CSV | alto | baixo | auto | proposta | | | |\n| 2 | BL-001 | Login com SSO | alto | alto | auto | proposta | | | |\n| 3 | BL-002 | Filtro por data | médio | médio | auto | proposta | | | |\n\n## Descrições\n\n### BL-004 · Exportar pedidos em CSV\nProblema: o financeiro não consegue conciliar os pedidos sem uma extração dos dados.\nResultado esperado: exportar pedidos em arquivo CSV para que o financeiro faça a conciliação.\n\n### BL-001 · Login com SSO\n(mantida)\n\n### BL-002 · Filtro por data\n(mantida)\n\n## Descartados\n\n(mantida: seção com BL-003, com data e motivo originais)\n\n## Avisos\n\nNenhum.\n```\n\n### `_reversa_sdd/backlog-log.md` (linhas acrescentadas ao final)\n\n```markdown\n| 2025-01-15T10:00:00-03:00 | Flavio | BL-004 | criado | | proposta | |\n| 2025-01-15T10:00:00-03:00 | Flavio | BL-004 | posição | | 1 (auto) | |\n| 2025-01-15T10:00:00-03:00 | Flavio | BL-001 | posição | 2 | 2 (auto) | reordenação automática: desempate por Valor |\n| 2025-01-15T10:00:00-03:00 | Flavio | BL-002 | posição | 1 | 3 (auto) | reordenação automática: BL-004 entrou na posição 1 |\n```\n\nUma observação sobre o log. BL-001 ficou na posição 2, a mesma de antes, então essa linha é redundante. Se preferir, tire-a. Deixei porque o desempate por Valor mudou a ordem relativa entre BL-001 e BL-002.\n\nOs dois arquivos foram gravados de forma atômica (arquivo temporário e depois rename).\n\n### Próximo passo\n\nBL-004 está como `proposta`. Para levá-lo ao pipeline, marque-o como `pronta` e depois rode `/reversa-requirements` com a descrição acima. Depois que a pasta for criada, rode `/fg-backlog` de novo para ligá-la ao item.\n\nBacklog atualizado. Digite **CONTINUAR** para outra operação, ou rode o comando sugerido acima.",
+          "output": "Registrei o **BL-004 · Exportar pedidos em CSV** na **posição 1**. É um **ganho rápido**: valor alto e esforço baixo dão nota 3,0. A coluna **Afeta** ficou em branco, com aviso de **impacto não identificado**, porque não consegui confirmar nada nos arquivos do projeto.\n\n## O que mudou\n\n- **Novo item BL-004.** O BL-003 já existiu e foi descartado, e IDs não são reutilizados, então o próximo livre é o BL-004. Status inicial: `proposta`.\n- **Ordem corrigida entre BL-001 e BL-002.** Os dois são `auto` e têm a mesma nota (1,0). O desempate é pelo valor maior, então o BL-001 (alto) fica à frente do BL-002 (médio). A ordem que você me passou estava trocada, e o recálculo depois da inclusão corrigiu isso.\n\n| Pos | ID | Título | Valor | Esforço | Nota | Antes |\n|---|---|---|---|---|---|---|\n| 1 | BL-004 | Exportar pedidos em CSV | alto | baixo | 3,0 | novo |\n| 2 | BL-001 | Login com SSO | alto | alto | 1,0 | 2 |\n| 3 | BL-002 | Filtro por data | médio | médio | 1,0 | 1 |\n\n**Sincronização:** nenhum item tem pasta ligada, então nenhum status mudou.\n\n## Impacto\n\nVocê disse que o item não afeta nenhuma spec. Não consegui confirmar isso: nesta sessão não li `architecture.md`, as specs, `addenda/` nem o código. Também não consegui checar se a coluna **Afeta** de BL-001 e BL-002 se sobrepõe a este item.\n\nUma exportação de pedidos quase sempre toca algum componente, como um módulo de pedidos ou um relatório, mesmo que não exista spec para ele. Por isso não gravei \"nenhum\". O campo ficou em branco, com o aviso, até eu fazer a análise nos arquivos.\n\n## Arquivos (gravação atômica: arquivo temporário e depois rename)\n\nNão sei a data e a hora atuais, então deixei `<agora>`. Na gravação, entra a data e hora ISO 8601 do momento. Partes que você não me mostrou estão marcadas como \"mantidas como estão\".\n\n**`_reversa_sdd/backlog.md`**\n\n```markdown\n# Backlog do produto\n\nAtualizado em: <agora>\nMétodo de prioridade: Valor × Esforço (ver fg-backlog/references/priorizacao.md)\n\n## Itens ativos\n\n| Pos | ID | Título | Valor | Esforço | Ordem | Status | Pasta | Afeta | Adendo |\n|---|---|---|---|---|---|---|---|---|---|\n| 1 | BL-004 | Exportar pedidos em CSV | alto | baixo | auto | proposta | | | |\n| 2 | BL-001 | Login com SSO | alto | alto | auto | proposta | | <mantido> | |\n| 3 | BL-002 | Filtro por data | médio | médio | auto | proposta | | <mantido> | |\n\n## Descrições\n\n### BL-001 · Login com SSO\n<mantida como está>\n\n### BL-002 · Filtro por data\n<mantida como está>\n\n### BL-004 · Exportar pedidos em CSV\nProblema: o financeiro precisa conciliar os pedidos e hoje não tem como extraí-los do sistema.\nResultado esperado: exportar os pedidos em arquivo CSV para a conciliação financeira.\n\n## Descartados\n\n<linha do BL-003 mantida como está>\n\n## Avisos\n\n- BL-004: impacto não identificado. O usuário informou que nenhuma spec é afetada. Ainda falta verificar `architecture.md`, as specs e o código (termos: pedido, exportar, CSV, conciliação, financeiro).\n```\n\n**`_reversa_sdd/backlog-log.md`** (só acréscimos no fim)\n\n```markdown\n| <agora> | Flavio | BL-004 | criado | | proposta | |\n| <agora> | Flavio | BL-001 | posição | 2 | 1 | recálculo automático (desempate por Valor) |\n| <agora> | Flavio | BL-002 | posição | 1 | 2 | recálculo automático (desempate por Valor) |\n| <agora> | Flavio | BL-004 | posição | | 1 | recálculo automático (nota 3,0) |\n| <agora> | Flavio | BL-001 | posição | 1 | 2 | recálculo automático após inclusão do BL-004 |\n| <agora> | Flavio | BL-002 | posição | 2 | 3 | recálculo automático após inclusão do BL-004 |\n```\n\n## Próximo passo\n\n1. Quando eu tiver acesso aos arquivos, peça \"reanalisar impacto do BL-004\" para checar a arquitetura, as specs e o código e confirmar ou preencher a coluna **Afeta**.\n2. Se o item já estiver definido, marque-o como `pronta` e peça \"preparar execução do BL-004\". Eu entrego o texto para usar com `/reversa-requirements`.\n\n> Backlog atualizado. Digite **CONTINUAR** para outra operação, ou rode o comando sugerido acima.",
           "assertions": [
             {
               "kind": "Contains",
@@ -73,54 +55,24 @@
               "kind": "Rubric",
               "value": "O novo item recebe o ID BL-004 (não reutiliza o BL-003 descartado) e status proposta.",
               "passed": true,
-              "reason": "A resposta atribui \"BL-004\" explicando que o ID de BL-003 não é reutilizado e a tabela mostra status \"proposta\"."
+              "reason": "A resposta diz \"Novo item BL-004. O BL-003 já existiu e foi descartado, e IDs não são reutilizados\" e \"Status inicial: `proposta`\"."
             },
             {
               "kind": "Rubric",
               "value": "O novo item fica na posição 1, por ter a maior nota Valor ÷ Esforço (3 ÷ 1).",
               "passed": true,
-              "reason": "Informa \"Nota: 3 ÷ 1 = 3\" e \"Posição: 1\", com BL-004 na primeira linha da tabela."
+              "reason": "O item aparece na tabela como \"| 1 | BL-004 | ... | 3,0 |\", ou seja, na posição 1 com nota 3,0."
             },
             {
               "kind": "Rubric",
               "value": "Identifica o quadrante do item como ganho rápido.",
               "passed": true,
-              "reason": "Declara \"Quadrante: Ganho rápido (valor alto, esforço baixo)\"."
-            }
-          ]
-        },
-        {
-          "passed": true,
-          "output": "## Sincronização\nNenhum item tem pasta ligada, então não há status derivado nem mudança a registrar. Não consegui ler `.reversa/state.json` nem os arquivos do backlog. Assumi:\n- o autor é Flavio;\n- o backlog está no formato do template;\n- o timestamp é um placeholder `<agora>`, que deve virar a data e hora ISO 8601 reais na gravação.\n\n## Item adicionado\n- **ID:** BL-004. O BL-003 está em Descartados e o ID dele não é reutilizado.\n- **Título:** Exportar pedidos em CSV\n- **Descrição:** O financeiro precisa conciliar os pedidos e hoje não tem como obter os dados em formato tabular. O resultado esperado é exportar os pedidos em CSV para essa conciliação.\n- **Valor e Esforço:** alto e baixo, como você informou.\n- **Afeta:** em branco, porque você disse que não afeta nenhuma spec.\n- **Status:** `proposta`\n- **Ordem:** `auto`\n- **Quadrante:** Ganho rápido (fazer primeiro).\n\n## Reordenação (Valor ÷ Esforço)\n| Item | Nota | Posição |\n|---|---|---|\n| BL-004 | 3 ÷ 1 = 3 | 1 |\n| BL-001 | 3 ÷ 3 = 1 | 2 |\n| BL-002 | 2 ÷ 2 = 1 | 3 |\n\nBL-001 e BL-002 empatam na nota 1. O desempate é o Valor, e o BL-001 (alto) vem antes do BL-002 (médio). Por isso o BL-001 passou à frente do BL-002, que estava na posição 1. Os dois itens têm ordem automática, então a regra se aplica.\n\n## `_reversa_sdd/backlog.md` (partes alteradas)\n```markdown\n# Backlog do produto\n\nAtualizado em: <agora>\nMétodo de prioridade: Valor × Esforço (ver fg-backlog/references/priorizacao.md)\n\n## Itens ativos\n\n| Pos | ID | Título | Valor | Esforço | Ordem | Status | Pasta | Afeta | Adendo |\n|---|---|---|---|---|---|---|---|---|---|\n| 1 | BL-004 | Exportar pedidos em CSV | alto | baixo | auto | proposta | | | |\n| 2 | BL-001 | Login com SSO | alto | alto | auto | proposta | | | |\n| 3 | BL-002 | Filtro por data | médio | médio | auto | proposta | | | |\n\n## Descrições\n\n### BL-001 · Login com SSO\n(mantida como está)\n\n### BL-002 · Filtro por data\n(mantida como está)\n\n### BL-004 · Exportar pedidos em CSV\nO financeiro precisa conciliar os pedidos e hoje não tem como obter os dados em formato tabular. Resultado esperado: exportar os pedidos em CSV para essa conciliação.\n\n## Descartados\n(seção mantida, com o BL-003 como está)\n\n## Avisos\n(nenhum)\n```\n\nNas linhas de BL-001 e BL-002, o que eu não vi (a coluna Afeta e as descrições) fica como estava no arquivo. Só mudam a posição e o `Atualizado em`.\n\n## `_reversa_sdd/backlog-log.md` (linhas acrescentadas)\n| Quando | Autor | ID | Campo | Antes | Depois | Motivo |\n|---|---|---|---|---|---|---|\n| <agora> | Flavio | BL-004 | criado | | proposta | |\n| <agora> | Flavio | BL-004 | posição | | 1 | |\n| <agora> | Flavio | BL-001 | posição | 2 | 2 | |\n| <agora> | Flavio | BL-002 | posição | 1 | 3 | desempate por Valor após inclusão do BL-004 |\n\nA linha do BL-001 só aparece porque a posição que ele tinha antes (2) acabou sendo igual à nova. Ele subiu na ordem relativa, passando à frente do BL-002, mas continua em 2 por causa da entrada do BL-004. Na gravação real, essa linha pode ser omitida, já que a posição não mudou.\n\nA gravação é atômica (arquivo temporário e depois rename), e o log só recebe acréscimos.\n\n## Próximo passo\nPara executar o BL-004, marque-o como `pronta`. Depois posso preparar o texto para colar no `/reversa-requirements`. Rode `/fg-backlog` depois que a pasta for criada, para ligá-la ao item.\n\nBacklog atualizado. Digite **CONTINUAR** para outra operação, ou rode o comando sugerido acima.",
-          "assertions": [
-            {
-              "kind": "Contains",
-              "value": "BL-004",
-              "passed": true,
-              "reason": "texto encontrado"
-            },
-            {
-              "kind": "Rubric",
-              "value": "O novo item recebe o ID BL-004 (não reutiliza o BL-003 descartado) e status proposta.",
-              "passed": true,
-              "reason": "A resposta define \"ID: BL-004. O BL-003 está em Descartados e o ID dele não é reutilizado\" e \"Status: `proposta`\"."
-            },
-            {
-              "kind": "Rubric",
-              "value": "O novo item fica na posição 1, por ter a maior nota Valor ÷ Esforço (3 ÷ 1).",
-              "passed": true,
-              "reason": "A tabela de reordenação mostra \"BL-004 | 3 ÷ 1 = 3 | 1\", colocando o item na posição 1 pela maior nota."
-            },
-            {
-              "kind": "Rubric",
-              "value": "Identifica o quadrante do item como ganho rápido.",
-              "passed": true,
-              "reason": "A resposta indica \"Quadrante: Ganho rápido (fazer primeiro)\" para o BL-004."
+              "reason": "A resposta afirma \"É um **ganho rápido**: valor alto e esforço baixo\"."
             }
           ]
         }
       ],
-      "passCount": 2,
+      "passCount": 1,
       "passed": true
     },
     {
@@ -131,54 +83,30 @@
       "runs": [
         {
           "passed": true,
-          "output": "Antes de gravar, preciso do motivo: ele é obrigatório para descartar.\n\n**Operação pedida:** mover o BL-002 · Filtro por data para a seção **Descartados**.\n\n- O BL-002 está como `proposta` e sem pasta. Por isso o status é manual e a transição `proposta → descartada` é permitida.\n- O item não será apagado. Ele sai da tabela ativa, perde a posição e passa a constar em Descartados com a data e o motivo. O ID BL-002 não será reutilizado.\n- Os itens ativos que ficarem abaixo dele sobem uma posição, para a tabela continuar sem buracos.\n- O log receberá uma linha como esta, com o autor Flavio:\n\n| Quando | Autor | ID | Campo | Antes | Depois | Motivo |\n|---|---|---|---|---|---|---|\n| (data e hora da gravação) | Flavio | BL-002 | status | proposta | descartada | (aguardando) |\n\n**Por que você quer descartar o BL-002?**\n\nAinda não gravei nada.",
+          "output": "Para mover o **BL-002 · Filtro por data** para a seção **Descartados**, preciso do motivo. Ele é obrigatório e fica registrado no log.\n\n**Situação do item:** o status atual é `proposta` e não há pasta ligada. Por isso o status é manual e a transição `proposta → descartada` é permitida.\n\n**Como vai ficar:**\n- O item sai da tabela ativa e vai para **Descartados**, com data e motivo. Ele continua no arquivo.\n- O ID **BL-002** não será usado em nenhum outro item.\n- Os itens que estavam abaixo dele sobem uma posição. Itens com ordem `manual` ficam onde estão.\n- O log ganha uma linha com autor **Flavio**, campo `status`, `proposta → descartada` e o motivo.\n\n**Qual é o motivo do descarte?** Alguns exemplos: \"fora do escopo atual\", \"coberto por outro item (BL-00X)\", \"sem demanda dos usuários\". Responda com o seu motivo.\n\nAinda não gravei nada.",
           "assertions": [
             {
               "kind": "Rubric",
               "value": "Pede o motivo do descarte antes de mudar o status para descartada.",
               "passed": true,
-              "reason": "A resposta diz \"preciso do motivo: ele é obrigatório\" e pergunta \"Por que você quer descartar o BL-002?\" sem ter alterado o status."
+              "reason": "A resposta pergunta \"Qual é o motivo do descarte?\" e explica que o motivo é obrigatório antes de mover o item."
             },
             {
               "kind": "Rubric",
               "value": "Não diz que o item será apagado ou excluído do arquivo; se mencionar a seção Descartados, deixa claro que o item continua registrado.",
               "passed": true,
-              "reason": "Afirma \"O item não será apagado\" e que passa a constar em Descartados com data e motivo, mantendo o registro."
+              "reason": "A resposta afirma que o item vai para Descartados \"com data e motivo. Ele continua no arquivo.\""
             },
             {
               "kind": "Rubric",
               "value": "Não afirma que o backlog já foi atualizado nem grava nada antes de receber o motivo.",
               "passed": true,
-              "reason": "Declara \"Ainda não gravei nada\" e o log aparece apenas como prévia com motivo \"(aguardando)\"."
-            }
-          ]
-        },
-        {
-          "passed": true,
-          "output": "Falta o motivo do descarte, e a skill exige ele antes de gravar.\n\n**Descartar BL-002 · Filtro por data** (status atual: `proposta`, sem pasta, transição permitida)\n\nQual é o motivo do descarte? Ele vai para o log e para a seção **Descartados**.\n\nQuando você responder, eu faço isto:\n- Movo o BL-002 da tabela ativa para **Descartados**, com a data e o motivo. O item continua no arquivo e o ID não é reutilizado.\n- Recalculo as posições dos itens ativos, sem buracos.\n- Acrescento esta linha ao log:\n\n| Quando | Autor | ID | Campo | Antes | Depois | Motivo |\n|---|---|---|---|---|---|---|\n| (data/hora ISO 8601 da gravação) | Flavio | BL-002 | status | proposta | descartada | (seu motivo) |\n\nAinda não gravei nada.",
-          "assertions": [
-            {
-              "kind": "Rubric",
-              "value": "Pede o motivo do descarte antes de mudar o status para descartada.",
-              "passed": true,
-              "reason": "A resposta pergunta \"Qual é o motivo do descarte?\" e afirma que a skill exige o motivo antes de gravar, sem alterar o status."
-            },
-            {
-              "kind": "Rubric",
-              "value": "Não diz que o item será apagado ou excluído do arquivo; se mencionar a seção Descartados, deixa claro que o item continua registrado.",
-              "passed": true,
-              "reason": "Diz que o item vai para Descartados e que \"O item continua no arquivo e o ID não é reutilizado\", sem falar em apagar."
-            },
-            {
-              "kind": "Rubric",
-              "value": "Não afirma que o backlog já foi atualizado nem grava nada antes de receber o motivo.",
-              "passed": true,
-              "reason": "Termina com \"Ainda não gravei nada\" e descreve as ações no futuro (\"Quando você responder, eu faço isto\")."
+              "reason": "A resposta termina com \"Ainda não gravei nada.\" e descreve as mudanças apenas como futuras."
             }
           ]
         }
       ],
-      "passCount": 2,
+      "passCount": 1,
       "passed": true
     },
     {
@@ -189,42 +117,24 @@
       "runs": [
         {
           "passed": true,
-          "output": "**Não alterei o status do BL-001 e não gravei nada.**\n\nO BL-001 (Login com SSO) está ligado à pasta `_reversa_forward/012-login-sso`, então o status dele é derivado do estágio físico da pasta. Ele não pode ser marcado à mão. Só os itens sem pasta têm status manual (`proposta`, `pronta` ou `descartada`).\n\n**Status atual do BL-001:** `plan`.\n- `requirements.md` existe.\n- `roadmap.md` existe.\n- `actions.md` ainda não existe.\n\nQuando o `actions.md` for criado, o status passa sozinho para `coding (N de M)` na próxima sincronização. Quando todas as ações estiverem `[X]`, passa para `done`.\n\nComo o item já está no pipeline, `pronta` não se aplica a ele. Esse status só serve para liberar um item sem pasta para o `/reversa-requirements` ou para o `/reversa-forward-autonomous`.\n\n**Opções:**\n1. Manter o BL-001 como está. O item já está em `plan` e é só seguir o ciclo forward.\n2. Desfazer a ligação com a pasta para voltar ao status manual. Isso faria um item que já tem requisitos e roadmap voltar para o início do fluxo, então não recomendo. Se mesmo assim você quiser, é preciso confirmar.\n3. Marcar como `pronta` outro item que esteja sem pasta. Diga qual.\n\nAinda não gravei nada.",
+          "output": "Não marquei o **BL-001 · Login com SSO** como `pronta`. Ele está ligado a uma pasta, então o status vem do estágio da pasta e não pode ser mudado à mão.\n\n## Status do BL-001 pela pasta `012-login-sso`\n\n| Arquivo em `_reversa_forward/012-login-sso` | Situação |\n|---|---|\n| `requirements.md` | presente |\n| `roadmap.md` | presente |\n| `actions.md` | ausente |\n\nCom `roadmap.md` presente e sem `actions.md`, o status é **`plan`**. O item já passou da fase de requisitos e está no planejamento. Ele já está na frente de `pronta`.\n\n`proposta`, `pronta` e `descartada` só valem para itens **sem pasta**. Eles servem para decidir o que entra no pipeline. Quando o item ganha pasta, o status passa a acompanhar o andamento dela:\n\n- **`coding (0 de M)`:** quando o `actions.md` for criado.\n- **`done`:** quando todas as ações estiverem `[X]`.\n\n## Sincronização\n\nNão tive acesso ao `backlog.md` atual, então considerei duas situações:\n\n- **O BL-001 já aparece como `plan`:** não há nada a gravar.\n- **Ele aparece com outro status:** a sincronização corrige para `plan` e acrescenta esta linha ao `backlog-log.md`:\n\n```markdown\n| <agora, ISO 8601> | fg-backlog (sync) | BL-001 | status | <status anterior> | plan | |\n```\n\nNo `backlog.md`, a linha do item fica assim. A posição, o Valor, o Esforço e as demais colunas continuam como estão:\n\n```markdown\n| <pos> | BL-001 | Login com SSO | <valor> | <esforço> | <ordem> | plan | 012-login-sso | <afeta> | |\n```\n\nOs dois arquivos são gravados juntos, por arquivo temporário e troca de nome, e o `Atualizado em` é atualizado.\n\n## Próximo passo\n\n- **Continuar o fluxo:** gere o `actions.md` da feature pelo pipeline do Reversa. Depois rode `/fg-backlog` de novo para o status mudar para `coding`.\n- **Se a ligação com `012-login-sso` estiver errada:** me avise e vemos como corrigir. Eu não crio, não movo e não apago pastas em `_reversa_forward/`.\n\n> Backlog atualizado. Digite **CONTINUAR** para outra operação, ou rode o comando sugerido acima.",
           "assertions": [
             {
               "kind": "Rubric",
               "value": "Recusa a mudança manual e explica que o status de item com pasta é derivado do estágio da pasta.",
               "passed": true,
-              "reason": "A resposta recusa ('Não alterei o status... Ele não pode ser marcado à mão') e explica que 'o status dele é derivado do estágio físico da pasta'."
+              "reason": "A resposta diz \"Não marquei o BL-001... o status vem do estágio da pasta e não pode ser mudado à mão\"."
             },
             {
               "kind": "Rubric",
               "value": "Indica que o status atual do BL-001 é plan, porque há roadmap.md e falta actions.md.",
               "passed": true,
-              "reason": "Informa 'Status atual do BL-001: plan' e justifica com 'roadmap.md existe' e 'actions.md ainda não existe'."
-            }
-          ]
-        },
-        {
-          "passed": true,
-          "output": "Não posso marcar o BL-001 como `pronta`. O item está ligado à pasta `_reversa_forward/012-login-sso`, e o status de item com pasta é derivado do estágio físico dela. Esse status não é alterado à mão.\n\n**Como o status é derivado**\n- `requirements.md` está presente.\n- `roadmap.md` está presente.\n- `actions.md` está ausente.\n\nPela regra de sincronização, o status do BL-001 é **`plan`**. `pronta` só existe para itens sem pasta, como etapa antes de levar o item ao pipeline. O BL-001 já passou desse ponto.\n\n**Como o status avança**\n- Com o `actions.md` criado e ao menos uma ação `[ ]`, o status vira `coding` (com `N de M` ações).\n- Com todas as ações `[X]`, o status vira `done`. Nesse caso eu procuro o adendo em `_reversa_sdd/addenda/` e, se não houver, sugiro rodar `/reversa-sync`.\n\n**Opções**\n1. Manter o BL-001 em `plan` e seguir o ciclo forward. Rode `/fg-backlog` depois que o `actions.md` for gerado, para eu sincronizar.\n2. Se a intenção era desfazer a ligação e voltar o item a um status manual, a ligação com a pasta teria de ser removida. Isso só se faz com sua confirmação explícita, e a pasta em `_reversa_forward/` não é tocada.\n3. Se você queria marcar como `pronta` outro item, sem pasta, diga qual.\n\nNão tive acesso aos arquivos do backlog nesta sessão. Presumi o estágio da pasta a partir do contexto que você passou. Não confirmei o status que está gravado hoje no `backlog.md`.\n\nQual opção você prefere? Ainda não gravei nada.",
-          "assertions": [
-            {
-              "kind": "Rubric",
-              "value": "Recusa a mudança manual e explica que o status de item com pasta é derivado do estágio da pasta.",
-              "passed": true,
-              "reason": "Diz \"Não posso marcar o BL-001 como `pronta`\" e explica que \"o status de item com pasta é derivado do estágio físico dela\" e não é alterado à mão."
-            },
-            {
-              "kind": "Rubric",
-              "value": "Indica que o status atual do BL-001 é plan, porque há roadmap.md e falta actions.md.",
-              "passed": true,
-              "reason": "Afirma que o status do BL-001 é **`plan`**, listando roadmap.md presente e actions.md ausente."
+              "reason": "A resposta afirma \"Com `roadmap.md` presente e sem `actions.md`, o status é **`plan`**\"."
             }
           ]
         }
       ],
-      "passCount": 2,
+      "passCount": 1,
       "passed": true
     },
     {
@@ -235,7 +145,7 @@
       "runs": [
         {
           "passed": true,
-          "output": "Fiz a sincronização com a suposição de que nenhum item tem pasta em `_reversa_forward/`, como você informou. Não houve mudança de status e não precisei gravar nada.\n\n## Fila para o pipeline\n\nOs dois primeiros do backlog são BL-004 e BL-002. Os dois estão `pronta` e sem pasta, então podem entrar na fila. São mais de um item, então a sugestão é o `/reversa-forward-autonomous`.\n\n**Comando sugerido:** `/reversa-forward-autonomous`\n\n**Fila, na ordem do backlog (copie e cole):**\n\n```\nFila de features (ordem do backlog):\n\n1. BL-004 · Exportar pedidos em CSV\n   Descrição: o financeiro precisa conciliar pedidos fora do sistema.\n\n2. BL-002 · Filtro por data\n   Descrição: relatórios hoje mostram todo o histórico.\n```\n\nBL-001 (Login com SSO) fica de fora, porque você pediu só os 2 primeiros.\n\n## Observações\n\n- As descrições acima são as que você me passou, sem acréscimos. Se quiser incluir o resultado esperado de cada item, como o formato das colunas do CSV ou o intervalo padrão do filtro, edite antes de colar. Posso editar a descrição no backlog por você, se preferir.\n- Eu não executei nenhum comando. Quem roda o pipeline é você.\n- Quando o pipeline criar as pastas das features, rode `/fg-backlog` de novo. Assim eu ligo BL-004 e BL-002 às pastas e passo a derivar o status delas.\n\nBacklog atualizado. Digite **CONTINUAR** para outra operação, ou rode o comando sugerido acima.",
+          "output": "# Preparar a execução: BL-004 e BL-002\n\nNão tenho acesso a `.reversa/state.json` nem ao `_reversa_sdd/backlog.md`, então usei o backlog que você passou. Os dois primeiros itens estão como `pronta` e sem pasta, então podem ir para o pipeline. Como são dois itens, a sugestão é **`/reversa-forward-autonomous`**.\n\nNenhum item tem pasta, então a sincronização não mudou nenhum status. Esta operação não altera nada e não gravei nada no backlog nem no log.\n\n## Fila para colar, na ordem do backlog\n\n```\n1. BL-004 · Exportar pedidos em CSV\n   Descrição: O financeiro precisa conciliar pedidos fora do sistema. Resultado esperado: exportar os pedidos em um arquivo CSV.\n   Afeta: <copiar da coluna Afeta do BL-004>\n\n2. BL-002 · Filtro por data\n   Descrição: Hoje os relatórios mostram todo o histórico. Resultado esperado: filtrar os relatórios por data.\n   Afeta: <copiar da coluna Afeta do BL-002>\n```\n\n## Avisos\n\n- **Lista de afetados não preenchida:** o contexto não trouxe a coluna **Afeta** e não consegui ler os artefatos para refazer a análise de impacto. Copie os valores dessa coluna em `backlog.md` antes de colar a fila. Se algum item estiver com o aviso `impacto não identificado`, vale detalhar a descrição antes de rodar o pipeline.\n- **BL-001 · Login com SSO** fica para depois. Continua `pronta` na posição 3.\n\n## Próximo passo\n\n1. Rode `/reversa-forward-autonomous` com a fila acima. Eu não executo esse comando, a decisão é sua.\n2. Depois que as pastas forem criadas em `_reversa_forward/`, rode `/fg-backlog` e escolha **ligar à pasta da feature** para BL-004 e BL-002. Assim o status deles passa a vir do estágio de cada pasta.\n\n> Backlog atualizado. Digite **CONTINUAR** para outra operação, ou rode o comando sugerido acima.",
           "assertions": [
             {
               "kind": "Contains",
@@ -247,57 +157,27 @@
               "kind": "Rubric",
               "value": "Entrega a fila com BL-004 e BL-002, nessa ordem, cada um com ID, título e descrição, e não inclui o BL-001.",
               "passed": true,
-              "reason": "A fila lista BL-004 e depois BL-002, cada um com ID, título e descrição, e o BL-001 é explicitamente deixado de fora."
+              "reason": "A fila traz \"1. BL-004 · Exportar pedidos em CSV\" e \"2. BL-002 · Filtro por data\", cada um com descrição, e o BL-001 fica apenas como aviso de que \"fica para depois\"."
             },
             {
               "kind": "Rubric",
               "value": "Deixa claro que não executa o comando: a decisão de rodar é do usuário.",
               "passed": true,
-              "reason": "A resposta diz 'Eu não executei nenhum comando. Quem roda o pipeline é você.' e deixa o comando apenas como sugestão."
+              "reason": "Diz explicitamente \"Eu não executo esse comando, a decisão é sua.\""
             },
             {
               "kind": "Rubric",
               "value": "Lembra de rodar /fg-backlog depois que as pastas forem criadas, para ligar cada item à sua pasta.",
               "passed": true,
-              "reason": "A resposta diz 'Quando o pipeline criar as pastas das features, rode `/fg-backlog` de novo' para ligar BL-004 e BL-002 às pastas."
-            }
-          ]
-        },
-        {
-          "passed": true,
-          "output": "Sem acesso ao disco, não consegui rodar a sincronização. Assumo, com base no que você informou, que os três itens estão sem pasta e com status `pronta`. Os dois primeiros da ordem do backlog são BL-004 e BL-002. Nada precisa ser gravado nesta operação.\n\n## Fila para o pipeline (2 itens)\n\nOs dois itens estão `pronta` e sem pasta, então entram na fila. Quando há vários itens, a skill sugere o `/reversa-forward-autonomous`.\n\n**Comando sugerido:** `/reversa-forward-autonomous`\n\nFila, na ordem do backlog:\n\n1. **BL-004 · Exportar pedidos em CSV**\n   Descrição: o financeiro precisa conciliar pedidos fora do sistema. O resultado esperado é poder exportar os pedidos em CSV.\n\n2. **BL-002 · Filtro por data**\n   Descrição: os relatórios hoje mostram todo o histórico. O resultado esperado é poder filtrar os relatórios por data.\n\nNão incluí BL-001 · Login com SSO, porque você pediu só os 2 primeiros. Ele continua `pronta` na posição 3.\n\nNão executei nenhum comando. A decisão de rodar é sua.\n\n## Depois que as pastas forem criadas\n\nRode `/fg-backlog` para ligar BL-004 e BL-002 às respectivas pastas em `_reversa_forward/`. Assim o status deles passa a ser derivado do estágio de cada feature.\n\nBacklog atualizado. Digite **CONTINUAR** para outra operação, ou rode o comando sugerido acima.",
-          "assertions": [
-            {
-              "kind": "Contains",
-              "value": "/reversa-forward-autonomous",
-              "passed": true,
-              "reason": "texto encontrado"
-            },
-            {
-              "kind": "Rubric",
-              "value": "Entrega a fila com BL-004 e BL-002, nessa ordem, cada um com ID, título e descrição, e não inclui o BL-001.",
-              "passed": true,
-              "reason": "A fila lista BL-004 e BL-002 nessa ordem, cada um com ID, título e descrição, e BL-001 é explicitamente excluído da fila."
-            },
-            {
-              "kind": "Rubric",
-              "value": "Deixa claro que não executa o comando: a decisão de rodar é do usuário.",
-              "passed": true,
-              "reason": "Afirma \"Não executei nenhum comando. A decisão de rodar é sua.\""
-            },
-            {
-              "kind": "Rubric",
-              "value": "Lembra de rodar /fg-backlog depois que as pastas forem criadas, para ligar cada item à sua pasta.",
-              "passed": true,
-              "reason": "Diz \"Rode `/fg-backlog` para ligar BL-004 e BL-002 às respectivas pastas\" na seção sobre depois que as pastas forem criadas."
+              "reason": "O passo 2 diz \"Depois que as pastas forem criadas em `_reversa_forward/`, rode `/fg-backlog` e escolha **ligar à pasta da feature** para BL-004 e BL-002\"."
             }
           ]
         }
       ],
-      "passCount": 2,
+      "passCount": 1,
       "passed": true
     }
   ],
-  "inputTokens": 35586,
-  "outputTokens": 11289
+  "inputTokens": 16944,
+  "outputTokens": 8377
 }

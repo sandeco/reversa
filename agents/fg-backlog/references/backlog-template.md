@@ -35,6 +35,9 @@ Método de prioridade: Valor × Esforço (ver fg-backlog/references/priorizacao.
 
 - BL-00X: pasta `NNN-nome` ausente em `_reversa_forward/`.
 - BL-00Y: done sem adendo. Rodar `/reversa-sync`.
+- BL-00Z: impacto não identificado. Detalhar a descrição ou rodar a descoberta do Reversa na área.
+- BL-00W: impacto em código sem spec (`src/caminho/arquivo`).
+- BL-00V: sobreposição com BL-00U em `sdd/pedidos.md`.
 ```
 
 Regras do formato:
@@ -42,7 +45,7 @@ Regras do formato:
 - **Pos**: posição atual, de 1 a N, sem buracos. Itens descartados não têm posição.
 - **Ordem**: `auto` (calculada) ou `manual` (fixada pelo usuário).
 - **Status**: `proposta`, `pronta` ou `descartada` (manuais, sem pasta) ou `requirements`, `plan`, `coding (N de M)`, `done`, `vazio` (derivados, com pasta).
-- **Afeta**: lista separada por vírgula, com caminhos relativos a `_reversa_sdd/` ou nomes de componentes.
+- **Afeta**: preenchida pela análise de impacto do `fg-backlog`. Lista separada por vírgula, com caminhos relativos a `_reversa_sdd/`, nomes de componentes ou, quando não há spec, caminhos de código relativos à raiz do projeto.
 - Células vazias ficam em branco, nunca com `-` ou `N/A`.
 
 ## `_reversa_sdd/backlog-log.md`
@@ -53,8 +56,11 @@ Regras do formato:
 | Quando | Autor | ID | Campo | Antes | Depois | Motivo |
 |---|---|---|---|---|---|---|
 | 2025-01-10T14:32:00-03:00 | Flavio | BL-003 | criado | | proposta | |
+| 2025-01-10T14:32:00-03:00 | fg-backlog (impacto) | BL-003 | afeta | | sdd/pedidos.md | |
 | 2025-01-10T14:35:00-03:00 | Flavio | BL-001 | posição | 3 | 2 (manual) | prioridade comercial |
 | 2025-01-12T09:00:00-03:00 | fg-backlog (sync) | BL-001 | status | plan | coding (0 de 9) | |
 ```
 
 Campos possíveis: `criado`, `título`, `descrição`, `valor`, `esforço`, `posição`, `ordem`, `status`, `pasta`, `afeta`, `adendo`.
+
+Autores possíveis: o nome do usuário, `fg-backlog (sync)` (status derivado das pastas) e `fg-backlog (impacto)` (coluna Afeta preenchida pela análise).
