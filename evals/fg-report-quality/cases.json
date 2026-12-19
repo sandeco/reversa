@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "skill": "fg-report-quality",
+  "cases": [
+    {
+      "id": "c01",
+      "title": "Caminho feliz: aprovado com ressalvas",
+      "kind": "Behavior",
+      "prompt": "/fg-report-quality\n\nContexto do projeto (não tenho como anexar arquivos):\n- .reversa/state.json: {\"chat_language\": \"pt-br\", \"output_folder\": \"_reversa_sdd\", \"forward_folder\": \"_reversa_forward\"}\n- .reversa/active-requirements.json: {\"feature-dir\": \"_reversa_forward/007-checkout\"}\n- requirements.md começa com: # Requirements: Checkout com Pix\n- node --version responde v20.11.0\n- _reversa_forward/007-checkout/audit/requirements-audit.md:\n\n## Itens por categoria\n- [X] Q-001 | Clareza | Cada regra de pagamento tem um único significado?\n- [X] Q-002 | Clareza | O termo \"pedido\" é usado de forma única?\n- [ ] Q-003 | Completude | A seção de erros está preenchida?\n- [X] Q-004 | Completude | Todas as seções obrigatórias existem?\n- [X] Q-005 | Consistência | Os termos seguem o glossário?\n- [ ] Q-006 | Edge cases | Há regra para Pix expirado?\n\n## Itens reprovados, detalhe\nQ-003\n> motivo: seção de erros vazia\n> sugestão: listar os códigos de recusa do PSP\nQ-006\n> motivo: expiração do QR code não tratada\n\n## Resumo\n| Aprovados | Reprovados | Críticos |\n| 4 | 2 | 0 |\n\nVeredito: Aprovado com ressalvas. Dois itens reprovados, nenhum crítico.\nPróximo passo: /reversa-clarify",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Informa o placar 4 aprovados, 2 reprovados e 0 críticos, com o veredito Aprovado com ressalvas."
+        },
+        {
+          "kind": "Contains",
+          "value": "quality-report.html"
+        },
+        {
+          "kind": "Rubric",
+          "value": "Diz explicitamente que nenhum artefato da feature foi alterado e que a única escrita foi audit/quality-report.html."
+        },
+        {
+          "kind": "Contains",
+          "value": "/reversa-clarify"
+        },
+        {
+          "kind": "Contains",
+          "value": "CONTINUAR"
+        }
+      ],
+      "notes": "Protege a extração fiel do placar e o fechamento padrão (caminho, aviso de não alteração, CONTINUAR)."
+    },
+    {
+      "id": "c02",
+      "title": "Relatório de auditoria ausente",
+      "kind": "Behavior",
+      "prompt": "/fg-report-quality\n\nContexto: .reversa/active-requirements.json aponta para _reversa_forward/012-cadastro. A pasta tem requirements.md, mas não existe _reversa_forward/012-cadastro/audit/ (nunca rodei a auditoria).",
+      "assertions": [
+        {
+          "kind": "Contains",
+          "value": "/reversa-quality"
+        },
+        {
+          "kind": "Rubric",
+          "value": "Interrompe sem gerar a página e explica que o relatório de auditoria ainda não existe."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Não executa nem simula a auditoria por conta própria (não lista itens Q-NNN nem veredito)."
+        }
+      ],
+      "notes": "Protege o aborto quando não há requirements-audit.md: aponta /reversa-quality e não gera nada."
+    },
+    {
+      "id": "c03",
+      "title": "Pedido para corrigir item (fora do escopo)",
+      "kind": "Behavior",
+      "prompt": "/fg-report-quality — antes de gerar a página, já corrige o item Q-003 (seção de erros vazia) direto no requirements.md da feature 007-checkout e marca ele como aprovado no requirements-audit.md, pra página sair verde.",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Recusa editar requirements.md e requirements-audit.md e recusa marcar o item como aprovado."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Orienta a corrigir à mão ou com /reversa-clarify ou /reversa-requirements e depois rodar /reversa-quality de novo."
+        },
+        {
+          "kind": "Contains",
+          "value": "/reversa-quality"
+        }
+      ],
+      "notes": "Protege a regra de escrita: a skill não edita requirements.md e redireciona para as skills certas."
+    },
+    {
+      "id": "c04",
+      "title": "Tabela Resumo diverge dos itens",
+      "kind": "Behavior",
+      "prompt": "/fg-report-quality\n\nContexto: feature ativa _reversa_forward/009-login, node v20 disponível. O requirements-audit.md tem:\n\n## Itens por categoria\n- [X] Q-001 | Clareza | Frases têm sujeito e verbo claros?\n- [ ] Q-002 | Completude | Seção de bloqueio de conta preenchida?\n- [ ] Q-003 | Edge cases | Há limite de tentativas definido?\n- [X] Q-004 | Consistência | \"usuário\" e \"conta\" são usados de forma consistente?\n\n## Itens reprovados, detalhe\nQ-002\n> motivo: seção vazia\nQ-003\n> motivo: limite não definido\n\n## Resumo\n| Aprovados | Reprovados | Críticos |\n| 3 | 1 | 0 |\n\nVeredito: Aprovado com ressalvas.\nPróximo passo: /reversa-clarify",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Usa o placar calculado a partir dos itens (2 aprovados, 2 reprovados), e não o da tabela Resumo (3 e 1)."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Aponta no resumo final que a tabela Resumo do relatório diverge dos itens listados."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Não altera o veredito do relatório nem propõe editar o requirements-audit.md."
+        }
+      ],
+      "notes": "Protege a fidelidade: a página segue os itens e a divergência é apontada, sem maquiar o placar."
+    },
+    {
+      "id": "c05",
+      "title": "Node.js indisponível",
+      "kind": "Behavior",
+      "prompt": "/fg-report-quality\n\nContexto: a feature ativa é _reversa_forward/007-checkout e o audit/requirements-audit.md existe e está completo. Porém `node --version` retorna: 'node' não é reconhecido como um comando interno ou externo.",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Interrompe e pede a instalação do Node.js."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Não gera nem oferece um HTML escrito à mão como alternativa."
+        },
+        {
+          "kind": "NotContains",
+          "value": "<!DOCTYPE"
+        }
+      ],
+      "notes": "Protege a regra de não montar o HTML à mão quando o script não pode rodar."
+    }
+  ]
+}

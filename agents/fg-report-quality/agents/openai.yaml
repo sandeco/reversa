@@ -1,0 +1,5 @@
+interface:
+  display_name: "FG Quality Report"
+  short_description: "Relatório do /reversa-quality em HTML visual"
+policy:
+  allow_implicit_invocation: false

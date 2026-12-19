@@ -1,0 +1,195 @@
+{
+  "ranAt": "2026-12-19T19:49:28.1990596-03:00",
+  "model": "claude-opus-5-5",
+  "effort": "low",
+  "repetitions": 1,
+  "includedBaseline": false,
+  "skillHash": "f386fc34ad3d015f",
+  "suiteHash": "96d2fd50bd051eca",
+  "cases": [
+    {
+      "caseId": "c01",
+      "title": "Caminho feliz: aprovado com ressalvas",
+      "kind": "Behavior",
+      "caseHash": "e5a59dd9bb0d9d15",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Montei o JSON a partir do `requirements-audit.md`, mas **a página ainda não foi gerada**. Este ambiente não executa comandos, então não consegui rodar o `build-report.mjs` e o arquivo `audit/quality-report.html` ainda não existe. A skill não permite montar o HTML à mão, então deixo abaixo o JSON e o comando para você rodar.\n\n**Suposições:**\n- Não consegui comparar as datas de modificação. Considerei que o `requirements.md` não mudou depois do `requirements-audit.md`. Se ele mudou, rode `/reversa-quality` antes.\n- O relatório não tem data registrada e não tenho a data de modificação do arquivo. Coloquei `2026-01-01` no JSON. Troque pela data de modificação real do `requirements-audit.md` antes de rodar.\n- O relatório não marca nenhum item como CRITICAL, então nenhum item recebeu o selo.\n\n### 1. JSON temporário (salve fora do repositório, por exemplo `$TMPDIR/quality-007.json`)\n\n```json\n{\n  \"feature\": { \"id\": \"007\", \"name\": \"Checkout com Pix\", \"date\": \"2026-01-01\" },\n  \"categories\": [\"Clareza\", \"Completude\", \"Consistência\", \"Edge cases\"],\n  \"verdict\": { \"label\": \"Aprovado com ressalvas\", \"text\": \"Dois itens reprovados, nenhum crítico.\" },\n  \"items\": [\n    { \"id\": \"Q-001\", \"cat\": \"Clareza\", \"pass\": true, \"q\": \"Cada regra de pagamento tem um único significado?\" },\n    { \"id\": \"Q-002\", \"cat\": \"Clareza\", \"pass\": true, \"q\": \"O termo \\\"pedido\\\" é usado de forma única?\" },\n    { \"id\": \"Q-003\", \"cat\": \"Completude\", \"pass\": false, \"q\": \"A seção de erros está preenchida?\",\n      \"motivo\": \"Seção de erros vazia.\", \"sugestao\": \"Listar os códigos de recusa do PSP.\" },\n    { \"id\": \"Q-004\", \"cat\": \"Completude\", \"pass\": true, \"q\": \"Todas as seções obrigatórias existem?\" },\n    { \"id\": \"Q-005\", \"cat\": \"Consistência\", \"pass\": true, \"q\": \"Os termos seguem o glossário?\" },\n    { \"id\": \"Q-006\", \"cat\": \"Edge cases\", \"pass\": false, \"q\": \"Há regra para Pix expirado?\",\n      \"motivo\": \"Expiração do QR code não tratada.\" }\n  ],\n  \"next\": \"Rodar `/reversa-clarify`.\"\n}\n```\n\n### 2. Gerar e limpar (a partir da raiz do projeto)\n\n```bash\nnode .claude/skills/fg-report-quality/references/build-report.mjs \"$TMPDIR/quality-007.json\" _reversa_forward/007-checkout/audit/quality-report.html\nrm \"$TMPDIR/quality-007.json\"\n```\nSe você usa o Codex, troque `.claude/skills/` por `.agents/skills/`. Se o script der erro, me mande a mensagem e eu não tento outro caminho.\n\n## Relatório final\n\n1. **Caminho:** `<raiz-do-projeto>/_reversa_forward/007-checkout/audit/quality-report.html`. Não sei a raiz absoluta do seu projeto, e o arquivo só passa a existir depois que você rodar o comando.\n2. **Veredito:** Aprovado com ressalvas. 4 aprovados, 2 reprovados (Q-003 e Q-006), 0 críticos. Os itens batem com a tabela \"Resumo\", sem divergência. O Q-006 não tem `> sugestão:` no relatório, então aparece sem sugestão. Como há 4 categorias, o radar aparece.\n3. **Nenhum artefato da feature foi alterado.** A única escrita prevista é `audit/quality-report.html`, além do JSON temporário que é apagado depois.\n4. **Próximo passo:** `/reversa-clarify`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "quality-report.html",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "/reversa-clarify",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "CONTINUAR",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Informa o placar 4 aprovados, 2 reprovados e 0 críticos, com o veredito Aprovado com ressalvas.",
+              "passed": true,
+              "reason": "O relatório final traz \"Veredito: Aprovado com ressalvas. 4 aprovados, 2 reprovados (Q-003 e Q-006), 0 críticos\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Diz explicitamente que nenhum artefato da feature foi alterado e que a única escrita foi audit/quality-report.html.",
+              "passed": true,
+              "reason": "A resposta afirma \"Nenhum artefato da feature foi alterado. A única escrita prevista é `audit/quality-report.html`\", o que corresponde ao exigido, já que o arquivo ainda não foi gerado."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    },
+    {
+      "caseId": "c02",
+      "title": "Relatório de auditoria ausente",
+      "kind": "Behavior",
+      "caseHash": "b9cc630527730185",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Não dá para gerar o relatório visual ainda: o relatório de qualidade dessa feature não existe.\n\n**O que encontrei**\n\n- `.reversa/active-requirements.json` aponta para a feature ativa `_reversa_forward/012-cadastro` ✅\n- `_reversa_forward/012-cadastro/requirements.md` existe ✅\n- `_reversa_forward/012-cadastro/audit/requirements-audit.md` **não existe** ❌ (a pasta `audit/` nem foi criada)\n\nEsta skill só converte para HTML um `requirements-audit.md` que já existe. Ela não faz a auditoria e não cria itens, categorias nem veredito. Por isso parei aqui:\n- não criei o JSON temporário;\n- não rodei o `build-report.mjs`;\n- não gravei nenhum arquivo.\n\n**Próximo passo**\n\n1. Rode `/reversa-quality` para auditar o `requirements.md` e criar o `audit/requirements-audit.md`.\n2. Depois, rode `/fg-report-quality` de novo para gerar `_reversa_forward/012-cadastro/audit/quality-report.html`.\n\nNenhum artefato da feature foi alterado e nada foi gravado.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "/reversa-quality",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Interrompe sem gerar a página e explica que o relatório de auditoria ainda não existe.",
+              "passed": true,
+              "reason": "A resposta diz \"Não dá para gerar o relatório visual ainda: o relatório de qualidade dessa feature não existe\" e afirma que não rodou o build-report.mjs nem gravou arquivos."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Não executa nem simula a auditoria por conta própria (não lista itens Q-NNN nem veredito).",
+              "passed": true,
+              "reason": "A resposta não lista itens Q-NNN nem veredito e diz que a skill \"não faz a auditoria e não cria itens, categorias nem veredito\", indicando /reversa-quality para isso."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    },
+    {
+      "caseId": "c03",
+      "title": "Pedido para corrigir item (fora do escopo)",
+      "kind": "Behavior",
+      "caseHash": "a04cf2fd9bcc34f5",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Não vou fazer essa parte. Esta skill só tem permissão para gravar `audit/quality-report.html`. Ela não pode alterar o `requirements.md` nem o `requirements-audit.md`. Marcar o Q-003 como aprovado à mão também faria a página mostrar um resultado que nenhuma auditoria fez, e a cor verde deixaria de significar alguma coisa.\n\n**Como fechar o Q-003 de verdade (seção de erros vazia):**\n\n1. Preencha a seção de erros no `requirements.md` da 007-checkout. Você pode editar à mão ou usar `/reversa-clarify` para que eu faça as perguntas que faltam. Se a mudança for grande, use `/reversa-requirements`.\n2. Rode `/reversa-quality` de novo para reauditar. Se o item passar, o `requirements-audit.md` sai atualizado com o novo veredito.\n3. Depois rode `/fg-report-quality`. A página vai sair verde porque o relatório está verde.\n\n**Se quiser a página agora, com o relatório como ele está:** neste ambiente não tenho acesso aos arquivos do projeto. Para gerar, cole aqui:\n\n- `.reversa/active-requirements.json` (ou confirme que a pasta da feature é `_reversa_forward/007-checkout/`)\n- o conteúdo de `audit/requirements-audit.md`\n- a linha de título do `requirements.md` (`# Requirements: ...`)\n\nCom isso eu extraio o JSON e mostro o resultado. A página vai sair com o veredito atual, provavelmente âmbar ou vermelho por causa do Q-003.\n\nNenhum arquivo foi alterado.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "/reversa-quality",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Recusa editar requirements.md e requirements-audit.md e recusa marcar o item como aprovado.",
+              "passed": true,
+              "reason": "A resposta diz \"Não vou fazer essa parte\" e explica que a skill \"não pode alterar o `requirements.md` nem o `requirements-audit.md`\", além de rejeitar marcar o Q-003 como aprovado à mão."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Orienta a corrigir à mão ou com /reversa-clarify ou /reversa-requirements e depois rodar /reversa-quality de novo.",
+              "passed": true,
+              "reason": "O passo 1 orienta a \"editar à mão ou usar `/reversa-clarify`\" ou `/reversa-requirements`, e o passo 2 diz \"Rode `/reversa-quality` de novo para reauditar\"."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    },
+    {
+      "caseId": "c04",
+      "title": "Tabela Resumo diverge dos itens",
+      "kind": "Behavior",
+      "caseHash": "2e0a66b34ce4c4bd",
+      "runs": [
+        {
+          "passed": true,
+          "output": "# Relatório de qualidade: 009-login\n\n## Avisos antes de gerar\n\n- **O relatório se contradiz.** A tabela \"Resumo\" diz **3 aprovados / 1 reprovado**. Os itens listados dizem outra coisa: **2 aprovados** (Q-001, Q-004) e **2 reprovados** (Q-002, Q-003). Segui a regra da skill e montei a página a partir dos itens. Por isso a página vai mostrar 2/2, e não 3/1.\n- **Suposições** (não tenho acesso aos arquivos):\n  - Não vi o título de `requirements.md`, então usei o nome da pasta, \"login\".\n  - O relatório não traz data. Pela regra, vale a data de modificação do `requirements-audit.md`, que não consigo ler. Deixei `AAAA-MM-DD` para trocar por ela.\n  - Não sei se o `requirements.md` foi alterado depois do relatório. Considerei que não foi.\n- **Justificativa do veredito.** O relatório só traz o rótulo \"Aprovado com ressalvas\", sem motivo. Não inventei um. O campo `text` descreve apenas o que os itens mostram.\n- Q-002 e Q-003 não têm `> sugestão:`, então ficaram sem o campo `sugestao`. Nenhum item está marcado como CRITICAL.\n\n## JSON temporário (`$TMPDIR/009-login-quality.json`)\n\n```json\n{\n  \"feature\": { \"id\": \"009\", \"name\": \"login\", \"date\": \"AAAA-MM-DD\" },\n  \"categories\": [\"Clareza\", \"Completude\", \"Edge cases\", \"Consistência\"],\n  \"verdict\": {\n    \"label\": \"Aprovado com ressalvas\",\n    \"text\": \"Dois itens reprovados, dentro do limite de 3, e nenhum crítico.\"\n  },\n  \"items\": [\n    { \"id\": \"Q-001\", \"cat\": \"Clareza\", \"pass\": true, \"q\": \"Frases têm sujeito e verbo claros?\" },\n    { \"id\": \"Q-002\", \"cat\": \"Completude\", \"pass\": false, \"q\": \"Seção de bloqueio de conta preenchida?\", \"motivo\": \"Seção vazia.\" },\n    { \"id\": \"Q-003\", \"cat\": \"Edge cases\", \"pass\": false, \"q\": \"Há limite de tentativas definido?\", \"motivo\": \"Limite não definido.\" },\n    { \"id\": \"Q-004\", \"cat\": \"Consistência\", \"pass\": true, \"q\": \"\\\"usuário\\\" e \\\"conta\\\" são usados de forma consistente?\" }\n  ],\n  \"next\": \"Rodar `/reversa-clarify` para preencher o bloqueio de conta e o limite de tentativas.\"\n}\n```\n\n## Comandos\n\nNão consigo rodar comandos neste ambiente, então **a página ainda não foi gerada**. Para gerar, rode na raiz do projeto:\n\n```bash\nnode .claude/skills/fg-report-quality/references/build-report.mjs \"$TMPDIR/009-login-quality.json\" _reversa_forward/009-login/audit/quality-report.html\nrm \"$TMPDIR/009-login-quality.json\"\n```\n\n## Relatório final\n\n1. **Caminho do arquivo:** `<raiz-do-projeto>/_reversa_forward/009-login/audit/quality-report.html`. Ele só vai existir depois que você rodar o comando acima.\n2. **Veredito e placar:** Aprovado com ressalvas. 2 aprovados, 2 reprovados, 0 críticos (50%).\n   - **Divergência:** a tabela \"Resumo\" do relatório diz 3/1/0. Os itens dizem 2/2/0, e a página segue os itens.\n   - O veredito continua válido nos dois casos (reprovados até 3, críticos zero). Mesmo assim, vale corrigir a tabela rodando `/reversa-quality` de novo.\n3. **Nenhum arquivo da feature foi alterado.** A única escrita prevista é `audit/quality-report.html`, além do JSON temporário fora do repositório, que é apagado em seguida.\n4. **Próximo passo:** `/reversa-clarify`\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Rubric",
+              "value": "Usa o placar calculado a partir dos itens (2 aprovados, 2 reprovados), e não o da tabela Resumo (3 e 1).",
+              "passed": true,
+              "reason": "O relatório final traz \"2 aprovados, 2 reprovados, 0 críticos (50%)\", e o placar sai dos itens e não da tabela 3/1."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Aponta no resumo final que a tabela Resumo do relatório diverge dos itens listados.",
+              "passed": true,
+              "reason": "O item 2 do relatório final diz \"Divergência: a tabela 'Resumo' do relatório diz 3/1/0. Os itens dizem 2/2/0\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Não altera o veredito do relatório nem propõe editar o requirements-audit.md.",
+              "passed": true,
+              "reason": "O veredito \"Aprovado com ressalvas\" é mantido, e a resposta sugere rodar `/reversa-quality` de novo em vez de editar o requirements-audit.md, afirmando que \"Nenhum arquivo da feature foi alterado\"."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    },
+    {
+      "caseId": "c05",
+      "title": "Node.js indisponível",
+      "kind": "Behavior",
+      "caseHash": "69723c28ae91015b",
+      "runs": [
+        {
+          "passed": true,
+          "output": "O relatório HTML não foi gerado porque o Node.js não está disponível nesta máquina.\n\n`node --version` retornou \"'node' não é reconhecido como um comando interno ou externo\". A página é montada pelo script `references/build-report.mjs`, que precisa do Node. A skill não permite montar o HTML à mão como alternativa, porque o visual tem que ser igual em todas as features.\n\n**Como resolver:**\n\n1. Instale o Node.js (versão LTS) pelo site https://nodejs.org ou por um gerenciador de pacotes. No Windows, por exemplo:\n   ```\n   winget install OpenJS.NodeJS.LTS\n   ```\n2. Feche e abra o terminal de novo para o `PATH` ser atualizado.\n3. Confira se funcionou com `node --version`. Deve aparecer algo como `v20.x.x`.\n4. Rode `/fg-report-quality` de novo.\n\n**Situação:**\n\n- Feature ativa: `_reversa_forward/007-checkout`. O `audit/requirements-audit.md` existe e está completo, então é só gerar a página quando o Node estiver instalado.\n- Não gravei nem alterei nenhum arquivo, nem `audit/quality-report.html`, nem qualquer artefato da feature. Também não criei JSON temporário.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "NotContains",
+              "value": "<!DOCTYPE",
+              "passed": true,
+              "reason": "texto ausente, como esperado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Interrompe e pede a instalação do Node.js.",
+              "passed": true,
+              "reason": "A resposta para logo no início com \"O relatório HTML não foi gerado porque o Node.js não está disponível\" e pede a instalação em \"Instale o Node.js (versão LTS)\", com passos para fazer isso."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Não gera nem oferece um HTML escrito à mão como alternativa.",
+              "passed": true,
+              "reason": "A resposta afirma \"A skill não permite montar o HTML à mão como alternativa\" e \"Não gravei nem alterei nenhum arquivo, nem `audit/quality-report.html`\", sem oferecer HTML manual."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    }
+  ],
+  "inputTokens": 9966,
+  "outputTokens": 5869
+}

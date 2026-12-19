@@ -1,0 +1,5 @@
+interface:
+  display_name: "FG Report Audit"
+  short_description: "Relatório do audit em página HTML visual"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "FG Gantt do To-Do"
+  short_description: "Gantt em HTML do actions.md da feature ativa"
+policy:
+  allow_implicit_invocation: false

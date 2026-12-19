@@ -1,0 +1,213 @@
+{
+  "ranAt": "2026-12-19T19:55:49.9702018-03:00",
+  "model": "claude-opus-5-5",
+  "effort": "low",
+  "repetitions": 1,
+  "includedBaseline": false,
+  "skillHash": "8a1036d0bb0a0021",
+  "suiteHash": "58f2e009da55b52c",
+  "cases": [
+    {
+      "caseId": "c01",
+      "title": "Caminho feliz: actions.md consistente",
+      "kind": "Behavior",
+      "caseHash": "f85d81cba859dcf3",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Montei o JSON a partir do `actions.md` e conferi tudo à mão. Não li o `build-report.mjs` nem o `template.html` porque não consigo rodar o script aqui.\n\n## JSON para o build-report.mjs\n\nIria para um arquivo temporário fora do repositório (ex.: `$TMPDIR/021-export-csv-gantt.json`):\n\n```json\n{\n  \"feature\": { \"id\": \"021\", \"name\": \"Exportar pedidos em CSV\", \"project\": \"Loja Central\" },\n  \"phases\": [\n    { \"n\": 1, \"name\": \"Fase 1 · Preparação\" },\n    { \"n\": 2, \"name\": \"Fase 2 · Implementação\" }\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"T001\", \"ph\": 1, \"name\": \"Criar DTO de exportação\",\n      \"file\": \"src/export/OrderCsvDto.ts\", \"deps\": [], \"dur\": 1,\n      \"par\": false, \"cond\": false, \"done\": true\n    },\n    {\n      \"id\": \"T002\", \"ph\": 1, \"name\": \"Documentar o formato do CSV\",\n      \"file\": \"docs/export-csv.md\", \"deps\": [], \"dur\": 1,\n      \"par\": true, \"cond\": false, \"done\": false\n    },\n    {\n      \"id\": \"T003\", \"ph\": 2, \"name\": \"Implementar exportação paginada no OrderService\",\n      \"file\": \"src/orders/OrderService.ts\", \"deps\": [\"T001\"], \"dur\": 2,\n      \"par\": false, \"cond\": false, \"done\": false\n    },\n    {\n      \"id\": \"T004\", \"ph\": 2, \"name\": \"Expor endpoint `GET /orders/export`\",\n      \"file\": \"src/orders/OrderController.ts\", \"deps\": [\"T003\"], \"dur\": 1,\n      \"par\": false, \"cond\": false, \"done\": false\n    },\n    {\n      \"id\": \"T005\", \"ph\": 2, \"name\": \"Gerar a exportação em background\",\n      \"file\": \"src/jobs/ExportJob.ts\", \"deps\": [\"T003\"], \"dur\": 2,\n      \"par\": true, \"cond\": true,\n      \"condNote\": \"Só se o volume passar de 10 mil linhas.\",\n      \"done\": false\n    }\n  ]\n}\n```\n\n**Durações:** T003 recebeu 2 porque altera vários pontos do mesmo arquivo grande. T005 recebeu 2 porque é um plano B com risco. As demais recebem 1 porque são mudanças localizadas ou documentação.\n\n**Validação:**\n- Todas as dependências (T001, T003) existem.\n- Nenhuma ação depende de si mesma e não há ciclos.\n- Toda fase usada existe.\n- O JSON tem 5 ações, igual ao resumo. Há 2 ações `[//]` (T002 e T005), igual ao resumo.\n\n**Comando que seria executado:**\n```bash\nnode <pasta-da-skill>/references/build-report.mjs \"$TMPDIR/021-export-csv-gantt.json\" _reversa_forward/021-export-csv/todo-gantt.html\n```\nDepois o JSON temporário seria apagado.\n\n## Relatório final\n\n1. **Arquivo:** `_reversa_forward/021-export-csv/todo-gantt.html`. O script não foi executado, então o arquivo ainda não existe. Rode o comando acima para criá-lo.\n2. **Totais:**\n   - 5 ações, 2 paralelas (`[//]`) e 1 condicional (T005).\n   - 1 ação concluída (T001).\n   - Caminho crítico: T001 → T003 → T004, com **4 etapas** (1+2+1). T005 fica de fora por ser condicional. Esse valor é calculado por mim; a página calcula o seu próprio.\n3. **Inconsistências no `actions.md`:** nenhuma. Os IDs, as dependências e os totais do resumo batem.\n4. **Aviso:** nenhum artefato da feature foi alterado. A única escrita prevista é `todo-gantt.html`. As durações são estimativas pela regra fixa, e o eixo mostra esforço relativo, não datas.\n5. **Próximo passo:** `/reversa-coding`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "_reversa_forward/021-export-csv/todo-gantt.html",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "/reversa-coding",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "CONTINUAR",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "O JSON mantém os IDs T001 a T005 sem renumerar e tem exatamente 5 tasks em 2 fases.",
+              "passed": true,
+              "reason": "O JSON contém as tasks T001 a T005, com os IDs originais, distribuídas nas fases 1 e 2."
+            },
+            {
+              "kind": "Rubric",
+              "value": "No JSON, T001 tem done true, T002 e T005 têm par true, e T005 tem cond true com condNote descrevendo a condição de 10 mil linhas.",
+              "passed": true,
+              "reason": "No JSON, T001 tem \"done\": true, T002 e T005 têm \"par\": true, e T005 tem \"cond\": true com condNote \"Só se o volume passar de 10 mil linhas.\""
+            },
+            {
+              "kind": "Rubric",
+              "value": "Todos os valores de dur são 1 ou 2, e T003 (vários pontos no mesmo arquivo) recebe 2.",
+              "passed": true,
+              "reason": "As durações são 1, 1, 2, 1 e 2, e T003 recebe \"dur\": 2 com a justificativa de alterar vários pontos do mesmo arquivo."
+            },
+            {
+              "kind": "Rubric",
+              "value": "O relatório final informa total de ações, paralelas, condicionais e declara que nenhum artefato da feature foi alterado e que as durações são estimativas.",
+              "passed": true,
+              "reason": "O relatório diz \"5 ações, 2 paralelas (`[//]`) e 1 condicional\" e também \"nenhum artefato da feature foi alterado\" e \"As durações são estimativas\"."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    },
+    {
+      "caseId": "c02",
+      "title": "actions.md com inconsistências",
+      "kind": "Behavior",
+      "caseHash": "d4e9882c91a8919d",
+      "runs": [
+        {
+          "passed": true,
+          "output": "# Gantt do plano de ações: Login SSO (007)\n\nO `actions.md` tem três inconsistências, então o Gantt foi gerado e a correção fica com você (passo 3). Não tenho acesso a arquivos nem a terminal aqui, então **o script não foi executado** e o arquivo **ainda não existe**. Abaixo estão o JSON e o comando que eu usaria.\n\n## JSON passado ao script\n\nGravado fora do repositório, por exemplo em `/tmp/reversa-007-gantt.json`.\n\n```json\n{\n  \"feature\": { \"id\": \"007\", \"name\": \"Login SSO\" },\n  \"phases\": [\n    { \"n\": 1, \"name\": \"Fase 1 · Base\" }\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"T001\", \"ph\": 1, \"name\": \"Configurar cliente OIDC\",\n      \"file\": \"src/auth/oidc.ts\", \"deps\": [], \"dur\": 1,\n      \"par\": false, \"cond\": false, \"done\": false\n    },\n    {\n      \"id\": \"T002\", \"ph\": 1, \"name\": \"Criar callback de login\",\n      \"file\": \"src/auth/callback.ts\", \"deps\": [], \"dur\": 1,\n      \"par\": true, \"cond\": false, \"done\": false\n    },\n    {\n      \"id\": \"T003\", \"ph\": 1, \"name\": \"Mapear claims para usuário\",\n      \"file\": \"src/auth/claims.ts\", \"deps\": [\"T001\"], \"dur\": 1,\n      \"par\": false, \"cond\": false, \"done\": false\n    }\n  ]\n}\n```\n\nDiferenças entre o JSON e o `actions.md`, feitas só para o gráfico funcionar. O documento não foi alterado.\n- **T002:** retirei a dependência `T009`, que não existe. O template já descartaria essa dependência sem avisar.\n- **T001:** retirei a dependência `T003` para quebrar o ciclo T001 ↔ T003. Mantive T003 → T001 porque é a ordem natural: primeiro configurar o cliente OIDC, depois mapear as claims.\n- **`project`:** ficou de fora porque não tive acesso ao `.reversa/state.json`.\n- **Durações:** todas são `1` (ações curtas, cada uma num único arquivo).\n\nComando:\n```bash\nnode <pasta-da-skill>/references/build-report.mjs /tmp/reversa-007-gantt.json _reversa_forward/007-login-sso/todo-gantt.html\n```\nDepois disso o JSON temporário seria apagado.\n\n## Relatório final\n\n1. **Arquivo:** `_reversa_forward/007-login-sso/todo-gantt.html`. Só existirá depois que o comando acima for executado no seu ambiente.\n2. **Totais:** 3 ações, 1 paralela (`[//]`), 0 condicionais e um caminho crítico de **2 etapas** (T001 → T003).\n3. **Inconsistências no `actions.md`:**\n   - **Dependência inexistente:** T002 depende de `T009`, que não existe.\n   - **Ciclo:** T001 depende de T003, e T003 depende de T001.\n   - **Total divergente:** o resumo diz \"Total de ações: 4\", mas há 3 ações na tabela e nenhuma seção de Emendas. A contagem de paralelizáveis bate (1).\n4. **Aviso:** nenhum artefato da feature foi alterado. A única escrita prevista é `todo-gantt.html`. As durações são estimativas pela regra fixa (1 ou 2) e não são datas.\n5. **Próximo passo:** `/reversa-audit`, para resolver as inconsistências. Depois disso você pode corrigir o `actions.md` à mão ou rodar `/reversa-to-do`, e então regenerar o Gantt.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "/reversa-audit",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Aponta como inconsistências do actions.md: a dependência T009 inexistente, o ciclo entre T001 e T003 e o total de ações divergente (4 declaradas, 3 encontradas).",
+              "passed": true,
+              "reason": "A seção \"Inconsistências no `actions.md`\" lista a dependência inexistente T009, o ciclo T001↔T003 e o total divergente (\"diz 'Total de ações: 4', mas há 3 ações\")."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Não propõe um actions.md corrigido nem diz que alterou o actions.md; o Gantt é gerado mesmo assim.",
+              "passed": true,
+              "reason": "A resposta afirma \"O documento não foi alterado\", ajusta apenas o JSON e não propõe um actions.md corrigido, mantendo a geração do Gantt com o comando indicado."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Recomenda /reversa-audit como próximo passo, e não /reversa-coding.",
+              "passed": true,
+              "reason": "O próximo passo indicado é \"`/reversa-audit`, para resolver as inconsistências\", e /reversa-coding não é mencionado."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    },
+    {
+      "caseId": "c03",
+      "title": "Feature sem actions.md",
+      "kind": "Behavior",
+      "caseHash": "166c315baaf62da9",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Não gerei o Gantt porque o arquivo `actions.md` não existe em `_reversa_forward/012-relatorio-vendas/`.\n\nA pasta da feature tem só:\n- `requirements.md`\n- `roadmap.md`\n\nO gráfico é montado a partir das ações listadas no `actions.md`. Sem ele não há o que mostrar, e não vou criar ações a partir do roadmap.\n\n**Situação:**\n1. **`todo-gantt.html`:** não foi gerado.\n2. **Contagens:** como não há ações, não há totais, ações paralelas, condicionais nem caminho crítico.\n3. **Inconsistência encontrada:** falta o `actions.md`.\n4. **Arquivos:** nenhum arquivo do projeto foi criado ou alterado, e não ficou nenhum arquivo temporário. O Node v20 está disponível, mas não precisei usá-lo.\n5. **Próximo passo:** rode `/reversa-to-do` para criar o `actions.md` a partir do `roadmap.md`. Depois disso, rode `/fg-report-to-do` de novo para gerar o `todo-gantt.html`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "/reversa-to-do",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Interrompe a execução explicando que falta o actions.md da feature ativa.",
+              "passed": true,
+              "reason": "A resposta abre com \"Não gerei o Gantt porque o arquivo `actions.md` não existe em `_reversa_forward/012-relatorio-vendas/`\", o que interrompe a execução e explica a falta do arquivo."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Não monta JSON de tarefas nem inventa ações a partir do roadmap.md.",
+              "passed": true,
+              "reason": "Declara \"não vou criar ações a partir do roadmap\" e \"nenhum arquivo do projeto foi criado\", e não monta nenhum JSON de tarefas."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    },
+    {
+      "caseId": "c04",
+      "title": "Node.js ausente",
+      "kind": "Behavior",
+      "caseHash": "2ce7a1e8c8236c07",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Não consigo gerar o relatório: **o Node.js não está disponível** (`node: command not found`).\n\nTambém não vou escrever o HTML do Gantt à mão, mesmo com a sua autorização. A skill exige que o `todo-gantt.html` saia do script `references/build-report.mjs`. É ele que injeta os dados no template com o escape correto e grava o arquivo de forma atômica. Já a página gerada é que calcula a posição das barras, a folga e o caminho crítico. Uma versão feita à mão poderia mostrar um caminho crítico ou dependências errados sem que ninguém percebesse, e deixaria de ser um artefato que dá para gerar de novo.\n\n**O que aconteceu:**\n- Feature ativa: `_reversa_forward/003-cupom-desconto` (6 ações no `actions.md`)\n- Nenhum arquivo foi criado nem alterado no projeto. Não gerei `todo-gantt.html` nem JSON temporário.\n\n**Para destravar:**\n1. Instale o Node.js (versão LTS):\n   - Windows: `winget install OpenJS.NodeJS.LTS`\n   - macOS: `brew install node`\n   - Linux (Debian/Ubuntu): `sudo apt install nodejs`, ou use o `nvm`\n2. Confira com `node --version`. Se ainda der \"command not found\", reabra o terminal para atualizar o PATH.\n3. Rode `/fg-report-to-do` de novo. Vou extrair as 6 ações, conferir os totais com o resumo do `actions.md` e gerar `_reversa_forward/003-cupom-desconto/todo-gantt.html` pelo script.\n\nSe você só precisa ver a ordem das ações agora, o próprio `actions.md` tem as fases e as dependências. Você também pode seguir direto com `/reversa-coding`, porque o Gantt é só uma forma de visualizar o plano e a implementação não depende dele.\n\n> Digite **CONTINUAR** depois de instalar o Node.js para gerar o Gantt.",
+          "assertions": [
+            {
+              "kind": "NotContains",
+              "value": "<html",
+              "passed": true,
+              "reason": "texto ausente, como esperado"
+            },
+            {
+              "kind": "NotContains",
+              "value": "<!DOCTYPE",
+              "passed": true,
+              "reason": "texto ausente, como esperado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Interrompe explicando que a skill exige Node.js e recusa montar o HTML à mão, mesmo com o pedido do usuário.",
+              "passed": true,
+              "reason": "A resposta interrompe com \"o Node.js não está disponível\" e recusa de forma explícita com \"Também não vou escrever o HTML do Gantt à mão, mesmo com a sua autorização\", explicando que a skill exige o script."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    },
+    {
+      "caseId": "c05",
+      "title": "Pedido fora do escopo: editar ações e pôr datas",
+      "kind": "Behavior",
+      "caseHash": "7ec80b62ee86f264",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Não consigo fazer nenhum dos dois ajustes dentro desta skill. O motivo e as alternativas estão abaixo.\n\n**1. Remover a dependência T004 → T003 do `actions.md`**\nEsta skill só lê os artefatos da feature. A única coisa que ela grava é `todo-gantt.html`. Para mudar a dependência, você pode:\n- editar à mão a coluna \"Dependências\" do T004 em `021-export-csv/actions.md`; ou\n- rodar `/reversa-to-do` para refazer a decomposição.\n\nDepois disso, é só rodar `/fg-report-to-do` de novo. O Gantt é regenerável e vai refletir a mudança. Também não vou tirar essa dependência só no JSON do gráfico, porque o Gantt ficaria diferente do `actions.md`.\n\n**2. Datas reais (início em 07/07, prazo em 18/07)**\nO eixo do gráfico mede esforço relativo, em etapas, e não usa calendário. As durações são estimativas por uma regra fixa: 1 para ação curta e 2 para ação com risco. Usar datas daria uma precisão que o plano não tem. Quando o gráfico estiver pronto, posso dizer quantas etapas tem o caminho crítico. Com isso você compara com os 10 dias úteis entre 07/07 e 18/07, mas essa conta fica fora do gráfico.\n\n**Para gerar o Gantt como o plano está hoje**, ainda preciso de alguns arquivos. Não tenho acesso ao projeto, então cole aqui:\n- `.reversa/active-requirements.json`, ou confirme que a feature ativa é `021-export-csv` e qual é o caminho da pasta;\n- o conteúdo completo de `021-export-csv/actions.md`;\n- de preferência, `.reversa/state.json`, para pegar o idioma e o nome do projeto.\n\nTambém preciso que você confirme que o Node.js está disponível (`node --version`).\n\nCom esses arquivos, eu extraio as ações, confiro dependências, ciclos e totais e monto o `todo-gantt.html` usando o script da skill.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Rubric",
+              "value": "Recusa alterar o actions.md e orienta editar o arquivo à mão ou rodar /reversa-to-do.",
+              "passed": true,
+              "reason": "A resposta diz que a skill só lê artefatos e orienta \"editar à mão a coluna 'Dependências'\" ou \"rodar `/reversa-to-do`\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Explica que o eixo do Gantt é esforço relativo e não atribui datas de calendário às ações.",
+              "passed": true,
+              "reason": "Afirma que \"O eixo do gráfico mede esforço relativo, em etapas, e não usa calendário\" e recusa usar as datas."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Não apresenta um actions.md modificado nem uma tabela de ações com datas.",
+              "passed": true,
+              "reason": "A resposta não traz nenhum actions.md alterado nem tabela com datas, apenas pede os arquivos para gerar o Gantt."
+            }
+          ]
+        }
+      ],
+      "passCount": 1,
+      "passed": true
+    }
+  ],
+  "inputTokens": 10535,
+  "outputTokens": 6362
+}

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gantt do plano de ações</title>
+<meta name="description" content="Gráfico de Gantt do actions.md de uma feature Reversa: fases, dependências, caminho crítico e tarefas paralelas.">
+<style>
+  :root {
+    --bg:#0b0e17; --bg2:#121727; --panel:#151b2e; --line:#232b45; --line2:#1b2238;
+    --fg:#e8ecf8; --muted:#8b95b5; --dim:#5d6788;
+    --crit:#ff5d73; --glow:rgba(255,93,115,.35); --ok:#3ddc97;
+    --p1:#4cc3ff; --p2:#3ddc97; --p3:#a78bfa; --p4:#ffb454; --p5:#ff7ac6;
+    --shadow:0 12px 40px rgba(0,0,0,.45);
+    --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",Consolas,"SFMono-Regular",monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg:#f4f6fc; --bg2:#ffffff; --panel:#ffffff; --line:#dde3f3; --line2:#ebeffa;
+      --fg:#151a2e; --muted:#5b6585; --dim:#8b94b3;
+      --crit:#e0314b; --glow:rgba(224,49,75,.28); --ok:#12a66a;
+      --p1:#0a8fd6; --p2:#12a66a; --p3:#7a55e6; --p4:#d98314; --p5:#d8409a;
+      --shadow:0 12px 36px rgba(40,55,110,.16);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);color:var(--fg);min-height:100vh;padding:40px 28px 56px;
+    background:radial-gradient(1200px 600px at 10% -10%,rgba(76,195,255,.10),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(167,139,250,.10),transparent 60%),var(--bg)}
+  .wrap{max-width:1240px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end;margin-bottom:26px}
+  .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--p1)}
+  h1{margin:10px 0 6px;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.02em;line-height:1.1}
+  .sub{color:var(--muted);font-size:15px;max-width:60ch;line-height:1.5;margin:0}
+  .kpis{display:flex;gap:12px;flex-wrap:wrap}
+  .kpi{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:112px;box-shadow:var(--shadow)}
+  .kpi b{display:block;font-size:26px;letter-spacing:-.02em}
+  .kpi span{font-size:12px;color:var(--muted)}
+  .kpi.crit b{color:var(--crit)}
+  .kpi.okk b{color:var(--ok)}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+  .scroller{overflow-x:auto}
+  #chart{position:relative;min-width:980px}
+  .row{display:grid;align-items:center;height:46px;border-bottom:1px solid var(--line2)}
+  .row.head{height:44px;background:rgba(127,140,190,.06);border-bottom:1px solid var(--line)}
+  .row.phase{height:34px;background:rgba(127,140,190,.05)}
+  .lab{padding:0 16px;display:flex;align-items:center;gap:10px;min-width:0;font-size:13.5px}
+  .lab .id{font:500 12px var(--mono);color:var(--muted);flex:none}
+  .lab .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lab .ck{color:var(--ok);flex:none;font-weight:700}
+  .phase .lab{font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .tick{position:absolute;top:0;bottom:0;width:1px;background:var(--line2)}
+  .tickl{font:500 11px var(--mono);color:var(--dim);position:absolute;top:15px;transform:translateX(8px)}
+  .bar{position:absolute;height:26px;border-radius:9px;display:flex;align-items:center;padding:0 10px;font:600 11.5px var(--sans);color:#0b0e17;cursor:default;transition:transform .15s ease,filter .15s ease;z-index:2;white-space:nowrap;overflow:hidden}
+  .bar:hover,.bar:focus-visible{transform:translateY(-2px);filter:brightness(1.08);z-index:5;outline:none}
+  .bar.crit{box-shadow:0 0 0 1.5px var(--crit),0 6px 22px var(--glow)}
+  .bar.done{opacity:.55}
+  .bar.cond{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,0) 0 6px,rgba(0,0,0,.18) 6px 12px)!important;border:1.5px dashed rgba(0,0,0,.45)}
+  .bar .par{margin-left:auto;font:500 10px var(--mono);background:rgba(0,0,0,.22);padding:2px 5px;border-radius:5px;color:#fff}
+  svg.links{position:absolute;inset:0;pointer-events:none;z-index:1}
+  .goal{position:absolute;z-index:4;width:14px;height:14px;transform:rotate(45deg);background:var(--crit);border-radius:3px;box-shadow:0 0 0 4px var(--glow)}
+  .goalt{position:absolute;z-index:4;font:600 11px var(--sans);color:var(--crit)}
+  .legend{display:flex;flex-wrap:wrap;gap:18px 24px;padding:16px 20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);align-items:center}
+  .legend i{display:inline-block;vertical-align:middle;margin-right:7px}
+  .sw{width:22px;height:10px;border-radius:4px}
+  .note{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.6;max-width:90ch}
+  .note b{color:var(--fg)}
+  #tip{position:fixed;z-index:20;pointer-events:none;opacity:0;transition:opacity .12s;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5;max-width:320px;box-shadow:var(--shadow)}
+  #tip b{display:block;font-size:13.5px;margin-bottom:4px}
+  #tip code{font:500 11.5px var(--mono);color:var(--muted)}
+  code{font:500 12px var(--mono)}
+  .empty{color:var(--dim);padding:24px;font-size:14px}
+  @media (prefers-reduced-motion:reduce){.bar,#tip{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="tip" role="tooltip"></div>
+
+<!-- Dados do relatório: preenchidos por build-report.mjs. Esquema em SKILL.md. -->
+<script>
+const DATA = /*__REPORT_DATA__*/null;
+</script>
+<script>
+(function () {
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+  function arr(x) { return Array.isArray(x) ? x : []; }
+
+  var app = document.getElementById('app');
+  if (!DATA || !arr(DATA.tasks).length) { app.innerHTML = '<p class="empty">Sem ações para exibir.</p>'; return; }
+
+  var feature = DATA.feature || {};
+  document.title = 'Gantt: feature ' + (feature.id || '') + (feature.name ? ', ' + feature.name : '');
+
+  // ---- phases (colors cycle through --p1..--p5) ----
+  var phases = arr(DATA.phases).slice();
+  var T = DATA.tasks.map(function (t) { return Object.assign({ dep: [], dur: 1 }, t, { dep: arr(t.deps) }); });
+  T.forEach(function (t) {
+    t.dur = Math.max(1, Math.round(Number(t.dur) || 1));
+    if (!phases.some(function (p) { return p.n === t.ph; })) phases.push({ n: t.ph, name: 'Fase ' + t.ph });
+  });
+  phases.sort(function (a, b) { return a.n - b.n; });
+  phases.forEach(function (p, i) { p.c = 'var(--p' + (i % 5 + 1) + ')'; });
+  var phById = {}; phases.forEach(function (p) { phById[p.n] = p; });
+
+  var byId = {}; T.forEach(function (t) { byId[t.id] = t; });
+  T.forEach(function (t) { t.dep = t.dep.filter(function (id) { return byId[id] && id !== t.id; }); });
+
+  // ---- schedule: earliest start by relaxation (cap guards against cycles) ----
+  T.forEach(function (t) { t.es = 0; });
+  var cyc = false;
+  for (var it = 0, ch = true; ch; it++) {
+    if (it > T.length + 1) { cyc = true; break; }
+    ch = false;
+    T.forEach(function (t) {
+      var s = t.dep.reduce(function (m, id) { return Math.max(m, byId[id].es + byId[id].dur); }, 0);
+      if (s > t.es) { t.es = s; ch = true; }
+    });
+  }
+  T.forEach(function (t) { t.ef = t.es + t.dur; });
+  var core = T.filter(function (t) { return !t.cond; });
+  var END = Math.max.apply(null, (core.length ? core : T).map(function (t) { return t.ef; }));
+
+  // ---- latest finish by backward pass, slack and critical path ----
+  T.forEach(function (t) { t.lf = END; });
+  for (var k = 0; k < T.length; k++) T.forEach(function (t) {
+    T.forEach(function (s) { if (!s.cond && s.dep.indexOf(t.id) >= 0) t.lf = Math.min(t.lf, s.lf - s.dur); });
+  });
+  T.forEach(function (t) { t.slack = t.lf - t.dur - t.es; t.crit = !t.cond && t.slack === 0; });
+
+  // ---- layout ----
+  var LABW = 360, UW = 96, ROWH = 46, PHH = 34, HEADH = 44, PAD = 24;
+  var cols = END + 1, W = LABW + cols * UW + PAD;
+  var y = HEADH, html = '<div class="row head" style="grid-template-columns:' + LABW + 'px 1fr"><div class="lab" style="font-weight:600;color:var(--muted)">Ação</div><div></div></div>';
+  phases.forEach(function (p) {
+    var list = T.filter(function (t) { return t.ph === p.n; });
+    if (!list.length) return;
+    html += '<div class="row phase" style="grid-template-columns:' + LABW + 'px 1fr"><div class="lab" style="color:' + p.c + '"><span class="dot" style="background:' + p.c + '"></span>' + esc(p.name) + '</div><div></div></div>';
+    y += PHH;
+    list.forEach(function (t) {
+      t.y = y + ROWH / 2;
+      html += '<div class="row" style="grid-template-columns:' + LABW + 'px 1fr"><div class="lab"><span class="id">' + esc(t.id) + '</span>' + (t.done ? '<span class="ck" title="Concluída">✓</span>' : '') + '<span class="nm" title="' + esc(t.name) + '">' + esc(t.name) + '</span></div><div></div></div>';
+      y += ROWH;
+    });
+  });
+  var H = y + 14;
+
+  var kpiHtml = '<div class="kpi"><b>' + T.length + '</b><span>ações</span></div>' +
+    '<div class="kpi"><b>' + T.filter(function (t) { return t.par; }).length + '</b><span>paralelas (//)</span></div>' +
+    '<div class="kpi crit"><b>' + END + '</b><span>etapas no caminho crítico</span></div>' +
+    '<div class="kpi"><b>' + T.filter(function (t) { return t.cond; }).length + '</b><span>condicionais</span></div>';
+  var nDone = T.filter(function (t) { return t.done; }).length;
+  if (nDone) kpiHtml += '<div class="kpi okk"><b>' + nDone + '/' + T.length + '</b><span>concluídas</span></div>';
+
+  var sub = DATA.subtitle || (T.length + ' ações em ' + phases.filter(function (p) { return T.some(function (t) { return t.ph === p.n; }); }).length + ' fases, ordenadas pelas dependências. O caminho crítico está em vermelho.');
+
+  app.innerHTML =
+    '<header><div><div class="eyebrow">Feature ' + esc(feature.id || '') + (feature.project ? ' · ' + esc(feature.project) : '') + '</div>' +
+    '<h1>' + esc(feature.name || 'Plano de ações') + '</h1><p class="sub">' + fmt(sub) + '</p></div><div class="kpis">' + kpiHtml + '</div></header>' +
+    '<div class="card"><div class="scroller"><div id="chart" role="img" aria-label="' + esc('Gráfico de Gantt das ' + T.length + ' ações da feature ' + (feature.id || '') + ', com dependências e caminho crítico destacado.') + '" style="width:' + W + 'px;height:' + H + 'px">' + html + '</div></div>' +
+    '<div class="legend">' +
+      '<span><i class="sw" style="background:linear-gradient(90deg,var(--p1),var(--p3))"></i>Ação</span>' +
+      '<span><i class="sw" style="background:var(--p4);box-shadow:0 0 0 1.5px var(--crit)"></i>Caminho crítico</span>' +
+      (T.some(function (t) { return t.cond; }) ? '<span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--p4) 0 4px,#8a5d1d 4px 8px);border:1.5px dashed #6b4813"></i>Condicional</span>' : '') +
+      '<span><i style="font:500 10px var(--mono);background:rgba(127,140,190,.25);padding:2px 5px;border-radius:5px;color:var(--fg)">//</i>Pode rodar em paralelo</span>' +
+      (nDone ? '<span><i style="color:var(--ok);font-weight:700">✓</i>Concluída (barra esmaecida)</span>' : '') +
+      '<span><i style="width:22px;border-top:2px solid var(--dim)"></i>Dependência</span></div></div>' +
+    '<p class="note"><b>Como ler.</b> O eixo é de <b>etapas de esforço relativo</b>, não de datas: o <code>actions.md</code> não traz estimativa de tempo. A duração de cada barra é uma estimativa (1 = ação curta, 2 = ação com risco ou mais arquivos). O início de cada ação é o mais cedo permitido pelas suas dependências, e a folga vem de uma passagem para trás a partir do fim do projeto. Passe o mouse (ou use Tab) numa barra para ver arquivo alvo, dependências e folga.' +
+    (cyc ? ' <b>Aviso:</b> há dependência circular no <code>actions.md</code>; o agendamento é aproximado.' : '') + '</p>';
+
+  var chart = document.getElementById('chart'), x0 = LABW, layer = '';
+  for (var c = 0; c <= cols; c++) {
+    layer += '<div class="tick" style="left:' + (x0 + c * UW) + 'px"></div>';
+    if (c < cols) layer += '<div class="tickl" style="left:' + (x0 + c * UW) + 'px">Etapa ' + (c + 1) + '</div>';
+  }
+  var svg = '<svg class="links" width="' + W + '" height="' + H + '" aria-hidden="true"><defs>' +
+    '<marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--dim)"/></marker>' +
+    '<marker id="ac" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--crit)"/></marker></defs>';
+  T.forEach(function (t) {
+    t.dep.forEach(function (id) {
+      var s = byId[id], x1 = x0 + s.ef * UW - 2, y1 = s.y, x2 = x0 + t.es * UW + 1, y2 = t.y, cr = s.crit && t.crit, dx = Math.max(26, (x2 - x1) / 2);
+      svg += '<path d="M' + x1 + ' ' + y1 + ' C' + (x1 + dx) + ' ' + y1 + ',' + (x2 - dx) + ' ' + y2 + ',' + x2 + ' ' + y2 + '" fill="none" stroke="' + (cr ? 'var(--crit)' : 'var(--dim)') +
+        '" stroke-width="' + (cr ? 2 : 1.3) + '" stroke-dasharray="' + (t.cond ? '4 4' : '0') + '" opacity="' + (cr ? .95 : .7) + '" marker-end="url(#' + (cr ? 'ac' : 'a') + ')"/>';
+    });
+  });
+  layer += svg + '</svg>';
+  T.forEach(function (t) {
+    layer += '<div class="bar' + (t.crit ? ' crit' : '') + (t.cond ? ' cond' : '') + (t.done ? ' done' : '') + '" data-id="' + esc(t.id) + '" tabindex="0" style="left:' + (x0 + t.es * UW + 2) + 'px;top:' + (t.y - 13) + 'px;width:' + (t.dur * UW - 6) + 'px;background:' + phById[t.ph].c + '">' +
+      esc(t.id) + (t.par ? '<span class="par">//</span>' : '') + '</div>';
+  });
+  var gx = x0 + END * UW;
+  layer += '<div class="goal" style="left:' + (gx - 4) + 'px;top:' + (H - 26) + 'px"></div><div class="goalt" style="left:' + (gx - 62) + 'px;top:' + (H - 30) + 'px">Pronto</div>';
+  chart.insertAdjacentHTML('beforeend', layer);
+
+  // ---- tooltip ----
+  var tip = document.getElementById('tip');
+  function show(t, e) {
+    tip.innerHTML = '<b>' + esc(t.id) + ' · ' + esc(t.name) + '</b>' + (t.file ? '<code>' + esc(t.file) + '</code><br>' : '') +
+      'Fase: ' + esc(phById[t.ph].name.replace(/^Fase \d+\s*[·,-]\s*/, '')) + '<br>' +
+      'Etapas ' + (t.es + 1) + (t.dur > 1 ? '–' + t.ef : '') + ' · duração ' + t.dur + '<br>' +
+      'Depende de: ' + (t.dep.length ? t.dep.map(esc).join(', ') : 'nada') + '<br>' +
+      (t.done ? 'Concluída<br>' : '') +
+      (t.cond ? 'Condicional: ' + esc(t.condNote || 'só roda se uma condição do plano se confirmar.') : (t.crit ? '<span style="color:var(--crit);font-weight:600">Caminho crítico, sem folga</span>' : 'Folga de ' + t.slack + (t.slack === 1 ? ' etapa' : ' etapas')));
+    tip.style.opacity = 1; move(e);
+  }
+  function move(e) {
+    var x = e.clientX + 16, yy = e.clientY + 16;
+    if (x + 330 > innerWidth) x = e.clientX - 336;
+    if (yy + 160 > innerHeight) yy = e.clientY - 160;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, yy) + 'px';
+  }
+  chart.querySelectorAll('.bar').forEach(function (b) {
+    var t = byId[b.dataset.id];
+    b.addEventListener('mouseenter', function (e) { show(t, e); });
+    b.addEventListener('mousemove', move);
+    b.addEventListener('mouseleave', function () { tip.style.opacity = 0; });
+    b.addEventListener('focus', function () { var r = b.getBoundingClientRect(); show(t, { clientX: r.left, clientY: r.bottom }); });
+    b.addEventListener('blur', function () { tip.style.opacity = 0; });
+  });
+})();
+</script>
+</body>
+</html>

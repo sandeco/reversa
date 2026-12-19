@@ -29,6 +29,9 @@ O Reversa é um time de especialistas. Cada agente faz uma coisa só — e faz b
 | Criar um projeto novo a partir de uma ideia | `/reversa-new` | Code New Project Agents |
 | Implementar ou evoluir código a partir das specs | `/reversa-forward` | Code Forward Agents |
 | Registrar e priorizar ideias de feature antes do ciclo forward | `/fg-backlog` | Agentes do fork |
+| Ver o plano de ações (to-do) como Gantt | `/fg-report-to-do` | Agentes do fork |
+| Ver o relatório do `/reversa-quality` como página HTML | `/fg-report-quality` | Agentes do fork |
+| Ver o relatório do `/reversa-audit` como página HTML | `/fg-report-audit` | Agentes do fork |
 | Planejar a migração de um legado | `/reversa-migrate` | Migration Agents |
 | Gerar um mini-site visual da documentação | `/reversa-docs` | Documentation Agents |
 | Descobrir como vender e quanto cobrar pelo software ou por uma feature | `/reversa-pricing` | Pricing and Size Agents |
@@ -204,6 +207,15 @@ O gerente de produto não escreve código nem decide a arquitetura. Ele anota o 
 
 ---
 
+## 📊 Relatórios: o desenhista que transforma laudo em painel
+**Comandos:** `/fg-report-to-do`, `/fg-report-quality`, `/fg-report-audit`
+
+O desenhista não escreve o laudo nem refaz a análise. Ele pega o que os especialistas já entregaram e monta um painel que dá para entender de relance: o Gantt das ações, o medidor da qualidade dos requisitos, o anel de severidade da auditoria.
+
+> Use depois de `/reversa-to-do` (Gantt, antes do `/reversa-coding`), `/reversa-quality` (pontuação e radar) ou `/reversa-audit` (achados e cobertura). Cada um só lê os artefatos da feature ativa e grava um HTML autocontido na pasta dela. Exigem Node.js. São skills do fork `@flaviogarrido/reversa`.
+
+---
+
 ## Sequência recomendada
 
 ```
@@ -213,6 +225,7 @@ Migração:       /reversa → /reversa-migrate → /reversa-forward
 Precificar:     /reversa-pricing → advisor → profile → product | size → estimate
 Front-end:      /impeccable init → /impeccable <comando> <alvo>
 Backlog:        /fg-backlog → /reversa-requirements | /reversa-forward-autonomous → /fg-backlog
+Relatórios:     /reversa-to-do → /fg-report-to-do | /reversa-quality → /fg-report-quality | /reversa-audit → /fg-report-audit
 
 Pipeline legado manual:
 Scout → Archaeologist (N sessões) → Detective → Architect → Writer → Reviewer

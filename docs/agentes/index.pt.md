@@ -84,6 +84,9 @@ Skills que só existem no fork `@flaviogarrido/reversa`. Usam o prefixo `fg-` e 
 | Agente | Analogia | Quando usar |
 |--------|----------|-------------|
 | [Backlog](fg-backlog.md) | O gerente de produto com a planilha | Quando quiser registrar e priorizar ideias de feature antes de abrir o ciclo forward |
+| [Audit Report (fg-report-audit)](fg-report-audit.md) | O designer que transforma o laudo do auditor num painel | Depois do /reversa-audit, quando você quer ler os achados numa página visual em vez do relatório em Markdown. |
+| [Quality Report (fg-report-quality)](fg-report-quality.md) | O analista que transforma a planilha em painel | Depois do /reversa-quality, para ver ou compartilhar o relatório de qualidade numa página HTML visual. |
+| [To-Do Gantt (fg-report-to-do)](fg-report-to-do.md) | O mestre de obras com o cronograma na parede | Depois do /reversa-to-do, para ver fases, dependências e caminho crítico do actions.md antes de codar. |
 
 ---
 

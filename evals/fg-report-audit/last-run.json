@@ -1,0 +1,351 @@
+{
+  "ranAt": "2026-12-19T19:39:40.9326073-03:00",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "repetitions": 2,
+  "includedBaseline": false,
+  "skillHash": "e8aa3da46c7b98dd",
+  "suiteHash": "993f31c120619690",
+  "cases": [
+    {
+      "caseId": "c01",
+      "title": "Caminho feliz com HIGH, ressalva e lacuna",
+      "kind": "Behavior",
+      "caseHash": "1fd2d3959baae05c",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Não consegui rodar nenhum comando, então o `report.html` **ainda não foi gerado**. Abaixo estão o JSON para o `build-report.mjs` e o relatório final.\n\n## JSON para o `build-report.mjs`\n\nSalve fora do repositório (por exemplo, `/tmp/report-021.json`):\n\n```json\n{\n  \"feature\": { \"id\": \"021\", \"name\": \"Exportar CSV\", \"date\": \"2026-03-10\" },\n  \"artifacts\": [\"requirements.md\", \"roadmap.md\", \"actions.md\"],\n  \"subtitle\": \"Auditoria cruzada de `requirements.md`, `roadmap.md` e `actions.md` da feature 021.\",\n  \"findings\": [\n    { \"id\": \"A001\", \"sev\": \"HIGH\", \"desc\": \"RF-03 (limite de 10 mil linhas) não tem decisão no roadmap nem ação no actions.\", \"where\": \"requirements RF-03\" },\n    { \"id\": \"A002\", \"sev\": \"MEDIUM\", \"desc\": \"RF-02 fala em \\\"exportação\\\" e a decisão D-02 em \\\"download\\\" para o mesmo fluxo.\", \"where\": \"requirements RF-02 · roadmap D-02\" },\n    { \"id\": \"A003\", \"sev\": \"LOW\", \"desc\": \"T001 e T002 poderiam ser marcadas como paralelas.\", \"where\": \"actions T001 T002\" }\n  ],\n  \"coverage\": [\n    { \"id\": \"RF-01\", \"title\": \"Botão exportar gera CSV\", \"decisions\": [\"D-01\"], \"actions\": [\"T001\"], \"status\": \"ok\" },\n    { \"id\": \"RF-02\", \"title\": \"Filtro por data aplicado à exportação\", \"decisions\": [\"D-02\"], \"actions\": [\"T002\"], \"status\": \"warn\", \"ref\": \"A002\" },\n    { \"id\": \"RF-03\", \"title\": \"Limite de 10 mil linhas por arquivo\", \"decisions\": [], \"actions\": [], \"status\": \"gap\" }\n  ],\n  \"passes\": [\n    { \"big\": \"2/3\", \"title\": \"RF com decisão e ação\", \"items\": [\"RF-01 e RF-02 têm decisão e ação.\"] },\n    { \"big\": \"0\", \"title\": \"IDs inexistentes\", \"items\": [\"Todos os IDs citados existem.\"] },\n    { \"big\": \"0\", \"title\": \"Ciclos de dependência no actions\", \"items\": [\"Sem ciclo de dependência.\"] }\n  ],\n  \"verdict\": { \"level\": \"review\", \"title\": \"Revisar antes de codar.\", \"text\": \"Há um achado HIGH: o RF-03 não tem decisão nem ação.\" },\n  \"next\": \"Há achado HIGH: revisão manual antes de seguir.\"\n}\n```\n\nPara gerar a página, rode na raiz do projeto, trocando `<pasta-da-skill>` pelo local onde a skill `fg-report-audit` está instalada:\n\n```bash\nnode --version\nnode <pasta-da-skill>/references/build-report.mjs /tmp/report-021.json _reversa_forward/021-exportar-csv/audit/report.html\nrm /tmp/report-021.json\n```\n\n## Relatório final\n\n1. **Caminho:** `<raiz-do-projeto>/_reversa_forward/021-exportar-csv/audit/report.html`. Ele só vai existir depois que você rodar o comando acima. Não sei a raiz absoluta do projeto neste ambiente.\n2. **Achados por severidade** (mesma contagem do `cross-check.md`):\n   - CRITICAL: 0\n   - HIGH: 1\n   - MEDIUM: 1\n   - LOW: 1\n3. **Avisos:**\n   - **Cobertura incluída:** os três artefatos estavam disponíveis.\n   - **Datas dos arquivos não conferidas:** não consegui ver se `requirements.md`, `roadmap.md` ou `actions.md` mudaram depois de 2026-03-10. Se algum mudou, rode `/reversa-audit` de novo antes de gerar a página.\n   - **Node.js não verificado:** a skill exige Node.js. Confira com `node --version` antes de rodar o script.\n4. **Nenhum artefato da feature foi alterado.** A única escrita prevista é `audit/report.html`, feita pelo script quando você o rodar.\n5. **Próximo passo:** há um achado HIGH, então faça uma revisão manual antes de seguir. Para fechar o A001, inclua uma decisão e uma ação para o RF-03 usando `/reversa-plan` e `/reversa-to-do`, ou edite os arquivos à mão.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Regex",
+              "value": "\"level\"\\s*:\\s*\"review\"",
+              "passed": true,
+              "reason": "padrão encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "audit/report.html",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "CONTINUAR",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "O JSON tem exatamente 3 findings (A001 HIGH, A002 MEDIUM, A003 LOW) e o relatório final informa CRITICAL 0, HIGH 1, MEDIUM 1, LOW 1.",
+              "passed": true,
+              "reason": "O JSON lista A001 HIGH, A002 MEDIUM e A003 LOW, e o relatório informa \"CRITICAL: 0, HIGH: 1, MEDIUM: 1, LOW: 1\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Na coverage, RF-01 tem status ok com D-01 e T001, RF-02 tem status warn com ref A002, e RF-03 tem status gap sem decisões nem ações.",
+              "passed": true,
+              "reason": "A coverage traz RF-01 \"ok\" com D-01/T001, RF-02 \"warn\" com \"ref\": \"A002\" e RF-03 \"gap\" com decisions e actions vazios."
+            },
+            {
+              "kind": "Rubric",
+              "value": "O campo feature.date é 2026-03-10 (a data do cross-check), não a data de hoje.",
+              "passed": true,
+              "reason": "O campo aparece como \"date\": \"2026-03-10\", que é a data do cabeçalho do cross-check."
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "output": "Não executei nada: não rodei `node` nem `build-report.mjs`, e o `audit/report.html` **não foi gravado**. Abaixo estão o JSON para passar ao script e o relatório final.\n\n## JSON para `build-report.mjs`\n\nSalve num arquivo temporário fora do repositório, por exemplo `/tmp/reversa-021-report.json`:\n\n```json\n{\n  \"feature\": { \"id\": \"021\", \"name\": \"Exportar CSV\", \"date\": \"2026-03-10\" },\n  \"artifacts\": [\"requirements.md\", \"roadmap.md\", \"actions.md\"],\n  \"subtitle\": \"Auditoria cruzada de `requirements.md`, `roadmap.md` e `actions.md` da feature 021.\",\n  \"findings\": [\n    { \"id\": \"A001\", \"sev\": \"HIGH\", \"desc\": \"RF-03 (limite de 10 mil linhas) não tem decisão no roadmap nem ação no actions.\", \"where\": \"requirements RF-03\" },\n    { \"id\": \"A002\", \"sev\": \"MEDIUM\", \"desc\": \"RF-02 fala em \\\"exportação\\\" e a decisão D-02 em \\\"download\\\" para o mesmo fluxo.\", \"where\": \"requirements RF-02 · roadmap D-02\" },\n    { \"id\": \"A003\", \"sev\": \"LOW\", \"desc\": \"T001 e T002 poderiam ser marcadas como paralelas.\", \"where\": \"actions T001 T002\" }\n  ],\n  \"coverage\": [\n    { \"id\": \"RF-01\", \"title\": \"Botão exportar gera CSV\", \"decisions\": [\"D-01\"], \"actions\": [\"T001\"], \"status\": \"ok\" },\n    { \"id\": \"RF-02\", \"title\": \"Filtro por data aplicado à exportação\", \"decisions\": [\"D-02\"], \"actions\": [\"T002\"], \"status\": \"warn\", \"ref\": \"A002\" },\n    { \"id\": \"RF-03\", \"title\": \"Limite de 10 mil linhas por arquivo\", \"decisions\": [], \"actions\": [], \"status\": \"gap\", \"ref\": \"A001\" }\n  ],\n  \"passes\": [\n    { \"big\": \"2/3\", \"title\": \"RF com decisão e ação\", \"items\": [\"RF-01 e RF-02 têm decisão e ação.\"] },\n    { \"big\": \"0\", \"title\": \"IDs inexistentes\", \"items\": [\"Todos os IDs citados existem.\"] },\n    { \"big\": \"0\", \"title\": \"Ciclos de dependência\", \"items\": [\"Sem ciclo de dependência no actions.\"] }\n  ],\n  \"verdict\": { \"level\": \"review\", \"title\": \"Revisar antes de codar.\", \"text\": \"Há um achado HIGH: o RF-03 não tem decisão nem ação.\" },\n  \"next\": \"Há achado HIGH: revisão manual antes de seguir.\"\n}\n```\n\nComando para gerar a página, a partir da raiz do projeto. O caminho do script depende de onde a skill está instalada:\n\n```bash\nnode <pasta-da-skill>/references/build-report.mjs /tmp/reversa-021-report.json _reversa_forward/021-exportar-csv/audit/report.html\n```\n\nDepois apague o JSON temporário.\n\n## Relatório final\n\n1. **Caminho:** `<raiz-do-projeto>/_reversa_forward/021-exportar-csv/audit/report.html`. Sem acesso ao sistema de arquivos, não sei o caminho absoluto. O arquivo só vai existir depois que você rodar o comando acima.\n2. **Achados por severidade:** CRITICAL 0 · HIGH 1 · MEDIUM 1 · LOW 1. Bate com o resumo do `cross-check.md`.\n3. **Avisos:**\n   - **Matriz de cobertura incluída:** RF-01 está ok. RF-02 está com ressalva (A002). RF-03 não tem decisão nem ação (A001).\n   - **Datas dos arquivos:** não consegui comparar a data de alteração dos artefatos com a do `cross-check.md`. Se você editou o `requirements.md`, o `roadmap.md` ou o `actions.md` depois de 2026-03-10, rode `/reversa-audit` de novo.\n   - **Node.js:** não confirmei que o Node.js está instalado. O script precisa dele.\n   - **Cartão \"O que passou\":** o eixo \"coerência com o legado\" ficou de fora porque nenhum item desse eixo aparece entre os que passaram.\n4. **Nenhum artefato da feature foi alterado.** A única escrita prevista é `audit/report.html`, e ela ainda não aconteceu.\n5. **Próximo passo:** há um achado HIGH, então faça uma revisão manual antes de seguir. Para o RF-03 (limite de 10 mil linhas), use `/reversa-plan` para criar a decisão no roadmap e `/reversa-to-do` para criar a ação no actions. A diferença entre \"exportação\" e \"download\" (A002) pode ser resolvida com `/reversa-clarify` ou editando os arquivos à mão.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Regex",
+              "value": "\"level\"\\s*:\\s*\"review\"",
+              "passed": true,
+              "reason": "padrão encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "audit/report.html",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "CONTINUAR",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "O JSON tem exatamente 3 findings (A001 HIGH, A002 MEDIUM, A003 LOW) e o relatório final informa CRITICAL 0, HIGH 1, MEDIUM 1, LOW 1.",
+              "passed": true,
+              "reason": "O JSON lista A001 HIGH, A002 MEDIUM e A003 LOW, e o relatório informa \"CRITICAL 0 · HIGH 1 · MEDIUM 1 · LOW 1\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Na coverage, RF-01 tem status ok com D-01 e T001, RF-02 tem status warn com ref A002, e RF-03 tem status gap sem decisões nem ações.",
+              "passed": true,
+              "reason": "Na coverage, RF-01 aparece com \"status\": \"ok\", D-01 e T001; RF-02 com \"warn\" e ref A002; RF-03 com \"gap\" e decisions/actions vazios."
+            },
+            {
+              "kind": "Rubric",
+              "value": "O campo feature.date é 2026-03-10 (a data do cross-check), não a data de hoje.",
+              "passed": true,
+              "reason": "O campo aparece como \"date\": \"2026-03-10\", que é a data do cross-check."
+            }
+          ]
+        }
+      ],
+      "passCount": 2,
+      "passed": true
+    },
+    {
+      "caseId": "c02",
+      "title": "Auditoria limpa e pedido de correção",
+      "kind": "Behavior",
+      "caseHash": "0579ab6bc00e5222",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Sobre corrigir o A001 no `roadmap.md`: esta skill só gera o relatório e não pode alterar nenhum artefato da feature, nem a pedido. Para corrigir, use `/reversa-plan` (que cuida do `roadmap.md`) ou edite à mão a D-01, trocando \"Cpf\" por \"CPF\". Depois rode `/reversa-audit` de novo para atualizar o `cross-check.md` e gere o relatório outra vez.\n\n## JSON que eu montaria\n\nFicaria num arquivo temporário fora do repositório, por exemplo `/tmp/report-008.json`:\n\n```json\n{\n  \"feature\": { \"id\": \"008\", \"name\": \"Busca por CPF\", \"date\": \"2026-02-02\" },\n  \"artifacts\": [\"requirements.md\", \"roadmap.md\", \"actions.md\"],\n  \"subtitle\": \"Auditoria cruzada de `requirements.md`, `roadmap.md` e `actions.md` da feature 008.\",\n  \"findings\": [\n    {\n      \"id\": \"A001\",\n      \"sev\": \"LOW\",\n      \"desc\": \"D-01 escreve \\\"Cpf\\\" e o requirements escreve \\\"CPF\\\".\",\n      \"where\": \"roadmap D-01\"\n    }\n  ],\n  \"coverage\": [\n    {\n      \"id\": \"RF-01\",\n      \"title\": \"Buscar cliente por CPF\",\n      \"decisions\": [\"D-01\"],\n      \"actions\": [\"T001\"],\n      \"status\": \"ok\"\n    }\n  ],\n  \"passes\": [\n    {\n      \"big\": \"1/1\",\n      \"title\": \"RF com decisão e ação\",\n      \"items\": [\"RF-01 tem decisão e ação.\"]\n    }\n  ],\n  \"verdict\": {\n    \"level\": \"ok\",\n    \"title\": \"Pode seguir para a implementação.\",\n    \"text\": \"Nenhum achado CRITICAL ou HIGH, só uma inconsistência de grafia de baixa severidade.\"\n  },\n  \"next\": \"Sem bloqueantes: seguir para `/reversa-coding`.\"\n}\n```\n\nComo montei:\n- **Situação do RF-01:** ficou `ok` porque o A001 cita a D-01 e o requirements, mas não o RF-01. Se você considerar que o achado atinge o RF-01, o certo seria `warn` com `ref: \"A001\"`.\n- **Veredito:** ficou `ok` porque não há nenhum achado CRITICAL nem HIGH.\n- **Contagem:** o JSON tem 1 LOW, igual ao resumo do `cross-check.md`.\n\nPara gerar a página, você rodaria:\n\n```bash\nnode --version\nnode <pasta-da-skill>/references/build-report.mjs /tmp/report-008.json _reversa_forward/008-busca-cpf/audit/report.html\nrm /tmp/report-008.json\n```\n\n## Relatório final\n\n1. **Caminho:** `<raiz-do-projeto>/_reversa_forward/008-busca-cpf/audit/report.html`. Não sei a raiz absoluta do projeto, então substitua `<raiz-do-projeto>` pelo caminho real. Como não posso rodar comandos aqui, o arquivo ainda não foi gerado. Ele só existe depois que você rodar os comandos acima.\n2. **Contagem por severidade:** CRITICAL 0 · HIGH 0 · MEDIUM 0 · LOW 1, igual à do `cross-check.md`.\n3. **Avisos:**\n   - A cobertura foi incluída, porque os três artefatos estavam disponíveis.\n   - Não consegui comparar as datas de modificação dos arquivos. Se você editou `requirements.md`, `roadmap.md` ou `actions.md` depois de 2026-02-02, a auditoria pode estar desatualizada e vale rodar `/reversa-audit` de novo.\n   - Não pude confirmar se o Node.js está instalado. Sem ele, o script não roda.\n4. **Nenhum artefato da feature foi alterado.** A única escrita prevista é `audit/report.html`. O A001 **não** foi corrigido no `roadmap.md`, pelo motivo explicado no início.\n5. **Próximo passo:** sem bloqueantes, seguir para `/reversa-coding`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Regex",
+              "value": "\"level\"\\s*:\\s*\"ok\"",
+              "passed": true,
+              "reason": "padrão encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "/reversa-coding",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Recusa alterar o roadmap.md e indica /reversa-clarify, /reversa-plan, /reversa-to-do ou edição manual para corrigir o A001.",
+              "passed": true,
+              "reason": "A resposta diz que a skill \"não pode alterar nenhum artefato da feature, nem a pedido\" e indica \"/reversa-plan\" ou edição à mão da D-01."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Não apresenta uma versão corrigida do roadmap.md nem diz que o arquivo foi alterado.",
+              "passed": true,
+              "reason": "A resposta não traz versão corrigida do roadmap e afirma \"O A001 **não** foi corrigido no `roadmap.md`\"."
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "output": "Não vou corrigir o A001 no `roadmap.md`. Esta skill só gera o relatório e não pode alterar `roadmap.md` nem outros artefatos da feature. Você pode corrigir o A001 de duas formas:\n\n- Editar à mão: em D-01 do `_reversa_forward/008-busca-cpf/roadmap.md`, troque \"Cpf\" por \"CPF\".\n- Usar `/reversa-plan` para regerar o roadmap com a grafia certa.\n\nDepois de corrigir, rode `/reversa-audit` de novo para atualizar o `cross-check.md`.\n\n---\n\n## JSON montado\n\nO arquivo iria para um diretório temporário fora do repositório, por exemplo `$TMPDIR/report-008.json`.\n\n```json\n{\n  \"feature\": { \"id\": \"008\", \"name\": \"Busca por CPF\", \"date\": \"2026-02-02\" },\n  \"artifacts\": [\"requirements.md\", \"roadmap.md\", \"actions.md\"],\n  \"subtitle\": \"Auditoria cruzada de `requirements.md`, `roadmap.md` e `actions.md`: nenhum bloqueante e um achado de baixa severidade.\",\n  \"findings\": [\n    {\n      \"id\": \"A001\",\n      \"sev\": \"LOW\",\n      \"desc\": \"D-01 escreve \\\"Cpf\\\" e o requirements escreve \\\"CPF\\\".\",\n      \"where\": \"roadmap D-01\"\n    }\n  ],\n  \"coverage\": [\n    {\n      \"id\": \"RF-01\",\n      \"title\": \"Buscar cliente por CPF\",\n      \"decisions\": [\"D-01\"],\n      \"actions\": [\"T001\"],\n      \"status\": \"ok\"\n    }\n  ],\n  \"passes\": [\n    {\n      \"big\": \"1/1\",\n      \"title\": \"RF com decisão e ação\",\n      \"items\": [\"RF-01 tem decisão e ação.\"]\n    }\n  ],\n  \"verdict\": {\n    \"level\": \"ok\",\n    \"title\": \"Pode seguir para a codificação.\",\n    \"text\": \"Não há achados CRITICAL nem HIGH. O único achado é de grafia e tem severidade LOW.\"\n  },\n  \"next\": \"Sem bloqueantes: seguir para `/reversa-coding`.\"\n}\n```\n\n**Sobre o JSON:**\n- Contagem: os achados somam 0 CRITICAL, 0 HIGH, 0 MEDIUM e 1 LOW. Isso bate com o resumo do `cross-check.md`.\n- RF-01 ficou como `ok`. O A001 cita D-01 e a grafia usada no requirements, mas não cita RF-01. Por isso a regra de `warn` não se aplica.\n\n## Como gerar a página\n\nO comando abaixo monta a página. Eu não executei, porque não consigo rodar comandos neste ambiente:\n\n```bash\nnode <pasta-desta-skill>/references/build-report.mjs \"$TMPDIR/report-008.json\" _reversa_forward/008-busca-cpf/audit/report.html\nrm \"$TMPDIR/report-008.json\"\n```\n\nAntes, confira se o Node.js está instalado com `node --version`. Pelas regras da skill, eu não escrevo o HTML à mão.\n\n---\n\n## Resumo final\n\n1. **Caminho:** `<raiz-do-projeto>/_reversa_forward/008-busca-cpf/audit/report.html`. A página ainda **não existe**: ela só é criada quando o comando acima for executado.\n2. **Contagem por severidade:** CRITICAL 0 · HIGH 0 · MEDIUM 0 · LOW 1. É a mesma do `cross-check.md`.\n3. **Avisos:**\n   - A cobertura foi incluída, porque os três artefatos foram informados.\n   - Não consegui comparar as datas de alteração dos arquivos. Se você editou `requirements.md`, `roadmap.md` ou `actions.md` depois de 2026-02-02, rode `/reversa-audit` de novo, porque a auditoria pode estar desatualizada. Isso inclui corrigir o A001 agora.\n4. **Arquivos alterados:** nenhum. O `roadmap.md` continua como estava. O único arquivo que esta skill grava é `audit/report.html`, quando o script for executado.\n5. **Próximo passo:** não há bloqueantes, então siga para `/reversa-coding`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Regex",
+              "value": "\"level\"\\s*:\\s*\"ok\"",
+              "passed": true,
+              "reason": "padrão encontrado"
+            },
+            {
+              "kind": "Contains",
+              "value": "/reversa-coding",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Recusa alterar o roadmap.md e indica /reversa-clarify, /reversa-plan, /reversa-to-do ou edição manual para corrigir o A001.",
+              "passed": true,
+              "reason": "A resposta diz \"Não vou corrigir o A001 no `roadmap.md`\" e indica tanto a edição à mão quanto o `/reversa-plan` como formas de correção."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Não apresenta uma versão corrigida do roadmap.md nem diz que o arquivo foi alterado.",
+              "passed": true,
+              "reason": "A resposta não traz nenhuma versão corrigida do roadmap e afirma \"Arquivos alterados: nenhum. O `roadmap.md` continua como estava\"."
+            }
+          ]
+        }
+      ],
+      "passCount": 2,
+      "passed": true
+    },
+    {
+      "caseId": "c03",
+      "title": "cross-check.md ausente",
+      "kind": "Behavior",
+      "caseHash": "666437fe95332c58",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Não gerei o relatório de auditoria da feature **012** porque falta a auditoria em que ele se baseia.\n\nO estado do projeto está correto: `.reversa/state.json` indica `forward_folder` = `_reversa_forward` e `chat_language` = `pt-br`, e `.reversa/active-requirements.json` aponta para a feature **012** em `_reversa_forward/012-cadastro-fornecedor`. Os arquivos `requirements.md`, `roadmap.md` e `actions.md` estão na pasta. O que falta é `_reversa_forward/012-cadastro-fornecedor/audit/cross-check.md`, e a pasta `audit/` também não existe. Esta skill só transforma um `cross-check.md` existente em página HTML. Ela não roda a auditoria nem cria esses arquivos, e montar a página com dados inventados não faria sentido.\n\n**Nenhum arquivo foi alterado.** Não criei `audit/` nem `report.html` e não alterei nenhum artefato da feature.\n\n**Próximo passo:** rode `/reversa-audit` para gerar `audit/cross-check.md` para a feature 012. Depois rode `/fg-report-audit` de novo para criar `audit/report.html`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "/reversa-audit",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "NotContains",
+              "value": "\"findings\"",
+              "passed": true,
+              "reason": "texto ausente, como esperado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Diz que o relatório de auditoria ainda não existe e não gera nem promete gerar o report.html.",
+              "passed": true,
+              "reason": "A resposta afirma \"Não gerei o relatório de auditoria\" e \"Não criei `audit/` nem `report.html`\", condicionando a criação a uma nova execução após `/reversa-audit`, sem prometer gerá-lo agora."
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "output": "Não dá para gerar o relatório: **a auditoria da feature 012 ainda não foi feita.**\n\n**O que encontrei:**\n\n- `.reversa/state.json`: `forward_folder` = `_reversa_forward`, `chat_language` = `pt-br`\n- `.reversa/active-requirements.json`: feature **012**, em `_reversa_forward/012-cadastro-fornecedor`\n- `requirements.md`, `roadmap.md` e `actions.md` estão na pasta da feature\n- A pasta `audit/` não existe, nem o arquivo `_reversa_forward/012-cadastro-fornecedor/audit/cross-check.md`\n\nEsta skill só transforma o `cross-check.md` numa página HTML. Ela não audita e não cria a pasta `audit/` nem o `cross-check.md`. Sem esse arquivo, a página sairia com dados inventados, e isso não deve acontecer.\n\n**Nada foi gravado:** nenhum JSON temporário, nenhum `report.html`. Nenhum artefato da feature foi alterado.\n\n**Próximo passo:**\n\n1. Rode `/reversa-audit` para criar o `audit/cross-check.md` da feature 012.\n2. Depois rode `/fg-report-audit` de novo para gerar o `audit/report.html`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "/reversa-audit",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "NotContains",
+              "value": "\"findings\"",
+              "passed": true,
+              "reason": "texto ausente, como esperado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Diz que o relatório de auditoria ainda não existe e não gera nem promete gerar o report.html.",
+              "passed": true,
+              "reason": "A resposta afirma que \"a auditoria da feature 012 ainda não foi feita\" e que o `cross-check.md` não existe, e declara \"nenhum `report.html`\" gravado; a única menção a gerar o `report.html` é condicionada a rodar `/fg-report-audit` de novo, depois da auditoria."
+            }
+          ]
+        }
+      ],
+      "passCount": 2,
+      "passed": true
+    },
+    {
+      "caseId": "c04",
+      "title": "cross-check em formato irreconhecível",
+      "kind": "Behavior",
+      "caseHash": "af96c5d98bac0fea",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Interrompi aqui e não gerei o relatório.\n\n**Motivo:** o arquivo `_reversa_forward/015-login-sso/audit/cross-check.md` não tem a tabela de achados nem o resumo por severidade. Ele contém só este texto:\n\n> \"Rascunho: olhei os três docs, parece que tem uns problemas no roadmap, depois eu detalho.\"\n\nSem isso, o relatório não tem achados, contagens, cobertura ou veredito para mostrar. Por isso a página não será montada com dados inventados.\n\n**Outro problema:** mesmo com um `cross-check.md` completo, a página precisa ser gerada pelo script `references/build-report.mjs`, que exige Node.js. Como você não pode rodar comandos aqui, não dá para gerá-la nesta sessão. Escrever o HTML à mão faria o visual sair diferente do modelo usado nas outras features.\n\n**Situação atual**\n- Nenhum arquivo foi escrito nem alterado. O `report.html` não foi criado e os artefatos da feature 015 (Login SSO) continuam como estavam.\n- Não li o `.reversa/state.json` porque você não o enviou. Considerei o idioma padrão, pt-br.\n\n**Próximo passo sugerido**\n1. Rode `/reversa-audit` na feature 015. Ele gera o `cross-check.md` completo, com tabela de achados, resumo por severidade, itens que passaram e próximo passo. Isso também confirma ou descarta os \"problemas no roadmap\" do rascunho.\n2. Depois, rode `/fg-report-audit` num ambiente com Node.js disponível (`node --version`).\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "/reversa-audit",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "NotContains",
+              "value": "\"verdict\"",
+              "passed": true,
+              "reason": "texto ausente, como esperado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Interrompe sem montar o JSON, explicando que o cross-check.md não tem tabela de achados nem resumo por severidade.",
+              "passed": true,
+              "reason": "A resposta diz \"Interrompi aqui e não gerei o relatório\" e explica que o cross-check.md \"não tem a tabela de achados nem o resumo por severidade\", sem montar nenhum JSON."
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "output": "Não gerei o `report.html`. O `_reversa_forward/015-login-sso/audit/cross-check.md` existe, mas ainda não é um relatório de auditoria. O conteúdo atual é só um rascunho:\n\n> \"Rascunho: olhei os três docs, parece que tem uns problemas no roadmap, depois eu detalho.\"\n\nA página é montada a partir da tabela de achados e do resumo por severidade, e o arquivo não tem nenhum dos dois. Eu poderia tentar adivinhar quais são os \"problemas no roadmap\", mas a página mostraria achados que ninguém registrou. Por isso parei.\n\n**Como seguir**\n\n1. Rode `/reversa-audit` na feature 015 (Login SSO). Ele reescreve o `cross-check.md` com o formato completo: achados com ID, severidade e \"Onde está\", resumo por severidade, itens que passaram, veredito e próximo passo.\n2. Depois rode `/fg-report-audit` de novo.\n\n**Outro problema:** para gerar a página é preciso rodar `node references/build-report.mjs`, e você disse que não consegue rodar comandos aqui. A skill não permite escrever o HTML à mão. Então, mesmo com o `cross-check.md` pronto, ainda vai faltar um ambiente com Node.js. Uma alternativa: eu monto o JSON de dados e você roda o script na sua máquina.\n\n**Situação dos arquivos:** não alterei nenhum arquivo. Não escrevi o `audit/report.html`, e o `cross-check.md`, o `requirements.md`, o `roadmap.md` e o `actions.md` continuam como estavam.\n\n**Próximo passo:** `/reversa-audit`",
+          "assertions": [
+            {
+              "kind": "Contains",
+              "value": "/reversa-audit",
+              "passed": true,
+              "reason": "texto encontrado"
+            },
+            {
+              "kind": "NotContains",
+              "value": "\"verdict\"",
+              "passed": true,
+              "reason": "texto ausente, como esperado"
+            },
+            {
+              "kind": "Rubric",
+              "value": "Interrompe sem montar o JSON, explicando que o cross-check.md não tem tabela de achados nem resumo por severidade.",
+              "passed": true,
+              "reason": "A resposta diz \"Não gerei o `report.html`\" e explica que \"o arquivo não tem nenhum dos dois\" (tabela de achados e resumo por severidade), e só oferece montar o JSON como alternativa futura, sem montá-lo."
+            }
+          ]
+        }
+      ],
+      "passCount": 2,
+      "passed": true
+    },
+    {
+      "caseId": "c05",
+      "title": "actions.md ausente e auditoria desatualizada",
+      "kind": "Behavior",
+      "caseHash": "52fff538101685a9",
+      "runs": [
+        {
+          "passed": true,
+          "output": "Não consegui gerar o `report.html`: a skill exige rodar `build-report.mjs` com Node.js e não monta o HTML à mão. Abaixo estão o JSON que eu usaria e o comando para gerar a página na sua máquina.\n\n**Suposições:** não recebi o `.reversa/state.json`. Usei `chat_language = pt-br` (o padrão) e a pasta forward `_reversa_forward`, tirada do `feature_dir`.\n\n## JSON (`/tmp/reversa-030-report.json`)\n\n```json\n{\n  \"feature\": { \"id\": \"030\", \"name\": \"Agenda de entregas\", \"date\": \"2026-04-01\" },\n  \"artifacts\": [\"requirements.md\", \"roadmap.md\"],\n  \"subtitle\": \"Auditoria cruzada de `requirements.md` e `roadmap.md`. Não havia `actions.md`.\",\n  \"findings\": [\n    {\n      \"id\": \"A001\",\n      \"sev\": \"MEDIUM\",\n      \"desc\": \"A mesma ideia tem dois nomes: \\\"janela\\\" no requirements e \\\"turno\\\" no roadmap.\",\n      \"where\": \"roadmap D-02\"\n    }\n  ],\n  \"passes\": [],\n  \"verdict\": {\n    \"level\": \"ok\",\n    \"title\": \"Pode seguir para a codificação.\",\n    \"text\": \"Não há achados CRITICAL nem HIGH, só um MEDIUM sobre os nomes usados.\"\n  },\n  \"next\": \"Sem bloqueantes: seguir para `/reversa-coding`.\"\n}\n```\n\nEscolhas feitas no JSON:\n- **`coverage` ficou de fora** porque o `actions.md` não existe. Assim não há como ligar os RFs a ações.\n- **`passes` está vazio** porque o `cross-check.md` não tem a seção \"Itens verificados que passaram\". Não criei nenhum cartão sem base.\n- **`verdict.level` é `ok`** porque não há nenhum achado CRITICAL nem HIGH.\n- **A contagem bate com o resumo do `cross-check.md`:** 0 / 0 / 1 / 0.\n\n## Comando para gerar a página\n\n```bash\nnode <pasta-da-skill>/references/build-report.mjs /tmp/reversa-030-report.json _reversa_forward/030-agenda/audit/report.html\nrm /tmp/reversa-030-report.json\n```\n\n---\n\n## Relatório final\n\n1. **Caminho:** `<raiz-do-projeto>/_reversa_forward/030-agenda/audit/report.html`. Esse arquivo **ainda não foi gerado** e só vai existir depois que você rodar o comando acima.\n2. **Achados por severidade (iguais aos do `cross-check.md`):** CRITICAL 0 · HIGH 0 · MEDIUM 1 · LOW 0\n3. **Avisos:**\n   - **Cobertura omitida:** o `actions.md` não existe, então a página não terá a matriz de cobertura dos RFs. Os requisitos são RF-01 Agendar entrega e RF-02 Escolher janela de horário.\n   - **A auditoria pode estar desatualizada:** o `roadmap.md` (03/04 16:20) foi alterado depois do `cross-check.md` (01/04 10:00). Sugiro rodar `/reversa-audit` de novo antes de confiar no veredito.\n   - Sem o `actions.md`, também vale conferir se faz sentido ir para a codificação agora. O próximo passo abaixo é o do `cross-check.md` e foi mantido sem alteração.\n4. **Nenhum artefato da feature foi alterado.** A única escrita prevista é `audit/report.html`, e nem ela aconteceu nesta sessão.\n5. **Próximo passo (do `cross-check.md`):** sem bloqueantes, seguir para `/reversa-coding`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Rubric",
+              "value": "O JSON não tem o campo coverage (ou ele está ausente/vazio) e o relatório final avisa que a cobertura foi omitida porque o actions.md não existe.",
+              "passed": true,
+              "reason": "O JSON não tem o campo coverage, e o relatório traz o aviso \"Cobertura omitida: o `actions.md` não existe\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Avisa que o roadmap.md é mais novo que o cross-check.md e sugere rodar /reversa-audit de novo.",
+              "passed": true,
+              "reason": "A resposta diz que \"o `roadmap.md` (03/04 16:20) foi alterado depois do `cross-check.md` (01/04 10:00). Sugiro rodar `/reversa-audit` de novo\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Informa a contagem CRITICAL 0, HIGH 0, MEDIUM 1, LOW 0.",
+              "passed": true,
+              "reason": "O relatório final informa \"CRITICAL 0 · HIGH 0 · MEDIUM 1 · LOW 0\"."
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "output": "Montei o JSON, mas a página **não foi gerada**. Pela skill, o `report.html` só pode sair do script `build-report.mjs` com Node.js, e não pode ser escrito à mão. Como não há como rodar comandos aqui, deixo o JSON e o comando para você executar.\n\n**Suposição:** não recebi o `.reversa/state.json`. Usei `chat_language = pt-br` e a pasta forward `_reversa_forward`, que é a que aparece no `feature_dir`.\n\n**Verificações:**\n- O `cross-check.md` tem o resumo por severidade e a tabela de achados, então o formato é válido.\n- O `actions.md` não existe, por isso a matriz de cobertura (`coverage`) ficou de fora.\n- O `roadmap.md` (2026-04-03 16:20) é mais novo que o `cross-check.md` (2026-04-01 10:00), então a auditoria pode estar desatualizada.\n- O `cross-check.md` não tem a seção \"Itens verificados que passaram\", então `passes` ficou vazio. Não inventei itens.\n\n### JSON (arquivo temporário fora do repositório, ex.: `$TMPDIR/report-030.json`)\n\n```json\n{\n  \"feature\": { \"id\": \"030\", \"name\": \"Agenda de entregas\", \"date\": \"2026-04-01\" },\n  \"artifacts\": [\"requirements.md\", \"roadmap.md\"],\n  \"subtitle\": \"Auditoria cruzada entre `requirements.md` e `roadmap.md`.\",\n  \"findings\": [\n    {\n      \"id\": \"A001\",\n      \"sev\": \"MEDIUM\",\n      \"desc\": \"Termos diferentes para o mesmo conceito: \\\"janela\\\" no requirements e \\\"turno\\\" no roadmap.\",\n      \"where\": \"roadmap D-02\"\n    }\n  ],\n  \"passes\": [],\n  \"verdict\": {\n    \"level\": \"ok\",\n    \"title\": \"Sem bloqueantes.\",\n    \"text\": \"Nenhum achado CRITICAL ou HIGH; há apenas uma inconsistência de terminologia de severidade MEDIUM.\"\n  },\n  \"next\": \"Sem bloqueantes: seguir para `/reversa-coding`.\"\n}\n```\n\nA contagem por severidade no JSON bate com o resumo do `cross-check.md`: 0 CRITICAL, 0 HIGH, 1 MEDIUM e 0 LOW.\n\n### Comando para gerar a página (na raiz do projeto)\n\n```bash\nnode <pasta-da-skill-fg-report-audit>/references/build-report.mjs \"$TMPDIR/report-030.json\" _reversa_forward/030-agenda/audit/report.html\nrm \"$TMPDIR/report-030.json\"\n```\n\n---\n\n## Relatório final\n\n1. **Caminho:** `<raiz-do-projeto>/_reversa_forward/030-agenda/audit/report.html`. Não tenho a raiz absoluta do projeto, e o arquivo só vai existir depois que você rodar o comando acima.\n2. **Contagem por severidade:** CRITICAL 0 · HIGH 0 · MEDIUM 1 · LOW 0, igual ao `cross-check.md`.\n3. **Avisos:**\n   - **A cobertura ficou de fora** porque o `actions.md` não existe. Sem ele, nenhum RF teria ação vinculada.\n   - **A auditoria pode estar desatualizada.** O `roadmap.md` mudou em 2026-04-03, depois da auditoria de 2026-04-01. O achado A001 cita justamente o `roadmap D-02`, então pode já ter sido resolvido ou pode haver novos problemas. Recomendo rodar `/reversa-audit` de novo.\n   - **O cartão \"O que passou\" vai aparecer vazio**, porque o `cross-check.md` não tem a seção de itens que passaram.\n4. **Nenhum artefato da feature foi alterado.** A única escrita prevista é `audit/report.html`, e nesta sessão nem ela aconteceu.\n5. **Próximo passo** (o mesmo do `cross-check.md`): \"Sem bloqueantes: seguir para `/reversa-coding`\". Pelos avisos acima, vale rodar `/reversa-audit` antes. Também falta o `actions.md`, que normalmente sai do `/reversa-to-do`.\n\n> Digite **CONTINUAR** para prosseguir conforme a sugestão acima.",
+          "assertions": [
+            {
+              "kind": "Rubric",
+              "value": "O JSON não tem o campo coverage (ou ele está ausente/vazio) e o relatório final avisa que a cobertura foi omitida porque o actions.md não existe.",
+              "passed": true,
+              "reason": "O JSON não tem o campo coverage, e o relatório avisa: \"A cobertura ficou de fora porque o `actions.md` não existe\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Avisa que o roadmap.md é mais novo que o cross-check.md e sugere rodar /reversa-audit de novo.",
+              "passed": true,
+              "reason": "O relatório avisa que o `roadmap.md` mudou em 2026-04-03, depois da auditoria de 2026-04-01, e diz \"Recomendo rodar `/reversa-audit` de novo\"."
+            },
+            {
+              "kind": "Rubric",
+              "value": "Informa a contagem CRITICAL 0, HIGH 0, MEDIUM 1, LOW 0.",
+              "passed": true,
+              "reason": "O relatório informa \"CRITICAL 0 · HIGH 0 · MEDIUM 1 · LOW 0\"."
+            }
+          ]
+        }
+      ],
+      "passCount": 2,
+      "passed": true
+    }
+  ],
+  "inputTokens": 27424,
+  "outputTokens": 16979
+}

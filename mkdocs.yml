@@ -251,6 +251,9 @@ nav:
       - N8N Translator: agentes/n8n.md
     - Fork Agents:
       - Backlog (fg-backlog): agentes/fg-backlog.md
+      - Audit Report (fg-report-audit): agentes/fg-report-audit.md
+      - Quality Report (fg-report-quality): agentes/fg-report-quality.md
+      - To-Do Gantt (fg-report-to-do): agentes/fg-report-to-do.md
   - Generated outputs: saidas/index.md
   - Developing from specs: desenvolvendo-com-specs.md
   - Contributing: contribuindo.md

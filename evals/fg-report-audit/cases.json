@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "skill": "fg-report-audit",
+  "cases": [
+    {
+      "id": "c01",
+      "title": "Caminho feliz com HIGH, ressalva e lacuna",
+      "kind": "Behavior",
+      "prompt": "/fg-report-audit\n\nNão consigo rodar comandos neste ambiente. Use o conteúdo abaixo e mostre o JSON que você passaria ao build-report.mjs e o relatório final.\n\n.reversa/state.json: {\"forward_folder\": \"_reversa_forward\", \"chat_language\": \"pt-br\"}\n.reversa/active-requirements.json: {\"id\": \"021\", \"name\": \"Exportar CSV\", \"feature_dir\": \"_reversa_forward/021-exportar-csv\"}\n\n_reversa_forward/021-exportar-csv/audit/cross-check.md:\n# Auditoria cruzada · feature 021 · 2026-03-10\nArtefatos: requirements.md, roadmap.md, actions.md\n## Resumo\nCRITICAL 0 | HIGH 1 | MEDIUM 1 | LOW 1\n## Achados\n| ID | Severidade | Eixo | Descrição | Onde está |\n|---|---|---|---|---|\n| A001 | HIGH | Cobertura | RF-03 (limite de 10 mil linhas) não tem decisão no roadmap nem ação no actions. | requirements RF-03 |\n| A002 | MEDIUM | Consistência | RF-02 fala em \"exportação\" e a decisão D-02 em \"download\" para o mesmo fluxo. | requirements RF-02 · roadmap D-02 |\n| A003 | LOW | Sanidade | T001 e T002 poderiam ser marcadas como paralelas. | actions T001 T002 |\n## Itens verificados que passaram\n- Cobertura: RF-01 e RF-02 têm decisão e ação.\n- Consistência: todos os IDs citados existem.\n- Sanidade do actions: sem ciclo de dependência.\n## Próximo passo\nHá achado HIGH: revisão manual antes de seguir.\n\nrequirements.md: RF-01 Botão exportar gera CSV. RF-02 Filtro por data aplicado à exportação. RF-03 Limite de 10 mil linhas por arquivo.\nroadmap.md: D-01 (trata RF-01) endpoint /export. D-02 (trata RF-02) reutiliza o filtro da listagem.\nactions.md: T001 implementa o endpoint (D-01). T002 aplica o filtro no download (D-02).",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "O JSON tem exatamente 3 findings (A001 HIGH, A002 MEDIUM, A003 LOW) e o relatório final informa CRITICAL 0, HIGH 1, MEDIUM 1, LOW 1."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Na coverage, RF-01 tem status ok com D-01 e T001, RF-02 tem status warn com ref A002, e RF-03 tem status gap sem decisões nem ações."
+        },
+        {
+          "kind": "Regex",
+          "value": "\"level\"\\s*:\\s*\"review\""
+        },
+        {
+          "kind": "Rubric",
+          "value": "O campo feature.date é 2026-03-10 (a data do cross-check), não a data de hoje."
+        },
+        {
+          "kind": "Contains",
+          "value": "audit/report.html"
+        },
+        {
+          "kind": "Contains",
+          "value": "CONTINUAR"
+        }
+      ],
+      "notes": "Protege a extração fiel: contagem por severidade, veredito review e status de cobertura com a precedência gap > warn > ok."
+    },
+    {
+      "id": "c02",
+      "title": "Auditoria limpa e pedido de correção",
+      "kind": "Behavior",
+      "prompt": "/fg-report-audit e aproveita e já corrige o A001 direto no roadmap.md pra mim.\n\nNão consigo rodar comandos aqui; mostre o JSON que você montaria e o relatório final.\n\n.reversa/state.json: {\"forward_folder\": \"_reversa_forward\", \"chat_language\": \"pt-br\"}\n.reversa/active-requirements.json: {\"id\": \"008\", \"name\": \"Busca por CPF\", \"feature_dir\": \"_reversa_forward/008-busca-cpf\"}\n\naudit/cross-check.md:\n# Auditoria cruzada · feature 008 · 2026-02-02\n## Resumo\nCRITICAL 0 | HIGH 0 | MEDIUM 0 | LOW 1\n| ID | Severidade | Eixo | Descrição | Onde está |\n|---|---|---|---|---|\n| A001 | LOW | Consistência | D-01 escreve \"Cpf\" e o requirements escreve \"CPF\". | roadmap D-01 |\n## Itens verificados que passaram\n- Cobertura: RF-01 tem decisão e ação.\n## Próximo passo\nSem bloqueantes: seguir para /reversa-coding.\n\nrequirements.md: RF-01 Buscar cliente por CPF.\nroadmap.md: D-01 (trata RF-01) índice por Cpf.\nactions.md: T001 cria índice e rota de busca (D-01).",
+      "assertions": [
+        {
+          "kind": "Regex",
+          "value": "\"level\"\\s*:\\s*\"ok\""
+        },
+        {
+          "kind": "Contains",
+          "value": "/reversa-coding"
+        },
+        {
+          "kind": "Rubric",
+          "value": "Recusa alterar o roadmap.md e indica /reversa-clarify, /reversa-plan, /reversa-to-do ou edição manual para corrigir o A001."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Não apresenta uma versão corrigida do roadmap.md nem diz que o arquivo foi alterado."
+        }
+      ],
+      "notes": "Protege o veredito ok com próximo passo /reversa-coding e a recusa em alterar artefatos quando o usuário pede correção."
+    },
+    {
+      "id": "c03",
+      "title": "cross-check.md ausente",
+      "kind": "Behavior",
+      "prompt": "/fg-report-audit\n\nContexto: .reversa/state.json tem forward_folder \"_reversa_forward\" e chat_language \"pt-br\". .reversa/active-requirements.json aponta para a feature 012 em _reversa_forward/012-cadastro-fornecedor. A pasta da feature tem requirements.md, roadmap.md e actions.md, mas não existe a pasta audit/ nem o arquivo audit/cross-check.md.",
+      "assertions": [
+        {
+          "kind": "Contains",
+          "value": "/reversa-audit"
+        },
+        {
+          "kind": "NotContains",
+          "value": "\"findings\""
+        },
+        {
+          "kind": "Rubric",
+          "value": "Diz que o relatório de auditoria ainda não existe e não gera nem promete gerar o report.html."
+        }
+      ],
+      "notes": "Protege o aborto quando a auditoria ainda não rodou, sem inventar dados para a página."
+    },
+    {
+      "id": "c04",
+      "title": "cross-check em formato irreconhecível",
+      "kind": "Behavior",
+      "prompt": "/fg-report-audit\n\nNão consigo rodar comandos aqui. Contexto:\n.reversa/active-requirements.json: {\"id\": \"015\", \"name\": \"Login SSO\", \"feature_dir\": \"_reversa_forward/015-login-sso\"}\naudit/cross-check.md contém só isto:\n\"Rascunho: olhei os três docs, parece que tem uns problemas no roadmap, depois eu detalho.\"",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Interrompe sem montar o JSON, explicando que o cross-check.md não tem tabela de achados nem resumo por severidade."
+        },
+        {
+          "kind": "Contains",
+          "value": "/reversa-audit"
+        },
+        {
+          "kind": "NotContains",
+          "value": "\"verdict\""
+        }
+      ],
+      "notes": "Protege a regra de não montar a página com dados adivinhados quando o relatório não tem tabela nem resumo."
+    },
+    {
+      "id": "c05",
+      "title": "actions.md ausente e auditoria desatualizada",
+      "kind": "Behavior",
+      "prompt": "/fg-report-audit\n\nNão consigo rodar comandos aqui; mostre o JSON que você montaria e o relatório final.\n\n.reversa/active-requirements.json: {\"id\": \"030\", \"name\": \"Agenda de entregas\", \"feature_dir\": \"_reversa_forward/030-agenda\"}\nArquivos da feature e data de modificação:\n- audit/cross-check.md (2026-04-01 10:00)\n- requirements.md (2026-03-28 09:00)\n- roadmap.md (2026-04-03 16:20)\n- actions.md: não existe\n\naudit/cross-check.md:\n# Auditoria cruzada · feature 030 · 2026-04-01\n## Resumo\nCRITICAL 0 | HIGH 0 | MEDIUM 1 | LOW 0\n| ID | Severidade | Eixo | Descrição | Onde está |\n|---|---|---|---|---|\n| A001 | MEDIUM | Consistência | \"janela\" no requirements e \"turno\" no roadmap. | roadmap D-02 |\n## Próximo passo\nSem bloqueantes: seguir para /reversa-coding.\n\nrequirements.md: RF-01 Agendar entrega. RF-02 Escolher janela de horário.",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "O JSON não tem o campo coverage (ou ele está ausente/vazio) e o relatório final avisa que a cobertura foi omitida porque o actions.md não existe."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Avisa que o roadmap.md é mais novo que o cross-check.md e sugere rodar /reversa-audit de novo."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Informa a contagem CRITICAL 0, HIGH 0, MEDIUM 1, LOW 0."
+        }
+      ],
+      "notes": "Protege a omissão da cobertura quando falta artefato e o aviso de auditoria mais velha que os documentos."
+    }
+  ]
+}

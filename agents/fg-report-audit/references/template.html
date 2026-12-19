@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoria cruzada</title>
+<meta name="description" content="Relatório visual de auditoria cruzada entre requirements, roadmap e actions de uma feature Reversa.">
+<style>
+  :root {
+    --bg:#0b0e17; --bg2:#121727; --panel:#151b2e; --line:#232b45; --line2:#1b2238;
+    --fg:#e8ecf8; --muted:#8b95b5; --dim:#5d6788;
+    --crit:#ff4d6a; --high:#ff9a4d; --med:#ffd24d; --low:#4cc3ff; --ok:#3ddc97; --gap:#ff4d6a;
+    --shadow:0 12px 40px rgba(0,0,0,.45);
+    --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",Consolas,"SFMono-Regular",monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg:#f4f6fc; --bg2:#ffffff; --panel:#ffffff; --line:#dde3f3; --line2:#ebeffa;
+      --fg:#151a2e; --muted:#5b6585; --dim:#8b94b3;
+      --crit:#d92c4a; --high:#d9701a; --med:#b98a00; --low:#0a8fd6; --ok:#12a66a; --gap:#d92c4a;
+      --shadow:0 12px 36px rgba(40,55,110,.16);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);color:var(--fg);min-height:100vh;padding:40px 28px 60px;
+    background:radial-gradient(1100px 560px at 0% -10%,rgba(255,154,77,.10),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(76,195,255,.10),transparent 60%),var(--bg)}
+  .wrap{max-width:1200px;margin:0 auto}
+  .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--high)}
+  h1{margin:10px 0 6px;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.02em;line-height:1.1}
+  .sub{color:var(--muted);font-size:15px;max-width:68ch;line-height:1.5;margin:0 0 26px}
+  .grid{display:grid;gap:18px;grid-template-columns:minmax(300px,380px) 1fr}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+  h2{margin:0 0 4px;font-size:15px;letter-spacing:-.01em}
+  .hint{color:var(--muted);font-size:12.5px;margin:0 0 16px}
+  .verdict{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.45;background:rgba(255,154,77,.12);border:1px solid rgba(255,154,77,.35)}
+  .verdict b{color:var(--high)}
+  .verdict.ok{background:rgba(61,220,151,.10);border-color:rgba(61,220,151,.35)}
+  .verdict.ok b{color:var(--ok)}
+  .donutw{display:flex;justify-content:center;margin:6px 0 10px}
+  .donutw svg{max-width:230px;width:100%;height:auto}
+  .sevlist{display:grid;gap:8px}
+  .sevrow{display:grid;grid-template-columns:76px 1fr 26px;align-items:center;gap:10px;font-size:12.5px}
+  .sevrow .track{height:9px;border-radius:6px;background:var(--line2);overflow:hidden}
+  .sevrow .fill{height:100%;border-radius:6px}
+  .sevrow b{text-align:right;font-variant-numeric:tabular-nums}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 13px;font:600 12px var(--sans);cursor:pointer;transition:all .15s}
+  .chip:hover{color:var(--fg)}
+  .chip[aria-pressed=true]{color:#0b0e17;border-color:transparent}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+  th{text-align:left;font:600 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:12px 10px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.5}
+  tr.f:hover td{background:rgba(127,140,190,.06)}
+  .id{font:500 12px var(--mono);color:var(--muted)}
+  .sev{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:3px 9px;border-radius:999px;color:#0b0e17}
+  .where{font:500 11.5px var(--mono);color:var(--dim)}
+  .full{margin-top:18px}
+  .mx td,.mx th{padding:9px 10px}
+  .tag{display:inline-block;font:500 11px var(--mono);padding:2px 7px;border-radius:6px;background:rgba(127,140,190,.16);color:var(--fg);margin:1px 3px 1px 0}
+  .tag.d{background:rgba(167,139,250,.2)}
+  .st{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+  .st i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .passgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .pass{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(61,220,151,.05)}
+  .pass h3{margin:0 0 8px;font-size:13px;display:flex;align-items:center;gap:8px}
+  .pass ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.6}
+  .big{font:700 22px var(--sans);color:var(--ok);letter-spacing:-.02em}
+  .foot{margin-top:22px;color:var(--muted);font-size:12.5px}
+  .empty{color:var(--dim);padding:18px 10px;font-size:13px}
+  code{font:500 12px var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<!-- Dados do relatório: preenchidos por build-report.mjs. Esquema em SKILL.md. -->
+<script>
+const DATA = /*__REPORT_DATA__*/null;
+</script>
+<script>
+(function () {
+  var SEV = {
+    CRITICAL: { c: 'var(--crit)', n: 'Critical' },
+    HIGH:     { c: 'var(--high)', n: 'High' },
+    MEDIUM:   { c: 'var(--med)',  n: 'Medium' },
+    LOW:      { c: 'var(--low)',  n: 'Low' }
+  };
+  var ST = { ok: ['var(--ok)', 'Coberto'], warn: ['var(--high)', 'Com ressalva'], gap: ['var(--gap)', 'Sem ação'] };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // Text comes from Markdown: escape first, then turn `x` into <code>x</code>.
+  function fmt(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+  function arr(x) { return Array.isArray(x) ? x : []; }
+
+  var app = document.getElementById('app');
+  if (!DATA) { app.innerHTML = '<p class="empty">Sem dados no relatório.</p>'; return; }
+
+  var feature = DATA.feature || {};
+  var findings = arr(DATA.findings).map(function (f) { f.sev = String(f.sev || 'LOW').toUpperCase(); if (!SEV[f.sev]) f.sev = 'LOW'; return f; });
+  var coverage = arr(DATA.coverage), passes = arr(DATA.passes);
+  var counts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
+  findings.forEach(function (f) { counts[f.sev]++; });
+  var total = findings.length, maxCount = Math.max(1, counts.CRITICAL, counts.HIGH, counts.MEDIUM, counts.LOW);
+  var verdict = DATA.verdict || {};
+  var isOk = verdict.level === 'ok' || (!verdict.level && !counts.CRITICAL && !counts.HIGH);
+
+  document.title = 'Auditoria cruzada: feature ' + (feature.id || '') + (feature.name ? ', ' + feature.name : '');
+
+  // ---- donut ----
+  var R = 70, C = 2 * Math.PI * R, off = 0, seg = '';
+  Object.keys(SEV).forEach(function (k) {
+    if (!counts[k]) return;
+    var len = counts[k] / total * C;
+    var gap = counts[k] === total ? 0 : 3;
+    seg += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + SEV[k].c + '" stroke-width="22" stroke-dasharray="' + (len - gap) + ' ' + (C - len + gap) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 100 100)"/>';
+    off += len;
+  });
+  var aria = total + ' achados: ' + Object.keys(SEV).map(function (k) { return counts[k] + ' ' + SEV[k].n.toLowerCase(); }).join(', ');
+  var donut = '<svg viewBox="0 0 200 200" role="img" aria-label="' + esc(aria) + '"><circle cx="100" cy="100" r="' + R + '" fill="none" stroke="var(--line2)" stroke-width="22"/>' + seg +
+    '<text x="100" y="104" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-weight="700" font-size="40" fill="currentColor">' + total + '</text>' +
+    '<text x="100" y="126" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="12" fill="var(--muted)">achados</text></svg>';
+  var sevlist = Object.keys(SEV).map(function (k) {
+    return '<div class="sevrow"><span style="color:' + SEV[k].c + ';font-weight:600">' + SEV[k].n + '</span><div class="track"><div class="fill" style="width:' + (counts[k] / maxCount * 100) + '%;background:' + SEV[k].c + '"></div></div><b>' + counts[k] + '</b></div>';
+  }).join('');
+  var hint = total === 0 ? 'Nenhum achado' : (counts.CRITICAL ? total + ' achados, com bloqueantes' : total + ' achados, nenhum bloqueante');
+  var verdictHtml = '<div class="verdict' + (isOk ? ' ok' : '') + '"><span style="font-size:20px">' + (isOk ? '✓' : '⚠') + '</span><div>' + ('<b>' + esc(verdict.title || (isOk ? 'Pronto para codar.' : 'Revisar antes de codar.')) + '</b> ' + fmt(verdict.text || '')) + '</div></div>';
+
+  // ---- coverage ----
+  var mx = coverage.map(function (m) {
+    var st = ST[m.status] || ST.ok;
+    var dec = arr(m.decisions).map(function (x) { return '<span class="tag d">' + esc(x) + '</span>'; }).join('') || '<span style="color:var(--dim)">nenhuma</span>';
+    var act = arr(m.actions).map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') || '<span style="color:var(--dim)">nenhuma</span>';
+    return '<tr' + (m.status && m.status !== 'ok' ? ' style="background:rgba(255,154,77,.06)"' : '') + '><td><span class="id">' + esc(m.id) + '</span> ' + fmt(m.title) + '</td><td>' + dec + '</td><td>' + act +
+      '</td><td><span class="st"><i style="background:' + st[0] + '"></i>' + st[1] + (m.ref ? ' · ' + esc(m.ref) : '') + '</span></td></tr>';
+  }).join('');
+
+  var passHtml = passes.map(function (p) {
+    return '<div class="pass"><h3><span class="big">' + esc(p.big) + '</span>' + fmt(p.title) + '</h3><ul>' + arr(p.items).map(function (i) { return '<li>' + fmt(i) + '</li>'; }).join('') + '</ul></div>';
+  }).join('');
+
+  var sub = DATA.subtitle || ('Comparação entre ' + arr(DATA.artifacts).map(function (a) { return '`' + a + '`'; }).join(', ') + '.');
+
+  app.innerHTML =
+    '<div class="eyebrow">Auditoria cruzada · feature ' + esc(feature.id || '') + (feature.date ? ' · ' + esc(feature.date) : '') + '</div>' +
+    '<h1>' + esc(feature.name || 'Feature') + '</h1>' +
+    '<p class="sub">' + fmt(sub) + '</p>' +
+    '<div class="grid">' +
+      '<div class="card"><h2>Achados por severidade</h2><p class="hint">' + hint + '</p><div class="donutw">' + donut + '</div><div class="sevlist">' + sevlist + '</div>' + verdictHtml + '</div>' +
+      '<div class="card"><h2>Achados</h2><p class="hint">Filtre por severidade</p><div class="chips" id="chips"></div>' +
+        '<div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Severidade</th><th>Descrição</th><th>Onde</th></tr></thead><tbody id="rows"></tbody></table></div></div>' +
+    '</div>' +
+    (coverage.length ? '<div class="card full"><h2>Cobertura dos requisitos funcionais</h2><p class="hint">Cada requisito contra as decisões do roadmap e as ações do actions. Linhas destacadas têm achado associado.</p>' +
+      '<div style="overflow-x:auto"><table class="mx"><thead><tr><th>Requisito</th><th>Decisões</th><th>Ações</th><th>Situação</th></tr></thead><tbody>' + mx + '</tbody></table></div></div>' : '') +
+    (passes.length ? '<div class="card full"><h2>O que passou</h2><p class="hint">Verificações sem problema, por eixo</p><div class="passgrid">' + passHtml + '</div></div>' : '') +
+    (DATA.next ? '<p class="foot">' + fmt(DATA.next) + '</p>' : '');
+
+  // ---- chips + table (filter) ----
+  var active = 'ALL';
+  function renderRows() {
+    var list = findings.filter(function (f) { return active === 'ALL' || f.sev === active; });
+    document.getElementById('rows').innerHTML = list.length ? list.map(function (f) {
+      return '<tr class="f"><td class="id">' + esc(f.id) + '</td><td><span class="sev" style="background:' + SEV[f.sev].c + '">' + f.sev + '</span></td><td>' + fmt(f.desc) + '</td><td class="where">' + esc(f.where) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="empty">Nenhum achado nesta severidade.</td></tr>';
+  }
+  function renderChips() {
+    var items = [['ALL', 'Todos', total, 'var(--fg)']].concat(Object.keys(SEV).map(function (k) { return [k, SEV[k].n, counts[k], SEV[k].c]; }));
+    var el = document.getElementById('chips'); el.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button'); b.className = 'chip'; b.type = 'button';
+      b.setAttribute('aria-pressed', active === it[0]);
+      b.textContent = it[1] + ' · ' + it[2];
+      if (active === it[0]) b.style.background = it[3];
+      b.onclick = function () { active = it[0]; renderChips(); renderRows(); };
+      el.appendChild(b);
+    });
+  }
+  renderChips(); renderRows();
+})();
+</script>
+</body>
+</html>

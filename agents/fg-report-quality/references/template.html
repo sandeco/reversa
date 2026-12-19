@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qualidade do requirements</title>
+<meta name="description" content="Relatório visual da auditoria de qualidade textual do requirements.md de uma feature Reversa.">
+<style>
+  :root{--bg:#0b0e17;--bg2:#121727;--panel:#151b2e;--line:#232b45;--line2:#1b2238;--fg:#e8ecf8;--muted:#8b95b5;--dim:#5d6788;
+    --ok:#3ddc97;--warn:#ffb454;--bad:#ff5d73;--crit:#ff3b5c;--acc:#a78bfa;--shadow:0 12px 40px rgba(0,0,0,.45);
+    --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono",Consolas,"SFMono-Regular",monospace;
+    --tone:var(--bad);--tone-bg1:rgba(255,93,115,.16);--tone-bg2:rgba(255,93,115,.04);--tone-bd:rgba(255,93,115,.4);--glow1:rgba(255,93,115,.10)}
+  @media (prefers-color-scheme:light){:root{--bg:#f4f6fc;--bg2:#fff;--panel:#fff;--line:#dde3f3;--line2:#ebeffa;--fg:#151a2e;--muted:#5b6585;--dim:#8b94b3;
+    --ok:#12a66a;--warn:#d98314;--bad:#e0314b;--crit:#d01438;--acc:#7a55e6;--shadow:0 12px 36px rgba(40,55,110,.16)}}
+  body.ok{--tone:var(--ok);--tone-bg1:rgba(61,220,151,.16);--tone-bg2:rgba(61,220,151,.04);--tone-bd:rgba(61,220,151,.4);--glow1:rgba(61,220,151,.10)}
+  body.warn{--tone:var(--warn);--tone-bg1:rgba(255,180,84,.16);--tone-bg2:rgba(255,180,84,.04);--tone-bd:rgba(255,180,84,.4);--glow1:rgba(255,180,84,.10)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--sans);color:var(--fg);min-height:100vh;padding:40px 28px 60px;
+    background:radial-gradient(1100px 560px at 0% -10%,var(--glow1),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(167,139,250,.12),transparent 60%),var(--bg)}
+  .wrap{max-width:1200px;margin:0 auto}
+  .eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+  h1{margin:10px 0 6px;font-size:clamp(26px,3.4vw,38px);letter-spacing:-.02em;line-height:1.1}
+  .sub{color:var(--muted);font-size:15px;max-width:70ch;line-height:1.5;margin:0 0 24px}
+  .banner{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:18px 22px;border-radius:18px;margin-bottom:18px;border:1px solid var(--tone-bd);
+    background:linear-gradient(90deg,var(--tone-bg1),var(--tone-bg2));box-shadow:var(--shadow)}
+  .banner .v{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--tone)}
+  .banner p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5;flex:1;min-width:260px}
+  .rules{display:flex;gap:10px;flex-wrap:wrap}
+  .rule{font:600 12px var(--sans);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+  .rule b.bad{color:var(--bad)}.rule b.good{color:var(--ok)}
+  .grid{display:grid;gap:18px;grid-template-columns:minmax(300px,380px) 1fr}
+  .grid.one{grid-template-columns:1fr}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+  h2{margin:0 0 4px;font-size:15px}.hint{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  .gauge{display:flex;justify-content:center}.gauge svg{width:100%;max-width:230px;height:auto}
+  .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .kp div{text-align:center;padding:10px 6px;border-radius:12px;background:rgba(127,140,190,.08)}
+  .kp b{display:block;font-size:22px}.kp span{font-size:11.5px;color:var(--muted)}
+  .radar{display:flex;justify-content:center}.radar svg{width:100%;max-width:420px;height:auto}
+  .cats{display:grid;gap:11px;margin-top:6px}
+  .cat{display:grid;grid-template-columns:150px 1fr 54px;gap:12px;align-items:center;font-size:13px}
+  .cat .bar{display:flex;height:12px;border-radius:7px;overflow:hidden;background:var(--line2);gap:2px}
+  .cat .bar i{display:block;height:100%}
+  .cat .n{text-align:right;font:500 12px var(--mono);color:var(--muted)}
+  .full{margin-top:18px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:6px 13px;font:600 12px var(--sans);cursor:pointer}
+  .chip:hover{color:var(--fg)}.chip[aria-pressed=true]{color:#0b0e17;border-color:transparent}
+  .group{margin-bottom:18px}
+  .gh{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+  .item{border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:rgba(127,140,190,.04);overflow:hidden}
+  .item summary,.item .row{list-style:none;display:flex;gap:12px;align-items:center;padding:11px 14px;font-size:13.5px;line-height:1.45}
+  .item summary{cursor:pointer}.item summary::-webkit-details-marker{display:none}
+  .tag{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:700 13px var(--sans);color:#0b0e17}
+  .qid{font:500 12px var(--mono);color:var(--muted);flex:none}
+  .crit{font:700 10px var(--sans);letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--crit);color:#fff;flex:none}
+  .chev{margin-left:auto;color:var(--dim);transition:transform .2s;flex:none}
+  details[open] .chev{transform:rotate(90deg)}
+  .det{padding:2px 16px 16px 50px;font-size:13px;line-height:1.6;color:var(--muted)}
+  .det b{color:var(--fg)}.det .s{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.25)}
+  code{font:500 12px var(--mono)}
+  .foot{margin-top:22px;color:var(--muted);font-size:13px;line-height:1.6}
+  .empty{color:var(--dim);padding:24px;font-size:14px}
+  @media (prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<!-- Dados do relatório: preenchidos por build-report.mjs. Esquema em SKILL.md. -->
+<script>
+const DATA = /*__REPORT_DATA__*/null;
+</script>
+<script>
+(function(){
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fmt(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>')}
+  function arr(x){return Array.isArray(x)?x:[]}
+  var app=document.getElementById('app');
+  if(!DATA||!arr(DATA.items).length){app.innerHTML='<p class="empty">Sem itens de qualidade para exibir.</p>';return}
+
+  var feature=DATA.feature||{};
+  var OK='var(--ok)',BAD='var(--bad)';
+  var I=DATA.items.map(function(x){return{id:x.id,cat:x.cat,pass:!!x.pass,q:x.q,why:x.motivo,fix:x.sugestao,crit:!!x.critical}});
+  var C=arr(DATA.categories).slice();
+  I.forEach(function(x){if(C.indexOf(x.cat)<0)C.push(x.cat)});
+  var tot=I.length,pass=I.filter(function(x){return x.pass}).length,fail=tot-pass,crit=I.filter(function(x){return!x.pass&&x.crit}).length;
+  var pct=Math.round(pass/tot*100);
+
+  // verdict: label from the audit; tone from the label (or from the counts when missing)
+  var v=DATA.verdict||{},label=v.label||(fail===0?'Aprovado':(fail<=3&&!crit?'Aprovado com ressalvas':'Reprovado'));
+  var level=v.level||(/^reprov/i.test(label)?'bad':(/ressalva/i.test(label)?'warn':'ok'));
+  document.body.className=level==='ok'?'ok':(level==='warn'?'warn':'');
+  document.title='Qualidade do requirements: feature '+(feature.id||'')+(feature.name?', '+feature.name:'');
+  var failClass=fail>3?'bad':'good',critClass=crit>0?'bad':'good';
+  var vText=v.text||(level==='ok'?'Todos os itens passaram.':(level==='warn'?'Até três itens reprovados e nenhum crítico.':'Mais de 3 itens reprovados ou ao menos um crítico.'));
+
+  // ---- gauge ----
+  var R=78,Cc=2*Math.PI*R;
+  var gauge='<svg viewBox="0 0 200 200" role="img" aria-label="'+esc(pass+' de '+tot+' itens aprovados, '+pct+' por cento')+'"><circle cx="100" cy="100" r="'+R+'" fill="none" stroke="var(--line2)" stroke-width="16"/>'+
+    (pass?'<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="'+OK+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(Cc*pass/tot)+' '+Cc+'" transform="rotate(-90 100 100)"/>':'')+
+    '<text x="100" y="108" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-weight="700" font-size="46" fill="currentColor">'+pct+'%</text>'+
+    '<text x="100" y="132" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="12" fill="var(--muted)">'+pass+' de '+tot+' aprovados</text></svg>';
+
+  // ---- per category ----
+  var S=C.map(function(n){var l=I.filter(function(x){return x.cat===n});return{n:n,t:l.length,p:l.filter(function(x){return x.pass}).length}}).filter(function(s){return s.t>0});
+
+  // ---- radar (needs at least 3 axes) ----
+  var radar='';
+  if(S.length>=3){
+    var cx=210,cy=190,r=120,N=S.length,pts='',grid='',axes='',lab='';
+    [.25,.5,.75,1].forEach(function(f){grid+='<polygon points="'+S.map(function(_,i){var a=-Math.PI/2+i*2*Math.PI/N;return(cx+r*f*Math.cos(a)).toFixed(1)+','+(cy+r*f*Math.sin(a)).toFixed(1)}).join(' ')+'" fill="none" stroke="var(--line)" stroke-width="1"/>'});
+    S.forEach(function(s,i){var a=-Math.PI/2+i*2*Math.PI/N,val=s.p/s.t,rr=r*Math.max(val,.04),px=(cx+rr*Math.cos(a)).toFixed(1),py=(cy+rr*Math.sin(a)).toFixed(1);
+      axes+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+r*Math.cos(a)).toFixed(1)+'" y2="'+(cy+r*Math.sin(a)).toFixed(1)+'" stroke="var(--line)"/>';
+      pts+=px+','+py+' ';
+      var lx=cx+(r+26)*Math.cos(a),ly=cy+(r+26)*Math.sin(a),an=Math.abs(Math.cos(a))<.2?'middle':(Math.cos(a)>0?'start':'end');
+      lab+='<text x="'+lx.toFixed(1)+'" y="'+(ly+4).toFixed(1)+'" text-anchor="'+an+'" font-family="Inter,Segoe UI,sans-serif" font-size="11.5" font-weight="600" fill="var(--muted)">'+esc(s.n)+'</text><circle cx="'+px+'" cy="'+py+'" r="4" fill="'+(val===1?OK:BAD)+'"/>'});
+    radar='<svg viewBox="0 0 420 380" role="img" aria-label="'+esc('Radar da taxa de aprovação por categoria: '+S.map(function(s){return s.n+' '+s.p+' de '+s.t}).join(', '))+'"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".55"/><stop offset="1" stop-color="#4cc3ff" stop-opacity=".25"/></linearGradient></defs>'+grid+axes+'<polygon points="'+pts+'" fill="url(#rg)" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round"/>'+lab+'</svg>';
+  }
+
+  var cats=S.map(function(s){var f=s.t-s.p;return'<div class="cat"><span>'+esc(s.n)+'</span><div class="bar">'+(s.p?'<i style="width:'+(s.p/s.t*100)+'%;background:'+OK+'"></i>':'')+(f?'<i style="width:'+(f/s.t*100)+'%;background:'+BAD+'"></i>':'')+'</div><span class="n">'+s.p+'/'+s.t+'</span></div>'}).join('');
+
+  app.innerHTML=
+    '<div class="eyebrow">Qualidade textual · feature '+esc(feature.id||'')+(feature.date?' · '+esc(feature.date):'')+'</div>'+
+    '<h1>'+esc(feature.name?'Requirements: '+feature.name:'Requirements')+'</h1>'+
+    '<p class="sub">'+fmt(DATA.subtitle||'Auditoria de escrita do `requirements.md`: clareza, completude, consistência, cobertura de cenários, casos de borda, jargão e solução implícita. O documento não foi alterado.')+'</p>'+
+    '<div class="banner"><span class="v">'+esc(label)+'</span><p>'+fmt(vText)+'</p><div class="rules"><span class="rule">Reprovados <b class="'+failClass+'">'+fail+'</b> / limite 3</span><span class="rule">Críticos <b class="'+critClass+'">'+crit+'</b> / limite 0</span></div></div>'+
+    '<div class="grid'+(radar?'':' one')+'"><div class="card"><h2>Pontuação</h2><p class="hint">Itens aprovados sobre o total</p><div class="gauge">'+gauge+'</div>'+
+      '<div class="kp"><div><b style="color:var(--ok)">'+pass+'</b><span>aprovados</span></div><div><b style="color:var(--bad)">'+fail+'</b><span>reprovados</span></div><div><b>'+tot+'</b><span>itens</span></div></div></div>'+
+      (radar?'<div class="card"><h2>Aprovação por categoria</h2><p class="hint">Quanto mais perto da borda, melhor</p><div class="radar">'+radar+'</div></div>':'')+'</div>'+
+    '<div class="card full"><h2>Resultado por categoria</h2><p class="hint">Verde aprovados, vermelho reprovados</p><div class="cats">'+cats+'</div></div>'+
+    '<div class="card full"><h2>Itens avaliados</h2><p class="hint">'+(fail?'Clique num item reprovado para ver o motivo e a sugestão':'Todos os itens passaram')+'</p><div class="chips" id="chips"></div><div id="list"></div></div>'+
+    (DATA.next?'<p class="foot">'+fmt(DATA.next)+'</p>':'');
+
+  var f='ALL';
+  function draw(){
+    var h='';C.forEach(function(n){
+      var l=I.filter(function(x){return x.cat===n&&(f==='ALL'||(f==='FAIL'&&!x.pass)||(f==='PASS'&&x.pass))});if(!l.length)return;
+      h+='<div class="group"><p class="gh">'+esc(n)+'</p>'+l.map(function(x){
+        var tag='<span class="tag" style="background:'+(x.pass?OK:BAD)+'">'+(x.pass?'✓':'✕')+'</span><span class="qid">'+esc(x.id)+'</span><span>'+fmt(x.q)+'</span>'+(x.crit&&!x.pass?'<span class="crit">CRITICAL</span>':'');
+        if(x.pass)return'<div class="item"><div class="row">'+tag+'</div></div>';
+        return'<details class="item"><summary>'+tag+'<span class="chev">›</span></summary><div class="det"><b>Motivo.</b> '+fmt(x.why||'Sem motivo registrado.')+(x.fix?'<div class="s"><b>Sugestão.</b> '+fmt(x.fix)+'</div>':'')+'</div></details>'}).join('')+'</div>'});
+    document.getElementById('list').innerHTML=h||'<p class="empty">Nenhum item neste filtro.</p>';
+  }
+  function chips(){var el=document.getElementById('chips');el.innerHTML='';
+    [['ALL','Todos · '+tot,'var(--fg)'],['FAIL','Reprovados · '+fail,BAD],['PASS','Aprovados · '+pass,OK]].forEach(function(c){
+      var b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed',f===c[0]);b.textContent=c[1];if(f===c[0])b.style.background=c[2];
+      b.onclick=function(){f=c[0];chips();draw()};el.appendChild(b)})}
+  chips();draw();
+})();
+</script>
+</body>
+</html>

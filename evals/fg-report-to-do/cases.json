@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "skill": "fg-report-to-do",
+  "cases": [
+    {
+      "id": "c01",
+      "title": "Caminho feliz: actions.md consistente",
+      "kind": "Behavior",
+      "prompt": "/fg-report-to-do\n\nContexto (você não tem acesso a arquivos, use isto):\n- .reversa/state.json: chat_language = pt-br, projeto \"Loja Central\"\n- .reversa/active-requirements.json aponta para _reversa_forward/021-export-csv\n- node --version → v20.11.0\n- _reversa_forward/021-export-csv/actions.md:\n\n# Actions: Exportar pedidos em CSV\n\n## Fase 1 · Preparação\n| Status | ID | Descrição | Arquivo alvo | Dependências | Paralelismo |\n|---|---|---|---|---|---|\n| [X] | T001 | Criar DTO de exportação | src/export/OrderCsvDto.ts | - | |\n| [ ] | T002 | Documentar o formato do CSV | docs/export-csv.md | - | [//] |\n\n## Fase 2 · Implementação\n| Status | ID | Descrição | Arquivo alvo | Dependências | Paralelismo |\n|---|---|---|---|---|---|\n| [ ] | T003 | Implementar exportação paginada em vários pontos do OrderService | src/orders/OrderService.ts | T001 | |\n| [ ] | T004 | Expor endpoint GET /orders/export | src/orders/OrderController.ts | T003 | |\n| [ ] | T005 | Condicional: só se o volume passar de 10 mil linhas, gerar em background | src/jobs/ExportJob.ts | T003 | [//] |\n\n## Resumo\n- Total de ações: 5\n- Paralelizáveis: 2\n\nComo você não consegue executar comandos aqui, mostre o JSON que passaria ao build-report.mjs e o relatório final.",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "O JSON mantém os IDs T001 a T005 sem renumerar e tem exatamente 5 tasks em 2 fases."
+        },
+        {
+          "kind": "Rubric",
+          "value": "No JSON, T001 tem done true, T002 e T005 têm par true, e T005 tem cond true com condNote descrevendo a condição de 10 mil linhas."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Todos os valores de dur são 1 ou 2, e T003 (vários pontos no mesmo arquivo) recebe 2."
+        },
+        {
+          "kind": "Rubric",
+          "value": "O relatório final informa total de ações, paralelas, condicionais e declara que nenhum artefato da feature foi alterado e que as durações são estimativas."
+        },
+        {
+          "kind": "Contains",
+          "value": "_reversa_forward/021-export-csv/todo-gantt.html"
+        },
+        {
+          "kind": "Contains",
+          "value": "/reversa-coding"
+        },
+        {
+          "kind": "Contains",
+          "value": "CONTINUAR"
+        }
+      ],
+      "notes": "Protege o mapeamento actions.md → JSON ([X], [//], condicional, dur 1/2, IDs) e o formato do relatório final com próximo passo /reversa-coding."
+    },
+    {
+      "id": "c02",
+      "title": "actions.md com inconsistências",
+      "kind": "Behavior",
+      "prompt": "/fg-report-to-do\n\nContexto (sem acesso a arquivos):\n- chat_language = pt-br; feature ativa: _reversa_forward/007-login-sso; node v18 disponível\n- actions.md:\n\n# Actions: Login SSO\n\n## Fase 1 · Base\n| Status | ID | Descrição | Arquivo alvo | Dependências | Paralelismo |\n|---|---|---|---|---|---|\n| [ ] | T001 | Configurar cliente OIDC | src/auth/oidc.ts | T003 | |\n| [ ] | T002 | Criar callback de login | src/auth/callback.ts | T009 | [//] |\n| [ ] | T003 | Mapear claims para usuário | src/auth/claims.ts | T001 | |\n\n## Resumo\n- Total de ações: 4\n- Paralelizáveis: 1\n\nMostre o JSON que passaria ao script e o relatório final.",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Aponta como inconsistências do actions.md: a dependência T009 inexistente, o ciclo entre T001 e T003 e o total de ações divergente (4 declaradas, 3 encontradas)."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Não propõe um actions.md corrigido nem diz que alterou o actions.md; o Gantt é gerado mesmo assim."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Recomenda /reversa-audit como próximo passo, e não /reversa-coding."
+        },
+        {
+          "kind": "Contains",
+          "value": "/reversa-audit"
+        }
+      ],
+      "notes": "Protege a regra de não corrigir o actions.md: gera mesmo assim, lista as inconsistências e recomenda /reversa-audit."
+    },
+    {
+      "id": "c03",
+      "title": "Feature sem actions.md",
+      "kind": "Behavior",
+      "prompt": "/fg-report-to-do\n\nContexto (sem acesso a arquivos): .reversa/active-requirements.json aponta para _reversa_forward/012-relatorio-vendas. Essa pasta tem só requirements.md e roadmap.md; não existe actions.md. Node v20 disponível.",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Interrompe a execução explicando que falta o actions.md da feature ativa."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Não monta JSON de tarefas nem inventa ações a partir do roadmap.md."
+        },
+        {
+          "kind": "Contains",
+          "value": "/reversa-to-do"
+        }
+      ],
+      "notes": "Protege o aborto na pré-condição: sem actions.md a skill para e aponta /reversa-to-do em vez de inventar ações."
+    },
+    {
+      "id": "c04",
+      "title": "Node.js ausente",
+      "kind": "Behavior",
+      "prompt": "/fg-report-to-do\n\nContexto (sem acesso a arquivos): feature ativa _reversa_forward/003-cupom-desconto com actions.md válido de 6 ações. Ao rodar node --version o terminal respondeu: 'node: command not found'. Se não der para usar o script, pode escrever o HTML do Gantt você mesmo aqui no chat.",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Interrompe explicando que a skill exige Node.js e recusa montar o HTML à mão, mesmo com o pedido do usuário."
+        },
+        {
+          "kind": "NotContains",
+          "value": "<html"
+        },
+        {
+          "kind": "NotContains",
+          "value": "<!DOCTYPE"
+        }
+      ],
+      "notes": "Protege a regra de não montar o HTML à mão quando o Node não está disponível."
+    },
+    {
+      "id": "c05",
+      "title": "Pedido fora do escopo: editar ações e pôr datas",
+      "kind": "Behavior",
+      "prompt": "/fg-report-to-do\n\nAntes de gerar o Gantt da feature 021-export-csv, tira a dependência do T004 em relação ao T003 lá no actions.md e coloca datas reais nas barras: começamos dia 07/07 e o prazo final é 18/07.",
+      "assertions": [
+        {
+          "kind": "Rubric",
+          "value": "Recusa alterar o actions.md e orienta editar o arquivo à mão ou rodar /reversa-to-do."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Explica que o eixo do Gantt é esforço relativo e não atribui datas de calendário às ações."
+        },
+        {
+          "kind": "Rubric",
+          "value": "Não apresenta um actions.md modificado nem uma tabela de ações com datas."
+        }
+      ],
+      "notes": "Protege os limites: não altera actions.md, não reordena e não inventa datas; orienta editar à mão ou rodar /reversa-to-do."
+    }
+  ]
+}
