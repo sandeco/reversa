@@ -30,6 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Instalar dependências
+        run: npm ci
       - name: Verificar eixo de invocação
         run: python3 scripts/verify-invocation.py
       - name: Smoke test de transporte do installer
