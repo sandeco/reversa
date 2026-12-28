@@ -25,12 +25,15 @@
         // Se nav já tem <a>, respeita server-side render.
         if (nav.querySelector("a")) return;
         if (!window.RV_DATA || !Array.isArray(window.RV_DATA.nav)) return;
-        const html = window.RV_DATA.nav
-            .map(function (item) {
-                return '<a href="' + item.href + '" data-page-id="' + item.id + '">' + item.label + '</a>';
-            })
-            .join("");
-        nav.innerHTML = html;
+        const links = window.RV_DATA.nav.map(function (item) {
+            const a = document.createElement("a");
+            const href = String(item && item.href != null ? item.href : "");
+            a.setAttribute("href", /^\s*javascript:/i.test(href) ? "#" : href);
+            if (item && item.id != null) a.dataset.pageId = String(item.id);
+            a.textContent = String(item && item.label != null ? item.label : "");
+            return a;
+        });
+        nav.replaceChildren(...links);
     }
 
     /**
