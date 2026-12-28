@@ -43,7 +43,7 @@ npx reversa install
 
 The installer will:
 1. Detect the AI engines present in the environment (Claude Code, Codex, Cursor, etc.)
-2. Ask which agents to install — all selected by default
+2. Install all bundled agents (there is no per-agent selection)
 3. Collect project name, language, and preferences
 4. Copy agents to `.agents/skills/` (and `.claude/skills/` for Claude Code)
 5. Create the engine entry file (`CLAUDE.md`, `AGENTS.md`, etc.)
