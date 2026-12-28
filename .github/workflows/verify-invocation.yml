@@ -9,8 +9,10 @@ on:
   push:
     paths:
       - 'agents/**'
+      - 'bin/**'
       - 'lib/**'
       - 'templates/**'
+      - 'package.json'
       - 'scripts/verify-invocation.py'
       - 'scripts/test-installer-transport.mjs'
       - 'scripts/test-code-express-compat.mjs'
@@ -18,8 +20,10 @@ on:
   pull_request:
     paths:
       - 'agents/**'
+      - 'bin/**'
       - 'lib/**'
       - 'templates/**'
+      - 'package.json'
       - 'scripts/verify-invocation.py'
       - 'scripts/test-installer-transport.mjs'
       - 'scripts/test-code-express-compat.mjs'
@@ -36,5 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Instalar dependências
+        run: npm ci
       - name: Verificar (eixo de invocação + transporte + code-express)
         run: npm run verify
