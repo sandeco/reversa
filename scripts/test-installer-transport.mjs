@@ -7,22 +7,23 @@
 // invocação sobrevivem à cópia — a flag disable-model-invocation no SKILL.md
 // e o policy.allow_implicit_invocation no agents/openai.yaml. É o que garante
 // que a economia de contexto vale também na máquina do usuário, não só na fonte.
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Writer } from '../lib/installer/writer.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SKILL = 'reversa-scout'; // user-invoked representativo
-const src = join(ROOT, 'agents', SKILL);
 
 const tmp = mkdtempSync(join(tmpdir(), 'reversa-transport-'));
 let failures = 0;
 const check = (cond, msg) => { if (!cond) { console.error(`  ✗ ${msg}`); failures++; } else { console.log(`  ✓ ${msg}`); } };
 
 try {
-  const dest = join(tmp, SKILL);
-  cpSync(src, dest, { recursive: true });
+  const writer = new Writer(tmp);
+  await writer.installSkill(SKILL, '.agents/skills');
+  const dest = join(tmp, '.agents', 'skills', SKILL);
 
   const skill = readFileSync(join(dest, 'SKILL.md'), 'utf8');
   check(/^disable-model-invocation:\s*true\s*$/m.test(skill),
@@ -33,6 +34,16 @@ try {
     'policy.allow_implicit_invocation atravessou no agents/openai.yaml instalado');
   check(/display_name:/.test(yaml),
     'interface.display_name presente no openai.yaml instalado');
+
+  const impeccableSrc = join(ROOT, 'agents', 'impeccable');
+  if (existsSync(impeccableSrc)) {
+    await writer.installSkill('impeccable', '.agents/skills');
+    const launcher = join(tmp, '.agents', 'skills', 'impeccable', 'scripts', 'impeccable');
+    if (existsSync(launcher)) {
+      check(process.platform === 'win32' || (statSync(launcher).mode & 0o111) !== 0,
+        'bit executável preservado no launcher de impeccable');
+    }
+  }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
