@@ -10,12 +10,13 @@ function fixture(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
-test('policy inputs stay protected even with unrestricted legacy edits', t => {
+test('only protected configuration can grant custom folders', t => {
   const cwd = fixture(t);
   fs.mkdirSync(join(cwd, '.reversa'));
-  fs.writeFileSync(join(cwd, '.reversa/reversa-config.json'), '{"allowLegacyEdits":true}');
+  fs.writeFileSync(join(cwd, '.reversa/reversa-config.json'), '{"allowLegacyEdits":false,"outputFolder":"specs"}');
+  fs.writeFileSync(join(cwd, '.reversa/state.json'), '{"output_folder":"src"}');
   for (const [target, blocked] of [
-    ['.reversa/state.json', true], ['.reversa/hooks/check-legacy-policy.mjs', true],
+    ['src/app.js', true], ['specs/doc.md', false], ['.reversa/state.json', false], ['.reversa/hooks/check-legacy-policy.mjs', true],
     ['.reversa/HOOKS/new', true], ['.reversa/context/notes', false],
   ]) {
     const input = JSON.stringify({ cwd, tool_name: 'Write', tool_input: { file_path: target } });
