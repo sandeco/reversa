@@ -319,8 +319,8 @@ try {
 
   console.log('\n=== controle: feature real do ciclo completo');
   {
-    const real = 'C:\\CHUPA-CABRA\\deepseek-harness\\_reversa_forward\\001-plugin-reconhecimento-de-voz';
-    if (existsSync(real)) {
+    const real = process.env.REVERSA_CONTROL_FEATURE || '';
+    if (real && existsSync(real)) {
       eq(detectStage(real), 'done', 'a mesma detecção classifica a feature real do pipeline completo');
       const cut = ['investigation.md', 'data-delta.md', 'onboarding.md', 'audit', 'interfaces'];
       const presentes = cut.filter(f => existsSync(join(real, f)));
