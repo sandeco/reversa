@@ -1,20 +1,75 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, sep, win32 } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-test('forward verify-prerequisites resolves project root three levels up', () => {
+const FORWARD_SCRIPTS = fileURLToPath(new URL('../templates/forward/scripts/', import.meta.url));
+
+// Os scripts forward rodam instalados em <projeto>/.reversa/scripts/{sh,ps}/.
+function installShScript(t, name) {
   const dir = mkdtempSync(join(tmpdir(), 'reversa-bug05-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
   const scriptsDir = join(dir, '.reversa', 'scripts', 'sh');
   mkdirSync(scriptsDir, { recursive: true });
-  const script = join(scriptsDir, 'verify-prerequisites.sh');
-  copyFileSync(resolve('templates/forward/scripts/sh/verify-prerequisites.sh'), script);
-  mkdirSync(join(dir, '_reversa_sdd'), { recursive: true });
-  const r = spawnSync('bash', [script, '--json', '--require', 'sdd'], { cwd: dir, encoding: 'utf8' });
+  const script = join(scriptsDir, name);
+  copyFileSync(join(FORWARD_SCRIPTS, 'sh', name), script);
+  return { dir, script };
+}
+
+function runJson(script, args, cwd) {
+  const r = spawnSync('bash', [script, ...args], { cwd, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  const json = JSON.parse(r.stdout);
+  return JSON.parse(r.stdout);
+}
+
+const assertUnder = (dir, path) => assert.ok(path.startsWith(dir + sep), `${path} should be under ${dir}`);
+
+test('forward verify-prerequisites resolves project root three levels up', (t) => {
+  const { dir, script } = installShScript(t, 'verify-prerequisites.sh');
+  mkdirSync(join(dir, '_reversa_sdd'), { recursive: true });
+  const json = runJson(script, ['--json', '--require', 'sdd'], dir);
   assert.equal(json['project-root'], dir);
   assert.deepEqual(json.missing, []);
+});
+
+test('forward bind-to-extraction reads _reversa_sdd at the project root', (t) => {
+  const { dir, script } = installShScript(t, 'bind-to-extraction.sh');
+  mkdirSync(join(dir, '_reversa_sdd'), { recursive: true });
+  writeFileSync(join(dir, '_reversa_sdd', 'architecture.md'), '# Architecture\n');
+  const json = runJson(script, ['--json', '--for', 'plan'], dir);
+  assert.equal(json['sdd-dir'], join(dir, '_reversa_sdd'));
+  assert.equal(json.target, 'plan');
+  assert.deepEqual(json.present, [join(dir, '_reversa_sdd', 'architecture.md')]);
+  assert.deepEqual(json.absent, ['c4-context.md', 'state-machines.md', 'dependencies.md', 'code-analysis.md']);
+});
+
+test('forward prepare-roadmap reads .reversa/active-requirements.json at the project root', (t) => {
+  const { dir, script } = installShScript(t, 'prepare-roadmap.sh');
+  writeFileSync(join(dir, '.reversa', 'active-requirements.json'),
+    JSON.stringify({ 'feature-dir': '_reversa_forward/001-login' }, null, 2));
+  const json = runJson(script, ['--json'], dir);
+  const featureDir = join(dir, '_reversa_forward', '001-login');
+  assert.equal(json['project-root'], dir);
+  assert.equal(json['sdd-dir'], join(dir, '_reversa_sdd'));
+  assert.equal(json['feature-dir'], featureDir);
+  assert.equal(json['interfaces-dir'], join(featureDir, 'interfaces'));
+  assert.ok(existsSync(json['interfaces-dir']), 'interfaces/ is created under the feature dir');
+  assert.equal(json.template, join(dir, '.reversa', 'templates', 'roadmap-template.md'));
+  for (const path of [json.requirements.path, json.roadmap.path, json.investigation, json['data-delta'], json.onboarding]) {
+    assertUnder(featureDir, path);
+  }
+});
+
+// Sem pwsh no ambiente de teste: valida estaticamente que o caminho relativo
+// usado por cada .ps1 sai de .reversa\scripts\ps e chega à raiz do projeto.
+test('forward PowerShell scripts resolve project root three levels up', () => {
+  for (const name of ['verify-prerequisites.ps1', 'bind-to-extraction.ps1', 'prepare-roadmap.ps1']) {
+    const src = readFileSync(join(FORWARD_SCRIPTS, 'ps', name), 'utf8');
+    const m = /^\$projectRoot\s*=\s*\(Resolve-Path \(Join-Path \$scriptDir '([^']+)'\)\)\.Path\s*$/m.exec(src);
+    assert.ok(m, `${name}: $projectRoot line not found`);
+    assert.equal(win32.resolve('C:\\proj\\.reversa\\scripts\\ps', m[1]), 'C:\\proj', `${name} uses '${m[1]}'`);
+  }
 });
