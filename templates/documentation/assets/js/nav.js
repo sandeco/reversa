@@ -28,12 +28,23 @@
         const links = window.RV_DATA.nav.map(function (item) {
             const a = document.createElement("a");
             const href = String(item && item.href != null ? item.href : "");
-            a.setAttribute("href", /^\s*javascript:/i.test(href) ? "#" : href);
+            a.setAttribute("href", isSafeHref(href) ? href : "#");
             if (item && item.id != null) a.dataset.pageId = String(item.id);
             a.textContent = String(item && item.label != null ? item.label : "");
             return a;
         });
         nav.replaceChildren(...links);
+    }
+
+    /**
+     * Bloqueia hrefs que executam código (javascript:, vbscript:, data:).
+     * Navegadores descartam espaços e caracteres de controle ASCII ao ler o
+     * esquema ("java\tscript:" vira "javascript:"), então eles saem antes
+     * da checagem.
+     */
+    function isSafeHref(href) {
+        const scheme = href.replace(/[\u0000-\u0020]+/g, "");
+        return !/^(javascript|vbscript|data):/i.test(scheme);
     }
 
     /**
