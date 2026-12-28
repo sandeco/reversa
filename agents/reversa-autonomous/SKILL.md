@@ -31,7 +31,7 @@ Este skill foi projetado para rodar em sessões com aprovação automática de f
 
 ## Entrevista inicial (a única parada planejada)
 
-Ao ser ativado, leia `.reversa/state.json` e monte a entrevista com **apenas as perguntas ainda não respondidas**. Perguntas já persistidas em `state.json` ou `.reversa/config.toml` não são refeitas.
+Ao ser ativado, leia `.reversa/state.json` e monte a entrevista com **apenas as perguntas ainda não respondidas**. Perguntas já persistidas em `state.json` ou `.reversa/config.toml` não são refeitas (o nível de documentação segue a regra própria do item 2).
 
 Use o mecanismo de menu interativo da engine (no Claude Code, `AskUserQuestion`). Em engines sem suporte, use menus numerados. Toda pergunta de escolha oferece opções com rótulo + descrição e uma opção final "Outro" aberta.
 
@@ -45,16 +45,16 @@ Se `user_name` estiver vazio no `state.json`, colete **em um único bloco** (nã
 
 ### 2. Nível de documentação
 
-A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Se `doc_level` já estiver preenchido no `state.json`, pule.
+A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Pule só se o usuário já escolheu o nível numa sessão anterior, isto é, se `reconhecimento` já constar em `completed` no `state.json` (o fluxo normal faz a pergunta antes de concluir essa fase). O `doc_level` que a instalação grava em `state.json` e `config.toml` (`completo`) é só o padrão e não conta como resposta.
 
 > Qual nível de documentação você quer para este projeto?
 >
-> 1. **Essencial** (padrão): artefatos principais (code-analysis, domain, architecture, specs SDD). Ideal para projetos simples.
-> 2. **Completo**: diagramas C4, ERD, ADRs, OpenAPI e matrizes de rastreabilidade. Recomendado para a maioria dos projetos.
+> 1. **Essencial**: artefatos principais (code-analysis, domain, architecture, specs SDD). Ideal para projetos simples.
+> 2. **Completo** (padrão): diagramas C4, ERD, ADRs, OpenAPI e matrizes de rastreabilidade. Recomendado para a maioria dos projetos.
 > 3. **Detalhado**: máxima profundidade, flowcharts por função, ADRs expandidos, deployment, revisão cruzada obrigatória.
 > 4. **Outro**: descreva o que precisa.
 
-Resposta vazia assume `essencial`. Salve em `state.json` → `doc_level`.
+Resposta vazia assume `completo`. Salve em `state.json` → `doc_level`.
 
 ### 3. Organização das specs
 
