@@ -46,7 +46,7 @@ After the user confirms a multi-select question, the CLI must not print every se
 - Do not render the full selection and continue to the next question.
 - Render a short summary, one line per team.
 
-There is no agent selection: the installer always installs **all** agents shipped with the package. The final installation summary breaks the count down by team (Discovery, Migration, Code Forward, New Project, Documentation, Translators and Pricing).
+There is no agent selection: the installer always installs **all** agents shipped with the package. The final installation summary breaks the count down by team (Discovery, Migration, Code Forward, Ideation, New Project, Documentation, Bug, Code Quality, Translators, Pricing and Front-end, the bundled Impeccable).
 
 ---
 
@@ -94,3 +94,18 @@ Removes Reversa from the project: deletes the files created by the installation 
 
 !!! info "Your files stay intact"
     `uninstall` removes **only** what Reversa created. No original project file is touched. Specifications generated in `_reversa_sdd/` are also preserved by default.
+
+---
+
+### `export-diagrams`
+
+```bash
+npx reversa export-diagrams [--format=svg|png] [--output=<folder>]
+```
+
+Exports the Mermaid diagrams of the specifications as images: each `mermaid` code block in the `.md` files of the output folder (`_reversa_sdd/` by default) becomes one file.
+
+- `--format=svg|png`: image format (default `svg`).
+- `--output=<folder>`: destination folder, which must be inside the project (default `<output folder>/diagrams/`).
+
+Requires the Mermaid CLI: `npm install -g @mermaid-js/mermaid-cli` (or installed in the project's `node_modules`).

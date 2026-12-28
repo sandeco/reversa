@@ -93,3 +93,18 @@ Defines the volume of artifacts each agent generates during the analysis. **Not 
 | `detalhado` | Enterprise systems, high criticality | Everything in complete + per-function flowcharts, expanded ADRs, deployment diagram, mandatory cross-review |
 
 The choice is saved in `.reversa/state.json` under the `doc_level` field. You can edit it manually at any time to adjust the level mid-analysis.
+
+## Legacy edit policy (`.reversa/reversa-config.json`)
+
+The installer creates `.reversa/reversa-config.json` with the safe default:
+
+```json
+{ "version": 1, "allowLegacyEdits": false, "allowedPaths": [] }
+```
+
+- `allowLegacyEdits: false` (or missing/invalid config) blocks any write outside the Reversa folders.
+- `allowLegacyEdits: true` with `allowedPaths` allows writes only to paths matching those globs (relative to the project root, `/` separators, `*` and `**`).
+- `allowLegacyEdits: true` with empty `allowedPaths` allows the whole project (use with care).
+- The agent must never edit this file; it is owned by the user.
+
+Front-end work includes the bundled **Impeccable** team (Apache 2.0); see `agents/impeccable/` and the engine entry files for commands. Hermes is supported as an engine when detected by the installer.
