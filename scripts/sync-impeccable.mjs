@@ -39,7 +39,13 @@ const TAG_PREFIX = 'skill-v';
 const args = process.argv.slice(2);
 const checkOnly = args.includes('--check');
 const tagIdx = args.indexOf('--tag');
-const requestedTag = tagIdx >= 0 ? args[tagIdx + 1] : null;
+let requestedTag = tagIdx >= 0 ? args[tagIdx + 1] : null;
+if (tagIdx >= 0) {
+  if (!requestedTag || !requestedTag.startsWith(TAG_PREFIX) || !parseSemver(requestedTag.slice(TAG_PREFIX.length))) {
+    console.error(`  Uso inválido: --tag exige uma tag ${TAG_PREFIX}X.Y.Z válida.`);
+    process.exit(2);
+  }
+}
 
 function git(cmdArgs, opts = {}) {
   return execFileSync('git', cmdArgs, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], ...opts }).trim();
