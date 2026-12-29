@@ -20,9 +20,12 @@ test('EC-07 denies config aliases even with unrestricted legacy edits', t => {
   linkSync(join(cwd, config), join(cwd, 'alias'));
   for (const file_path of ['alias', config.replace('sa-', 'ſa-'), config + '.', config + ' ', config + '::$DATA', 'ordinary']) {
     const result = spawnSync(process.execPath, ['templates/hooks/check-legacy-policy.mjs'], {
-      env: { ...process.env, CLAUDE_PROJECT_DIR: cwd },
+      cwd: new URL('../', import.meta.url),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: undefined },
       input: JSON.stringify({ cwd, tool_name: 'Write', tool_input: { file_path } }),
     });
-    assert.equal(result.status, 0);    if (file_path === 'ordinary') assert.equal(result.stdout.length, 0);    else assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision, 'deny', file_path);
+    assert.equal(result.status, 0);
+    if (file_path === 'ordinary') assert.equal(result.stdout.length, 0);
+    else assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision, 'deny', file_path);
   }
 });
