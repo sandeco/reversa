@@ -19,7 +19,7 @@ test('alternate project paths enforce the same write policy', t => {
   const hook = fileURLToPath(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url));
   function check(cwd, file_path) {
     const input = JSON.stringify({ cwd, tool_name: 'Write', tool_input: { file_path } });
-    const result = spawnSync(process.execPath, [hook], { input, encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [hook], { env: { ...process.env, CLAUDE_PROJECT_DIR: undefined }, input, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
     return result.stdout;
   }
