@@ -14,12 +14,13 @@ import { copyFileSync, existsSync } from 'node:fs';
 
 for (const script of ['prepare-roadmap.sh', 'verify-prerequisites.sh']) {
   test(script + ' reads only the top-level feature from valid JSON', t => {
+    if (spawnSync('bash', ['--version']).error?.code === 'ENOENT') return t.skip('bash unavailable');
     const root = project(t);
-    const dir = join(root, '.reversa/scripts');
+    const dir = join(root, '.reversa/scripts/sh');
     mkdirSync(dir, { recursive: true });
     mkdirSync(join(root, 'current'));
     const active = join(root, '.reversa/active-requirements.json');
-    copyFileSync('templates/forward/scripts/sh/' + script, join(dir, script));
+    copyFileSync(new URL('../templates/forward/scripts/sh/' + script, import.meta.url), join(dir, script));
     const args = script.startsWith('verify') ? ['--require', 'feature-dir'] : [];
     const run = () => spawnSync('bash', [script, '--json', ...args], { cwd: dir, encoding: 'utf8' });
     writeFileSync(active, '{"paused":[{"feature-dir":"old"}],"feature-dir":"current"}');
