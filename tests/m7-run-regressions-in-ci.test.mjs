@@ -9,6 +9,7 @@ test('CI runs the npm regression suite and checks the help catalog', () => {
   for (const path of ['README.md', 'docs/**', '.github/workflows/sync-impeccable.yml', 'tests/**', 'package-lock.json', '.github/workflows/verify-invocation.yml']) {
     assert.equal(workflow.split("'" + path + "'").length, 3, path);
   }
+  assert.match(workflow, /PYTHONUTF8: "1"/);
   assert.ok(workflow.includes('run: npm test'));
   assert.ok(workflow.includes('gen-agents-help-catalog.mjs --check'));
   for (const target of ['windows-latest', 'macos-latest', 'ubuntu-latest', '18.20.2']) {
