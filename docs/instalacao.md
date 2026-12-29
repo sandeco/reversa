@@ -19,7 +19,7 @@ npx reversa install
 The installer does all of this for you:
 
 1. Detects the AI engines present in the environment (Claude Code, Codex, Cursor, Gemini CLI, Windsurf)
-2. Installs all agents from all 11 Teams, including the translators.
+2. Installs all the agents bundled with the package, from all 11 Teams, including the translators (there is no team or agent selection)
 3. Collects project name, language, and preferences
 4. Copies agents to `.agents/skills/` and `.claude/skills/` (for Claude Code)
 5. Creates the engine entry file (`CLAUDE.md`, `AGENTS.md`, etc.)

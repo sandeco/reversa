@@ -46,7 +46,7 @@ Após o usuário confirmar uma pergunta de múltipla escolha, o CLI não deve im
 - Não renderizar a seleção completa e avançar para a próxima pergunta.
 - Renderizar um resumo curto, uma linha por time.
 
-Não existe seleção de agentes: o instalador sempre instala **todos** os agentes que vêm no pacote. O resumo final da instalação quebra a contagem por time (Discovery, Migration, Code Forward, New Project, Documentation, Translators e Pricing).
+Não existe seleção de agentes: o instalador sempre instala **todos** os agentes que vêm no pacote. O resumo final da instalação quebra a contagem por time (Discovery, Migration, Code Forward, Ideation, New Project, Documentation, Bug, Code Quality, Translators, Pricing e Front-end, o Impeccable incluído no pacote).
 
 ---
 
@@ -94,3 +94,18 @@ Remove o Reversa do projeto: apaga os arquivos criados pela instalação (`.reve
 
 !!! info "Seus arquivos continuam intactos"
     O `uninstall` remove **apenas** o que o Reversa criou. Nenhum arquivo original do projeto é tocado. As especificações geradas em `_reversa_sdd/` também são preservadas por padrão.
+
+---
+
+### `export-diagrams`
+
+```bash
+npx reversa export-diagrams [--format=svg|png] [--output=<pasta>]
+```
+
+Exporta como imagem os diagramas Mermaid das especificações: cada bloco de código `mermaid` dos arquivos `.md` da pasta de saída (`_reversa_sdd/` por padrão) vira um arquivo.
+
+- `--format=svg|png`: formato da imagem (padrão `svg`).
+- `--output=<pasta>`: pasta de destino, que precisa ficar dentro do projeto (padrão `<pasta de saída>/diagrams/`).
+
+Requer o Mermaid CLI: `npm install -g @mermaid-js/mermaid-cli` (ou instalado no `node_modules` do projeto).

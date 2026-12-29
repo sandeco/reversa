@@ -19,7 +19,7 @@ npx reversa install
 O instalador faz tudo isso pra você:
 
 1. Detecta as engines de IA presentes no ambiente (Claude Code, Codex, Cursor, Gemini CLI, Windsurf)
-2. Instala todos os agentes dos 11 Teams, inclusive os tradutores.
+2. Instala todos os agentes que vêm no pacote, dos 11 Teams, inclusive os tradutores (não há seleção de times nem de agentes)
 3. Coleta nome do projeto, idioma e preferências
 4. Copia os agentes para `.agents/skills/` e `.claude/skills/` (para Claude Code)
 5. Cria o arquivo de entrada da engine escolhida (`CLAUDE.md`, `AGENTS.md`, etc.)

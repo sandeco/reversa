@@ -75,3 +75,18 @@ Define el volumen de artefactos que cada agente genera durante el análisis. **N
 | `detalhado` | Sistemas enterprise, alta criticidad | Todo lo completo + flowcharts por función, ADRs expandidos, diagrama de deployment, revisión cruzada obligatoria |
 
 La elección se guarda en `.reversa/state.json` en el campo `doc_level`. Puedes editarlo manualmente en cualquier momento para ajustar el nivel durante un análisis en curso.
+
+## Política de edición del legado (`.reversa/reversa-config.json`)
+
+El instalador crea `.reversa/reversa-config.json` con el valor seguro por defecto:
+
+```json
+{ "version": 1, "allowLegacyEdits": false, "allowedPaths": [] }
+```
+
+- `allowLegacyEdits: false` (o config ausente/inválida) bloquea cualquier escritura fuera de las carpetas de Reversa.
+- `allowLegacyEdits: true` con `allowedPaths` permite solo rutas que coincidan con los globs (relativas a la raíz, separador `/`, `*` y `**`).
+- `allowLegacyEdits: true` con `allowedPaths` vacío permite todo el proyecto (usar con cuidado).
+- El agente nunca debe editar este archivo; pertenece al usuario.
+
+El equipo Front-end incluye **Impeccable** vendorizado (Apache 2.0); ver `agents/impeccable/` y los archivos de entrada de las engines. Hermes es soportado como engine cuando el instalador lo detecta.
