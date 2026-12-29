@@ -19,7 +19,7 @@ os.unlink(path)
 print('ok')
 `;
 test('highcharts parser and analyzer bug fixes', () => {
-  const r = spawnSync('python3', ['-c', code], { cwd: resolve('.'), encoding: 'utf8' });
+  const r = spawnSync('python3', ['-B', '-c', code], { cwd: resolve('.'), encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.match(r.stdout, /ok/);
 });
