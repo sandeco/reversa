@@ -17,6 +17,7 @@ Saída:
 import sys
 import json
 import argparse
+import io
 from pathlib import Path
 
 
@@ -41,6 +42,9 @@ def parse_number(value: str) -> float | None:
     # Formato BR: 1.234,56
     if ',' in value and '.' in value and value.rindex(',') > value.rindex('.'):
         value = value.replace('.', '').replace(',', '.')
+    # Formato US: 1,234.56
+    elif ',' in value and '.' in value and value.rindex(',') < value.rindex('.'):
+        value = value.replace(',', '')
     # Formato BR sem milhar: 123,45
     elif ',' in value and '.' not in value:
         value = value.replace(',', '.')
@@ -69,8 +73,7 @@ def parse_csv(filepath: str, encoding: str = 'utf-8', delimiter: str = None) -> 
         except csv.Error:
             delimiter = ',' if ',' in content else ';' if ';' in content else '\t'
 
-    lines = content.strip().split('\n')
-    reader = csv.reader(lines, delimiter=delimiter)
+    reader = csv.reader(io.StringIO(content.strip()), delimiter=delimiter)
     rows = list(reader)
 
     if len(rows) < 2:
@@ -152,7 +155,10 @@ def parse_json_data(filepath: str) -> dict:
 
 def parse_excel(filepath: str, sheet: str = None) -> dict:
     """Parseia Excel para formato Highcharts."""
-    from openpyxl import load_workbook
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        return {"error": "openpyxl não instalado; instale com pip install openpyxl"}
 
     wb = load_workbook(filepath, read_only=True, data_only=True)
 
