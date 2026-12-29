@@ -43,29 +43,27 @@ npx reversa install
 
 The installer will:
 1. Detect the AI engines present in the environment (Claude Code, Codex, Cursor, etc.)
-2. Ask which agents to install — all selected by default
+2. Install all bundled agents (there is no per-agent selection)
 3. Collect project name, language, and preferences
 4. Copy agents to `.agents/skills/` (and `.claude/skills/` for Claude Code)
 5. Create the engine entry file (`CLAUDE.md`, `AGENTS.md`, etc.)
 6. Create the `.reversa/` structure with state, configuration, and plan
 7. Generate SHA-256 manifest for safe updates
 
-> Reversa **never deletes or modifies** existing files in your project.
-> Agents write only to `.reversa/` and the output folder (`_reversa_sdd/` by default).
 
 **Requirements:** Node.js 18+
 
 ---
 
 > [!IMPORTANT]
-> ### 🔒 Guaranteed immutability of the legacy project
+> ### Files affected by installation
 >
-> The installer only creates new files (`CLAUDE.md`, `AGENTS.md`, `.agents/skills/`, etc.) and **never modifies or deletes any existing file** in your project. During analysis, agents operate under a strict and inviolable directive: **all writes are restricted to `.reversa/` and `_reversa_sdd/`** — no other file in your project is touched.
+> Installation can update engine entry files and `.gitignore`. Reinstalling can replace installed skills and update configuration under `.reversa/`. Review the diff before committing.
 
 > [!CAUTION]
 > ### 💾 Back up your project before starting
 >
-> Although Reversa never modifies your files, AI agents can make mistakes. **We strongly recommend:**
+> Back up local changes before installation or analysis. **We strongly recommend:**
 >
 > 1. **Version the project in Git** — make sure all files are committed before starting the analysis
 > 2. **Have the repository on GitHub** (or GitLab, Bitbucket) — so you have a safe remote copy
@@ -153,7 +151,7 @@ For a **greenfield** project (no legacy to extract), start with `/reversa-new` i
 
 ## Agents
 
-Reversa organizes its agents in **eleven specialized Teams**. The Discovery Team (Reversa Agents Core) and the Bug Agents are always installed; seven Teams are pre-checked in the installer and Translators are opt-in.
+Reversa installs all **eleven specialized Teams**, including Translators.
 
 | Team | Purpose | Entry command |
 |------|---------|---------------|
@@ -167,8 +165,9 @@ Reversa organizes its agents in **eleven specialized Teams**. The Discovery Team
 | **Documentation Team** | Render the extracted knowledge as a self-contained HTML mini-site | `/reversa-docs` |
 | **Bug Agents** | Track, debate and fix defects with causal traceability to the specs | `/reversa-debugger` |
 | **Code Quality Agents** | Improve existing code without changing behavior: refactor, optimize, standardize, prune dead code | `/reversa-refactor` |
+| **Translators** | Convert n8n workflows to specifications | `/reversa-n8n` |
 
-### Discovery Team, required
+### Discovery Team
 
 These run the main `/reversa` pipeline.
 
@@ -181,7 +180,7 @@ These run the main `/reversa` pipeline.
 | **Architect** | Synthesizes everything into C4 diagrams, full ERD, integration map, and technical debt |
 | **Writer** | Generates specifications as operational contracts with code traceability |
 
-### Discovery Team, optional (installed by default)
+### Additional Discovery agents
 
 | Agent | Role |
 |-------|------|
@@ -438,8 +437,8 @@ npx reversa add-engine   # Add support for a new engine
 npx reversa uninstall    # Remove Reversa from the project
 ```
 
-The `update` command detects files you modified via SHA-256 and never overwrites customizations.
-The `uninstall` command removes only files created by Reversa — nothing from the legacy project is touched.
+The `update` command uses SHA-256 hashes to detect edits. Back up customized files before updating.
+Review the `uninstall` preview and back up any files you added inside installed directories before confirming removal.
 
 ---
 

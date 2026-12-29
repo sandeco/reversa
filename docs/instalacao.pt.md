@@ -19,7 +19,7 @@ npx reversa install
 O instalador faz tudo isso pra você:
 
 1. Detecta as engines de IA presentes no ambiente (Claude Code, Codex, Cursor, Gemini CLI, Windsurf)
-2. Pergunta quais **Teams** de agentes instalar. `Reversa Agents Core` e `Bug Agents` estão sempre incluídos, não entram na seleção; `Migration Agents`, `Code Forward Agents`, `Code New Project Agents`, `Documentation Agents` e `Pricing and Size Agents` já vêm marcados; `Translators N8N->Specs->Python` fica desmarcado por padrão. O CLI expande cada Team escolhido nos seus agentes e resolve sozinho as dependências entre Teams (escolher `Code New Project Agents` traz junto o `Code Forward Agents`, que é onde as specs dele continuam)
+2. Instala todos os agentes dos 11 Teams, inclusive os tradutores.
 3. Coleta nome do projeto, idioma e preferências
 4. Copia os agentes para `.agents/skills/` e `.claude/skills/` (para Claude Code)
 5. Cria o arquivo de entrada da engine escolhida (`CLAUDE.md`, `AGENTS.md`, etc.)
@@ -42,21 +42,21 @@ projeto-legado/
 └── _reversa_sdd/           ← onde as especificações serão geradas (vazio inicialmente)
 ```
 
-!!! success "Seus arquivos ficam intactos"
-    O instalador **só cria arquivos novos**. Jamais modifica ou apaga qualquer arquivo já existente no seu projeto.
+!!! note "Arquivos que podem mudar"
+    O instalador pode atualizar arquivos de entrada e o `.gitignore`. Uma reinstalação pode substituir skills e configurações. Confira as mudanças antes do commit.
 
 ---
 
 ## Backup antes de começar
 
 !!! warning "Recomendação forte: faça um backup"
-    Embora o Reversa nunca modifique seus arquivos, agentes de IA podem cometer erros. Antes de iniciar a análise:
+    Antes de instalar o Reversa ou iniciar a análise:
 
     1. Certifique-se de que todos os arquivos estão commitados no Git
     2. Tenha o repositório no GitHub, GitLab ou Bitbucket
     3. Faça uma cópia local da pasta como segurança extra: `cp -r meu-projeto meu-projeto-backup`
 
-    Se algo inesperado acontecer, `git restore .` resolve.
+    Confira o backup antes de restaurar arquivos.
 
 ---
 
