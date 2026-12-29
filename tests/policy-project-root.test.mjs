@@ -18,7 +18,7 @@ test('policy still applies after changing into a subdirectory', t => {
   mkdirSync(cwd);
   mkdirSync(join(root, '.reversa/hooks'), { recursive: true });
   const hook = join(root, '.reversa/hooks/check-legacy-policy.mjs');
-  copyFileSync('templates/hooks/check-legacy-policy.mjs', hook);
+  copyFileSync(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url), hook);
   for (const CLAUDE_PROJECT_DIR of [root, undefined]) {
     for (const file_path of ['../package.json', join(root, '.reversa/reversa-config.json')]) {
       const result = spawnSync(process.execPath, [hook], {
@@ -29,6 +29,6 @@ test('policy still applies after changing into a subdirectory', t => {
       assert.match(result.stdout.toString(), /"permissionDecision":"deny"/);
     }
   }
-  const command = readFileSync('templates/hooks/README.md', 'utf8').match(/"command": (.*)/)[1];
+  const command = readFileSync(new URL('../templates/hooks/README.md', import.meta.url), 'utf8').match(/"command": (.*)/)[1];
   assert.equal(JSON.parse(command), 'node "$CLAUDE_PROJECT_DIR/.reversa/hooks/check-legacy-policy.mjs"');
 });
