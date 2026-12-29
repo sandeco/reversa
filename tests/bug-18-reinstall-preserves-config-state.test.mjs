@@ -80,6 +80,7 @@ test('reinstall keeps the decided [specs] and a custom forward_folder while upda
   // Projeto em uso, instalado por uma versão anterior: [specs] decidido,
   // doc_level escolhido, forward_folder customizado e progresso no state.json.
   const configPath = reversa('config.toml');
+  const baseline = sha256(readFileSync(configPath));
   const config = readFileSync(configPath, 'utf8')
     .replace(/^version = ".*"$/m, 'version = "1.3.0"')
     .replace('doc_level = "completo"', 'doc_level = "essencial"')
@@ -116,6 +117,9 @@ test('reinstall keeps the decided [specs] and a custom forward_folder while upda
   });
 
   // config.toml: [specs] e doc_level intactos, chaves do instalador atualizadas
+  const hashes = JSON.parse(readFileSync(reversa('_config', 'files-manifest.json'), 'utf8'));
+  assert.equal(hashes['.reversa/config.toml'] ?? hashes['.reversa\\config.toml'], baseline,
+    'preserved specs must still count as modified for uninstall');
   const configAfter = readFileSync(configPath, 'utf8');
   assert.equal(configAfter.slice(configAfter.search(/^\[specs\]$/m)), DECIDED_SPECS);
   assert.match(configAfter, /^doc_level = "essencial"$/m);
