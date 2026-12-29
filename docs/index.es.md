@@ -74,19 +74,19 @@ Eso es todo. Reversa toma el volante y te guía hasta el final.
 
 ---
 
-## Garantía de seguridad
+## Cómo proteger tu proyecto
 
 !!! danger "💾 Haz una copia de seguridad antes de empezar"
-    Aunque Reversa nunca modifica tus archivos, los agentes de IA pueden cometer errores. **Recomendamos fuertemente:**
+    Antes de instalar Reversa o iniciar el análisis, toma estas precauciones.
 
     1. **Versiona el proyecto en Git** — asegúrate de que todos los archivos estén commiteados antes de iniciar el análisis
     2. **Ten el repositorio en GitHub** (o GitLab, Bitbucket) — para tener una copia remota segura
     3. **Haz una copia local de la carpeta** — un simple `cp -r mi-proyecto mi-proyecto-backup` protege contra cualquier imprevisto
 
-    Si algo inesperado ocurre durante el análisis, puedes restaurar el estado original con `git restore .` o desde la copia de seguridad.
+    Comprueba la copia de seguridad antes de restaurar archivos.
 
-!!! warning "Reversa nunca toca tus archivos"
-    Los agentes escriben **solo** en `.reversa/` y `_reversa_sdd/`. Ningún archivo de tu proyecto es modificado, eliminado o sobreescrito. Nunca.
+!!! note "Archivos que pueden cambiar"
+    El instalador puede actualizar archivos de entrada y `.gitignore`. Una reinstalación puede reemplazar skills y configuraciones. Revisa los cambios antes del commit.
 
 !!! info "Sin claves de API"
     Reversa no solicita, no almacena ni transmite claves de API de ningún servicio. La inteligencia viene del agente que ya usas en tu entorno, como Claude Code, Codex, Gemini CLI, etc.
