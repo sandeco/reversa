@@ -10,13 +10,14 @@
 //      reversa-requirements e reversa-resume) classifica a feature como `done`.
 //   2. As pré-condições declaradas de /reversa-sync, /reversa-add e
 //      /reversa-coding estão satisfeitas pelos artefatos que o express escreve.
-//   3. As duas marcas do eixo de invocação atravessam o cpSync do installer.
+//   3. As duas marcas do eixo de invocação atravessam o Writer.installSkill.
 //
 // O caso negativo (fixture sem roadmap.md) existe para provar que a detecção de
 // estágio de fato depende desse arquivo. Se ele passar a dar `done`, a razão de
 // o express escrever um roadmap magro deixou de existir e a seção correspondente
 // do SKILL.md pode ser revista.
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { Writer } from '../lib/installer/writer.js';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -233,11 +234,11 @@ const tmp = mkdtempSync(join(tmpdir(), 'reversa-express-'));
 try {
   console.log('=== eixo de invocação do agente novo');
   {
-    const dest = join(tmp, 'skill-copy');
-    cpSync(join(ROOT, 'agents', 'reversa-code-express'), dest, { recursive: true });
+    await new Writer(tmp).installSkill('reversa-code-express', '.agents/skills');
+    const dest = join(tmp, '.agents/skills', 'reversa-code-express');
     const skill = readFileSync(join(dest, 'SKILL.md'), 'utf8');
     const yaml = readFileSync(join(dest, 'agents', 'openai.yaml'), 'utf8');
-    check(/^disable-model-invocation:\s*true\s*$/m.test(skill), 'disable-model-invocation atravessou o cpSync do installer');
+    check(/^disable-model-invocation:\s*true\s*$/m.test(skill), 'disable-model-invocation atravessou o Writer.installSkill');
     check(/^\s*allow_implicit_invocation:\s*false\s*$/m.test(yaml), 'allow_implicit_invocation atravessou no openai.yaml');
     check(/^name:\s*reversa-code-express\s*$/m.test(skill), 'frontmatter declara name: reversa-code-express');
     check(/^\s*stage:\s*express\s*$/m.test(yaml) || /^\s*stage:\s*express\s*$/m.test(skill), 'metadata.stage: express presente');
@@ -319,8 +320,10 @@ try {
 
   console.log('\n=== controle: feature real do ciclo completo');
   {
-    const real = process.env.REVERSA_CONTROL_FEATURE || '';
-    if (real && existsSync(real)) {
+    const real = process.env.REVERSA_CONTROL_FEATURE;
+    if (real !== undefined && (!real || !existsSync(real))) {
+      check(false, `REVERSA_CONTROL_FEATURE ausente: ${real}`);
+    } else if (real) {
       eq(detectStage(real), 'done', 'a mesma detecção classifica a feature real do pipeline completo');
       const cut = ['investigation.md', 'data-delta.md', 'onboarding.md', 'audit', 'interfaces'];
       const presentes = cut.filter(f => existsSync(join(real, f)));
