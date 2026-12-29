@@ -15,6 +15,7 @@ Saída:
 
 import sys
 import json
+import math
 import argparse
 import re
 from pathlib import Path
@@ -44,7 +45,7 @@ def is_temporal(values: list) -> bool:
 
 def analyze_series(values: list) -> dict:
     """Analisa uma série de valores numéricos."""
-    nums = [v for v in values if isinstance(v, (int, float)) and v is not None]
+    nums = [v for v in values if isinstance(v, (int, float)) and math.isfinite(v)]
     if not nums:
         return {"type": "non_numeric", "count": len(values)}
 
@@ -201,7 +202,7 @@ def main():
     }
 
     if args.format == "json":
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        print(json.dumps(result, allow_nan=False, ensure_ascii=False, indent=2))
     else:
         print(f"=== Resumo dos Dados ===")
         print(f"Categorias: {len(categories)} ({'temporal' if is_temporal(categories) else 'categórico'})")
