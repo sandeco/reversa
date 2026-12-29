@@ -8,6 +8,9 @@ name: Verify invocation axis
 on:
   push:
     paths:
+      - 'README.md'
+      - 'docs/**'
+      - '.github/workflows/sync-impeccable.yml'
       - 'agents/**'
       - 'bin/**'
       - 'lib/**'
@@ -23,6 +26,9 @@ on:
       - 'scripts/test-code-express-compat.mjs'
   pull_request:
     paths:
+      - 'README.md'
+      - 'docs/**'
+      - '.github/workflows/sync-impeccable.yml'
       - 'agents/**'
       - 'bin/**'
       - 'lib/**'
