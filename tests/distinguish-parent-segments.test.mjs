@@ -29,7 +29,7 @@ test('local double-dot names remain subject to policy', t => {
   const hook = fileURLToPath(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url));
   for (const file_path of ['..env.local', '...hidden/x.js', '../outside']) {
     const input = JSON.stringify({ cwd, tool_name: 'Write', tool_input: { file_path } });
-    const result = spawnSync(process.execPath, [hook], { cwd, input, encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [hook], { env: { ...process.env, CLAUDE_PROJECT_DIR: undefined }, cwd, input, encoding: 'utf8' });
     assert.equal(result.status, 0);
     if (file_path === '../outside') assert.equal(result.stdout, '');
     else assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision, 'deny');
