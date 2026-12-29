@@ -16,12 +16,13 @@ sources:
 
   - id: chronicle
     path: ".reversa/chronicle.md"
-    producer: "reversa-chronicler"
+    producer: "(manual)"
     consumed_by:
       - "Analyst (timeline.html)"
     required_for:
       - "timeline.html"
     description: "Histórico de eventos, releases e incidentes. Origem da timeline interativa."
+    optional: true
 
   - id: topology
     path: "_reversa_sdd/architecture.md"

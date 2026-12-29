@@ -35,7 +35,7 @@ Padrões compartilhados de Three.js, lighting, controles e performance vivem em 
 Os dados podem vir de:
 
 - **JSON inline**: usuário fornece `modules.json` (lista de módulos) e/ou `deps.json` (grafo de dependências).
-- **Caminho de arquivo**: usuário aponta para JSONs em `_reversa_docs/assets/data/` (gerados pelo agente `/reversa-documentation`).
+- **Caminho de arquivo**: usuário aponta para JSONs em `_reversa_docs/assets/data/` (gerados pelo agente `/reversa-docs`).
 - **Solicitado ao usuário**: se a skill é invocada sem dados, perguntar caminho ou pedir colagem inline.
 
 **Schema esperado de `modules.json`**:
@@ -138,7 +138,7 @@ Consultar `references/THREE_PATTERNS.md` para setup base (renderer, cena, câmer
 
 O output é sempre HTML standalone. Salvar no caminho indicado pelo agente orquestrador (geralmente `_reversa_docs/arquitetura.html`).
 
-Quando invocada fora do contexto do `/reversa-documentation`, perguntar caminho de destino ou usar `<modo>-<timestamp>.html` no diretório atual.
+Quando invocada fora do contexto do `/reversa-docs`, perguntar caminho de destino ou usar `<modo>-<timestamp>.html` no diretório atual.
 
 ## Diretrizes de qualidade
 

@@ -270,7 +270,6 @@ Analise o estado do projeto e sugira o próximo passo natural:
 |---|---|
 | Há `_reversa_sdd/` mas sem `_reversa_forward/` | `/reversa-forward` para começar a codificar |
 | Há `_reversa_forward/` ativo | continuar o ciclo forward |
-| Sem `.reversa/chronicle.md` | `/reversa-chronicler` para registrar histórico |
 | Mini-site rodado pela primeira vez | sugerir compartilhar com o time |
 
 ## Backup automático

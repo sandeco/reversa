@@ -164,7 +164,7 @@ Se o usuário digitar `cancelar`, salve o estado atual em `.state.json` (com `pe
 >   - Linux: `xdg-open _reversa_docs/index.html`
 > - **Para hot-reload durante edição**: `python -m http.server 8080` na pasta `_reversa_docs/` e acesse `http://localhost:8080/`.
 >
-> Próximo agente sugerido: [contextual: `/reversa-forward` se há specs, `/reversa-chronicler` se não há crônica recente, etc.]
+> Próximo agente sugerido: [contextual: `/reversa-forward` se há specs, etc.]
 >
 > Digite **CONTINUAR** para prosseguir, ou apenas feche para sair."
 
