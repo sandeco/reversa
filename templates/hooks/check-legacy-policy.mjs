@@ -8,8 +8,8 @@
 //
 // Instalação: ver README.md nesta pasta.
 
-import { readFileSync, existsSync } from 'node:fs';
-import { join, resolve, relative, isAbsolute } from 'node:path';
+import { realpathSync, statSync, lstatSync, readFileSync, existsSync } from 'node:fs';
+import { basename, dirname, sep, join, resolve, relative, isAbsolute } from 'node:path';
 
 const CONFIG_REL = '.reversa/reversa-config.json';
 
@@ -28,16 +28,45 @@ function deny(reason) {
   process.exit(0);
 }
 
-// Pastas sempre graváveis do Reversa (output_folder e forward_folder vêm do state.json)
+// Pastas sempre graváveis do Reversa (configuração protegida)
 function reversaFolders(projectRoot) {
   let output = '_reversa_sdd';
   let forward = '_reversa_forward';
   try {
-    const state = readJsonNoBom(join(projectRoot, '.reversa', 'state.json'));
-    if (typeof state.output_folder === 'string' && state.output_folder) output = state.output_folder;
-    if (typeof state.forward_folder === 'string' && state.forward_folder) forward = state.forward_folder;
+    const policy = readJsonNoBom(join(projectRoot, CONFIG_REL));
+    if (typeof policy.outputFolder === 'string' && policy.outputFolder) output = policy.outputFolder;
+    if (typeof policy.forwardFolder === 'string' && policy.forwardFolder) forward = policy.forwardFolder;
   } catch { /* defaults */ }
   return ['.reversa', output, '_reversa_docs', forward, '_reversa_bugs', '_reversa_refactor'];
+}
+
+// Pasta gravável como o agente a escreve: relativa à raiz, com `/`, sem `./` nem
+// barra final (F11). A que fica vazia ou sai da raiz não libera nada.
+function normalizeFolder(folder) {
+  const path = folder.replace(/\\/g, '/');
+  if (isAbsolute(path) || /^[A-Za-z]:/.test(path)) return null;
+  const parts = path.split('/').filter(part => part !== '' && part !== '.');
+  if (parts.length === 0 || parts.includes('..')) return null;
+  return parts.join('/');
+}
+
+// `rel` dentro de `folder`, também com outra grafia de caixa para a mesma pasta
+// física (APFS e NTFS não distinguem caixa). Na `.reversa/`, que guarda a config
+// protegida, vale só a grafia exata.
+function insideFolder(projectRoot, rel, folder) {
+  if (rel === folder || rel.startsWith(`${folder}/`)) return true;
+  const depth = folder.split('/').length;
+  const parts = rel.split('/');
+  const head = parts.slice(0, depth).join('/');
+  if (folder.toLowerCase() === '.reversa' || parts.length <= depth) return false;
+  if (head.toLowerCase() !== folder.toLowerCase()) return false;
+  try {
+    const a = statSync(join(projectRoot, head), { bigint: true });
+    const b = statSync(join(projectRoot, folder), { bigint: true });
+    return a.isDirectory() && a.dev === b.dev && a.ino === b.ino;
+  } catch {
+    return false;
+  }
 }
 
 // Glob simples relativo à raiz: `*` (sem `/`), `?` (um char sem `/`), `**` (qualquer coisa)
@@ -61,37 +90,88 @@ function isValidPattern(p) {
   return true;
 }
 
-function main() {
-  let payload;
-  try {
-    payload = JSON.parse(readFileSync(0, 'utf8'));
-  } catch {
-    process.exit(0); // payload ilegível: não é uma escrita que sabemos julgar
+// Resolve links even for new files. Mount aliases can have different real paths.
+function physicalRelative(root, target) {
+  const identity = statSync(root, { bigint: true });
+  const parts = [];
+  let current = target;
+  while (!lstatSync(current, { throwIfNoEntry: false })) {
+    if (dirname(current) === current) throw new Error('Missing root');
+    parts.unshift(basename(current));
+    current = dirname(current);
   }
+  current = realpathSync(current);
+  while (true) {
+    const entry = statSync(current, { bigint: true });
+    if (entry.dev === identity.dev && entry.ino === identity.ino) return parts.join('/');
+    if (dirname(current) === current) return null;
+    parts.unshift(basename(current));
+    current = dirname(current);
+  }
+}
 
-  const toolName = payload.tool_name ?? '';
+function isPolicyConfig(root, rel, abs) {
+  const normalized = rel.normalize('NFKC').toLowerCase().split('/')
+    .map(part => part.replace(/:.*$/, '').replace(/[. ]+$/, '')).join('/');
+  if (normalized === CONFIG_REL) return true;
+
+  try {
+    const config = statSync(join(root, CONFIG_REL), { bigint: true });
+    const target = statSync(abs, { bigint: true });
+    return config.dev === target.dev && config.ino === target.ino;
+  } catch (err) {
+    if (err.code === 'ENOENT') return false;
+    deny('Não foi possível verificar a identidade do arquivo de configuração.');
+  }
+}
+
+function main() {
+  const payload = JSON.parse(readFileSync(0, 'utf8'));
+  const toolName = payload?.tool_name;
+  if (typeof toolName !== 'string' || !toolName.trim()) deny('Ferramenta inválida.');
   if (!['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(toolName)) process.exit(0);
 
   const target = payload.tool_input?.file_path ?? payload.tool_input?.notebook_path;
-  if (!target || typeof target !== 'string') process.exit(0);
+  if (!target || typeof target !== 'string') deny('Caminho de escrita inválido.');
 
-  const projectRoot = resolve(payload.cwd ?? process.cwd());
-  const abs = isAbsolute(target) ? resolve(target) : resolve(projectRoot, target);
-  const rel = relative(projectRoot, abs).replace(/\\/g, '/');
+  let projectRoot, rel, abs;
+  try {
+    const cwd = realpathSync(payload.cwd ?? process.cwd());
+    projectRoot = process.env.CLAUDE_PROJECT_DIR;
+    if (!projectRoot) {
+      projectRoot = cwd;
+      while (!existsSync(join(projectRoot, '.reversa'))) {
+        const parent = dirname(projectRoot);
+        if (parent === projectRoot) deny('Não foi possível localizar a raiz do projeto Reversa.');
+        projectRoot = parent;
+      }
+    }
+    projectRoot = realpathSync(projectRoot);
+    abs = resolve(cwd, target);
+    rel = physicalRelative(projectRoot, abs);
+    if (rel === null) {
+      const logical = relative(projectRoot, abs);
+      if (logical === '..' || logical.startsWith('..' + sep) || isAbsolute(logical)) process.exit(0);
+      deny('O destino aponta para fora do projeto.');
+    }
+  } catch {
+    deny('Não foi possível verificar o caminho físico do destino.');
+  }
 
-  // Fora da raiz do projeto: fora da jurisdição desta política
-  if (rel.startsWith('..') || isAbsolute(rel)) process.exit(0);
-
-  // A config só muda pela mão do usuário (EC-07): agente nunca escreve nela.
-  // Comparação sem distinção de caixa: macOS (APFS) e Windows (NTFS) tratam
-  // `.reversa/REVERSA-CONFIG.JSON` como o mesmo arquivo.
-  if (rel.toLowerCase() === CONFIG_REL.toLowerCase()) {
+  // A config só muda pela mão do usuário (EC-07): agente nunca escreve nela
+  if (isPolicyConfig(projectRoot, rel, abs)) {
     deny(`A política do Reversa proíbe o agente de criar ou editar \`${CONFIG_REL}\`. Alterações nesse arquivo são ato exclusivo do usuário.`);
   }
 
+  // Proteja a implementação da política antes de liberar .reversa/.
+  const path = rel.toLowerCase();
+  if (path === '.reversa/hooks' || path.startsWith('.reversa/hooks/')) {
+    deny(`O agente não pode alterar arquivos de controle da política: ${rel}.`);
+  }
+
   // Pastas próprias do Reversa: sempre graváveis (RF-07)
-  for (const folder of reversaFolders(projectRoot)) {
-    if (rel === folder || rel.startsWith(`${folder}/`)) process.exit(0);
+  for (const folder of reversaFolders(projectRoot).map(normalizeFolder)) {
+    if (folder && insideFolder(projectRoot, rel, folder)) process.exit(0);
   }
 
   const configPath = join(projectRoot, '.reversa', 'reversa-config.json');
@@ -139,4 +219,8 @@ function main() {
   deny(`A política do Reversa proíbe alterar \`${rel}\`. Estado atual: allowLegacyEdits=true, allowedPaths=${JSON.stringify(patterns)}, e o caminho não casa com nenhum padrão. Para liberar, adicione o glob correspondente em allowedPaths de \`${CONFIG_REL}\`.`);
 }
 
-main();
+try {
+  main();
+} catch {
+  deny('Não foi possível avaliar a política de edição do Reversa.');
+}

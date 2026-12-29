@@ -1,18 +1,19 @@
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { tempProject } from './temp-project.mjs';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const HOOK = resolve('templates/hooks/check-legacy-policy.mjs');
+const HOOK = fileURLToPath(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url));
 
 function runHook(config) {
-  const dir = mkdtempSync(join(tmpdir(), 'reversa-bug01-'));
+  const dir = tempProject('reversa-bug01-');
   mkdirSync(join(dir, '.reversa'), { recursive: true });
   writeFileSync(join(dir, '.reversa', 'reversa-config.json'), JSON.stringify(config));
   const payload = JSON.stringify({ tool_name: 'Write', cwd: dir, tool_input: { file_path: 'package.json' } });
-  const r = spawnSync(process.execPath, [HOOK], { cwd: dir, input: payload, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [HOOK], { env: { ...process.env, CLAUDE_PROJECT_DIR: undefined }, cwd: dir, input: payload, encoding: 'utf8' });
   return { exit: r.status, out: JSON.parse(r.stdout || '{}') };
 }
 

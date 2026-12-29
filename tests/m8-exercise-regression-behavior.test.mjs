@@ -78,12 +78,18 @@ test('theme changes both prompt colors', t => {
   for (const color of [colors.green, colors.cyan]) assert.equal(color('ok'), orange('ok'));
 });
 
-test('hook reads custom output folder from BOM-prefixed state', t => {
+test('hook reads custom output folders from BOM-prefixed policy and ignores mutable state', t => {
   const root = setup(t);
-  writeFileSync('.reversa/state.json', '\uFEFF{"output_folder":"custom"}');
+  writeFileSync('.reversa/state.json', '\uFEFF{"output_folder":"src"}');
+  writeFileSync('.reversa/reversa-config.json', '\uFEFF{"allowLegacyEdits":false,"outputFolder":"custom"}');
   const hook = fileURLToPath(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url));
-  const input = JSON.stringify({ cwd: root, tool_name: 'Write', tool_input: { file_path: 'custom/doc.md' } });
-  const result = spawnSync(process.execPath, [hook], { input, encoding: 'utf8' });
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout, '');
+  for (const file_path of ['custom/doc.md', 'src/app.js']) {
+    const input = JSON.stringify({ cwd: root, tool_name: 'Write', tool_input: { file_path } });
+    const result = spawnSync(process.execPath, [hook], {
+      input, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: undefined },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    if (file_path === 'custom/doc.md') assert.equal(result.stdout, '');
+    else assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision, 'deny');
+  }
 });
