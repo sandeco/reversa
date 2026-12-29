@@ -10,16 +10,20 @@ O que o hook bloqueia:
 - Escrita em caminho que não casa com nenhum glob de `allowedPaths` quando `allowLegacyEdits` é `true`.
 - Qualquer escrita do agente em `.reversa/reversa-config.json`: a config só muda pela mão do usuário.
 
-As pastas próprias do Reversa continuam sempre graváveis, independentemente da política.
+### Pastas de saída e migração
+
+O hook lê `outputFolder` e `forwardFolder` em `.reversa/reversa-config.json`, inclusive com BOM UTF-8. Os padrões são `_reversa_sdd` e `_reversa_forward`. Ele protege a configuração e `.reversa/hooks/` mesmo quando a edição do legado está liberada.
+
+Em instalações antigas, o update e a reinstalação preenchem as chaves ausentes a partir de `output_folder` e `forward_folder` em `.reversa/state.json`. Confira essas pastas antes da primeira migração. A reinstalação acompanha uma nova seleção se a pasta na configuração ainda corresponde à seleção anterior. Uma pasta personalizada diretamente na configuração é preservada.
+
+Depois da migração, alterar apenas o estado não libera novas pastas. Se instalar o hook manualmente, defina as duas chaves na configuração antes de ativá-lo.
 
 ### Limites
 
-O hook é um guardrail contra o agente confuso ou zeloso demais, não uma fronteira de segurança contra um agente hostil:
-
-- **Só as ferramentas do matcher.** O Claude Code consulta o hook apenas para `Write`, `Edit`, `MultiEdit` e `NotebookEdit`. Escritas feitas pelo `Bash` (redirecionamento com `>`, `sed -i`, `mv`, `rm`, `git checkout` etc.), por ferramentas de MCP ou por outras engines não passam por ele. Para restringir o shell, use as regras de `permissions` do `.claude/settings.json`.
-- **A raiz é o diretório corrente da sessão.** O hook julga os caminhos a partir do `cwd` que o Claude Code informa, e o comando abaixo é relativo. Abra o Claude Code na raiz do projeto. Se o diretório corrente for uma subpasta, o comando não encontra o script, ou tudo o que está fora da subpasta (inclusive `.reversa/reversa-config.json`) fica fora da jurisdição do hook e a escrita é liberada.
-- **`.reversa/` inteira é gravável.** Isso inclui `.reversa/state.json`, de onde o hook lê `output_folder` e `forward_folder`, e o próprio `.reversa/hooks/check-legacy-policy.mjs`. Só `.reversa/reversa-config.json` é protegido. Revise as mudanças do agente nesses arquivos.
-- **Só bloqueia quando decide bloquear.** O bloqueio acontece quando o hook responde com a decisão `deny`. Se o hook não roda ou termina com erro (Node.js fora do PATH, script não encontrado, exceção inesperada), o Claude Code trata a falha como erro não bloqueante e executa a ferramenta. A falha segura vale para a config ausente ou inválida. Um payload que o hook não consegue ler (JSON inválido na entrada) é liberado.
+- **Ferramentas cobertas.** O Claude Code consulta o hook para `Write`, `Edit`, `MultiEdit` e `NotebookEdit`. Escritas via `Bash`, MCP ou outras engines ficam fora dessa verificação. Para restringir o shell, use as regras de `permissions` do `.claude/settings.json`.
+- **Raiz e caminhos.** O hook usa `CLAUDE_PROJECT_DIR` como raiz do projeto. Sem essa variável, sobe a partir do `cwd` até encontrar `.reversa`. O caminho relativo é resolvido a partir do diretório de trabalho. Um link dentro do projeto que aponta para fora bloqueia a escrita, inclusive nas pastas de saída. Alvos externos sem vínculo com o projeto ficam fora do escopo.
+- **Estado e política.** O agente pode escrever em `.reversa/state.json`. As permissões de pasta vêm de `.reversa/reversa-config.json`. O hook bloqueia escritas nesse arquivo e em `.reversa/hooks/`.
+- **Falhas.** O hook responde com `deny` para JSON de entrada inválido, escrita sem caminho e falha ao avaliar a política. Se o script nem chegar a rodar, por exemplo por falta do Node.js no PATH, o erro é não bloqueante. Verifique o comando de instalação antes de depender da proteção.
 
 ### Instalação (passo manual)
 
@@ -34,7 +38,7 @@ Adicione ao `.claude/settings.json` do projeto (crie o arquivo se não existir, 
         "hooks": [
           {
             "type": "command",
-            "command": "node .reversa/hooks/check-legacy-policy.mjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.reversa/hooks/check-legacy-policy.mjs\""
           }
         ]
       }

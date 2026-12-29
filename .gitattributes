@@ -4,3 +4,6 @@
 *.toml text eol=lf
 *.js text eol=lf
 *.mdc text eol=lf
+
+*.mjs text eol=lf
+*.mjs diff

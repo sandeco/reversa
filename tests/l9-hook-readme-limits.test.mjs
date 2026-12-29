@@ -2,12 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// L9: the hook README promised "enforcement duro" without saying what the
-// hook does not cover. It must state the limits that follow from the hook's
-// own code: which tools it judges, where the root comes from, that .reversa/
-// (state.json and the hook itself) stays writable, and that only an explicit
-// deny blocks.
-
 const README = readFileSync(new URL('../templates/hooks/README.md', import.meta.url), 'utf8');
 const HOOK = readFileSync(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url), 'utf8');
 
@@ -35,27 +29,23 @@ test('the limits name every judged tool and say that Bash is not covered', () =>
   assert.match(limits, /`Bash`/);
 });
 
-// The next two limits exist while the hook takes the root from the payload cwd
-// and keeps .reversa/ writable. When a fix removes one of them, the matching
-// README item must go too; until then the README has to state it.
-test('the limits explain that the root is the session cwd', (t) => {
-  if (!/payload\.cwd/.test(HOOK)) return t.skip('the hook no longer takes the root from payload.cwd');
+test('the limits explain project discovery and physical paths', () => {
   const limits = limitsSection();
+  assert.match(limits, /CLAUDE_PROJECT_DIR/);
   assert.match(limits, /`cwd`/);
   assert.match(limits, /raiz do projeto/);
+  assert.match(limits, /link.*para fora.*bloqueia/);
 });
 
-test('the limits say that state.json and the hook itself stay writable', (t) => {
-  const readsState = /'state\.json'/.test(HOOK);
-  const guardsHookDir = /\.reversa\/hooks/.test(HOOK);
-  if (!readsState && guardsHookDir) return t.skip('the hook no longer trusts agent-writable files');
+test('the limits distinguish writable state from the policy and hooks', () => {
   const limits = limitsSection();
-  if (readsState) assert.match(limits, /\.reversa\/state\.json/);
-  if (!guardsHookDir) assert.match(limits, /\.reversa\/hooks\/check-legacy-policy\.mjs/);
+  assert.match(limits, /pode escrever em `\.reversa\/state\.json`/);
+  assert.match(limits, /permissões.*reversa-config\.json/);
+  assert.match(limits, /bloqueia escritas.*\.reversa\/hooks\//);
 });
 
-test('the limits say that a hook failure does not block the tool', () => {
+test('the limits distinguish denied payloads from failure to launch the hook', () => {
   const limits = limitsSection();
-  assert.match(limits, /`deny`/);
+  assert.match(limits, /`deny`.*JSON de entrada inválido/);
   assert.match(limits, /não bloqueante/);
 });
