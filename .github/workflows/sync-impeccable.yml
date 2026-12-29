@@ -39,9 +39,11 @@ jobs:
           python-version: '3.12'
 
       - name: Sincronizar agents/impeccable com o upstream
+        env:
+          TAG: ${{ github.event.inputs.tag }}
         run: |
-          if [ -n "${{ github.event.inputs.tag }}" ]; then
-            node scripts/sync-impeccable.mjs --tag "${{ github.event.inputs.tag }}"
+          if [ -n "$TAG" ]; then
+            node scripts/sync-impeccable.mjs --tag "$TAG"
           else
             node scripts/sync-impeccable.mjs
           fi
