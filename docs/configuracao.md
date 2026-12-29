@@ -30,16 +30,18 @@ Created during installation. Defines settings shared with the team:
 ```toml
 [project]
 name = "my-project"
-language = "en"
+
+[user]
+chat_language = "en"
 
 [agents]
-installed = ["reversa", "scout", "archaeologist", "detective", "architect", "writer", "reviewer"]
+installed = ["reversa", "reversa-scout", "reversa-writer"]
 
 [output]
 folder = "_reversa_sdd"
 
 [engines]
-active = ["claude-code"]
+installed = ["claude-code"]
 ```
 
 You can change the output `folder` if you prefer a different name than `_reversa_sdd`.
@@ -53,6 +55,8 @@ For preferences that are yours and shouldn't be committed:
 ```toml
 [user]
 name = "Your Name"
+
+[analysis]
 answer_mode = "chat"  # "chat" or "file"
 ```
 

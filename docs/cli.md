@@ -56,7 +56,7 @@ There is no agent selection: the installer always installs **all** agents shippe
 npx reversa status
 ```
 
-Shows the current analysis state: which phase is in progress, which agents have already run, what's left to complete.
+Shows the current phase and lists completed and pending phases.
 
 Useful for a quick overview before resuming a session.
 

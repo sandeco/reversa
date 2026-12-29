@@ -56,7 +56,7 @@ No existe selección de agentes: el instalador siempre instala **todos** los age
 npx reversa status
 ```
 
-Muestra el estado actual del análisis: qué fase está en curso, qué agentes ya corrieron, qué falta completar.
+Muestra la fase actual y las fases completadas y pendientes.
 
 Útil para tener una visión rápida antes de retomar una sesión.
 

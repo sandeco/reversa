@@ -30,16 +30,18 @@ Criado na instalação. Define as configurações compartilhadas com o time:
 ```toml
 [project]
 name = "meu-projeto"
-language = "pt-br"
+
+[user]
+chat_language = "pt-br"
 
 [agents]
-installed = ["reversa", "scout", "archaeologist", "detective", "architect", "writer", "reviewer"]
+installed = ["reversa", "reversa-scout", "reversa-writer"]
 
 [output]
 folder = "_reversa_sdd"
 
 [engines]
-active = ["claude-code"]
+installed = ["claude-code"]
 ```
 
 Você pode mudar o `folder` de saída se preferir um nome diferente de `_reversa_sdd`.
@@ -53,6 +55,8 @@ Para preferências que são suas e não devem ser commitadas:
 ```toml
 [user]
 name = "Sandeco"
+
+[analysis]
 answer_mode = "chat"  # "chat" ou "file"
 ```
 

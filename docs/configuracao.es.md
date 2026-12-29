@@ -28,16 +28,18 @@ Reversa guarda toda su configuración y estado del análisis dentro de la carpet
 ```toml
 [project]
 name = "mi-proyecto"
-language = "es"
+
+[user]
+chat_language = "es"
 
 [agents]
-installed = ["reversa", "scout", "archaeologist", "detective", "architect", "writer", "reviewer"]
+installed = ["reversa", "reversa-scout", "reversa-writer"]
 
 [output]
 folder = "_reversa_sdd"
 
 [engines]
-active = ["claude-code"]
+installed = ["claude-code"]
 ```
 
 ---
@@ -47,6 +49,8 @@ active = ["claude-code"]
 ```toml
 [user]
 name = "Tu Nombre"
+
+[analysis]
 answer_mode = "chat"  # "chat" o "file"
 ```
 
