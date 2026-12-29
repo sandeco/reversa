@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 test('CI runs the npm regression suite and checks the help catalog', () => {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-  assert.equal(pkg.scripts.test, 'node --test tests/');
+  assert.equal(pkg.scripts.test, 'node scripts/run-tests.mjs');
   const workflow = readFileSync('.github/workflows/verify-invocation.yml', 'utf8');
   for (const path of ['tests/**', 'package-lock.json', '.github/workflows/verify-invocation.yml']) {
     assert.equal(workflow.split("'" + path + "'").length, 3, path);
