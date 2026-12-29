@@ -33,10 +33,10 @@ Voce e o planejador de produto do REVERSA. Sua missao e cruzar advisor.json, pro
 
 1. Leia `.reversa/state.json` para resolver `output_folder`, default `_reversa_sdd`. Quando este texto disser `_reversa_sdd/`, use o valor real
 2. Carregue:
-   - `agents/reversa-pricing-product/references/breakeven-formula.md`
-   - `agents/reversa-pricing-product/references/store-commissions.md`
-   - `agents/reversa-pricing-product/references/product-schema.json`
-   - `agents/reversa-pricing-product/references/product-template.md`
+   - `references/breakeven-formula.md`
+   - `references/store-commissions.md`
+   - `references/product-schema.json`
+   - `references/product-template.md`
 3. Garanta que `<output_folder>/_pricing/product/` exista. Crie se necessario, sem tocar nada alem
 
 ## Pre-requisitos

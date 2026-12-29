@@ -53,7 +53,7 @@ Pergunta única (estilo visual, mesma do orquestrador). Persiste em `.config.jso
 Se `.reversa/soul.md` existe:
 
 ```
-python templates/documentation/scripts/convert_soul.py \
+python .reversa/templates/documentation/scripts/convert_soul.py \
     --src .reversa/soul.md \
     --out _reversa_docs/assets/data/soul.json
 ```
@@ -65,7 +65,7 @@ Se `soul.md` ausente, **omita** `glossario.html` e registre em `pagesOmitted`.
 ### 2. Derivar `features-index.json`
 
 ```
-python templates/documentation/scripts/list_specs.py \
+python .reversa/templates/documentation/scripts/list_specs.py \
     --sdd-root _reversa_sdd \
     --out _reversa_docs/assets/data/features-index.json
 ```
@@ -75,7 +75,7 @@ Filtra apenas pastas com `requirements.md` presente. Se `_reversa_sdd/` ausente 
 ### 3. Gerar `glossario.html`
 
 1. Carregue `soul.json`.
-2. Estruture os conceitos como cards (use o template `templates/documentation/pages/glossario.html.tpl` como guia).
+2. Estruture os conceitos como cards (use o template `.reversa/templates/documentation/pages/glossario.html.tpl` como guia).
 3. Implemente busca textual cliente-side em JavaScript inline: filtra cards por `term` ou `definition`. **Leia os dados de `window.RV_DATA.glossary`** (injetado pelo Publisher). Sem fetch local: páginas com `fetch("assets/data/...")` quebram via `file://` por CORS.
 4. Âncoras navegáveis: cada card tem `id="concept-<slug>"` para deep-link.
 5. Aplique chassis `viewer.html`:
@@ -115,7 +115,7 @@ Slide deck navegável (setas direita/esquerda + fullscreen) com 6 a 10 slides, a
 
 **Mínimo viável (greenfield com apenas nome de pasta)**: 4 slides (capa, glossário, 1 feature destaque, encerramento). Aceita ainda menos se nada disso houver: capa + encerramento.
 
-**Navegação**: teclas ←/→, botões na nav, e tecla F para fullscreen. Use `templates/documentation/pages/deck.html.tpl`.
+**Navegação**: teclas ←/→, botões na nav, e tecla F para fullscreen. Use `.reversa/templates/documentation/pages/deck.html.tpl`.
 
 **Quando profundidade é "Só features X, Y, Z"** (do `.config.json.interview.depth`): substitua slide 9 por uma sequência de slides, um por feature selecionada.
 
@@ -132,7 +132,7 @@ Para cada spec em `features-index.json` que deve ser renderizada:
 2. Para cada spec:
    - Leia `_reversa_sdd/<id>/requirements.md`, `design.md` (se existir), `tasks.md` (se existir).
    - Extraia: TL;DR (primeiro parágrafo ou seção "Resumo"/"Visão geral"), seções principais como accordion, code snippets em abas (se houver).
-   - Use `templates/documentation/pages/features/feature.html.tpl`.
+   - Use `.reversa/templates/documentation/pages/features/feature.html.tpl`.
    - Aplique chassis com PAGE_ID = `feature-<slug>`, REVERSA_TEMPLATE = "feature".
    - Salve em `_reversa_docs/features/<slug>.html`.
 

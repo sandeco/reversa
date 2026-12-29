@@ -51,7 +51,7 @@ Estas invariantes valem para **todas** as páginas geradas pelo time Reversa Doc
 1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json` para seed, visualStyle, projectName.
 3. Liste páginas existentes em `_reversa_docs/` (excluindo `assets/`, `.config.json`, `.state.json`, `.logs/`, `.backup-*`).
-4. Leia `agents/reversa-docs-publisher/references/auxiliary_sources.yaml` para configuração de varredura.
+4. Leia `references/auxiliary_sources.yaml` para configuração de varredura.
 
 ## Entrevista mínima
 
@@ -63,7 +63,7 @@ Pergunta única (estilo visual). Persiste em `.config.json` se ausente.
 
 Antes de qualquer página ser gerada ou validada, garanta que `assets/vendor/` está pronto.
 
-1. Leia `agents/reversa-docs-publisher/references/vendor-pins.yaml` (matriz oficial de libs, versões, formatos e fallbacks).
+1. Leia `references/vendor-pins.yaml` (matriz oficial de libs, versões, formatos e fallbacks).
 2. Para cada entrada que ainda não está em `assets/vendor/<local>`:
    - Tente a URL primária. Se falhar, percorra `fallbacks` na ordem.
    - Antes de baixar, faça `HEAD` na URL. Se retornar 200, baixe; se retornar 404 ou erro de rede, vá para o próximo fallback.
@@ -171,7 +171,7 @@ Se varredura excede timeout, aborte com aviso e indexe apenas o que descobriu at
 
 ### 6. Gerar `index.html`
 
-Estrutura usando `templates/documentation/pages/index.html.tpl`:
+Estrutura usando `.reversa/templates/documentation/pages/index.html.tpl`:
 
 1. **Hero**: selo grande inline + nome do projeto + tagline (1 frase derivada de `soul.md` ou placeholder).
 2. **Sumário**: cards linkando para todas as páginas do time presentes em `_reversa_docs/`. Cada card tem ícone, título e 1 linha descritiva. Ordem: arquitetura, modulos, topologia, metricas, timeline, glossario, deck, features (link agregado), depois index é a porta).

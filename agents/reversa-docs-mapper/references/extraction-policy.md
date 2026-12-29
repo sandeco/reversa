@@ -17,11 +17,11 @@ Use o JSON existente quando **todas** as condições forem verdadeiras:
 Em qualquer outro caso, invoque o script Python correspondente:
 
 ```bash
-python templates/documentation/scripts/extract_modules.py \
+python .reversa/templates/documentation/scripts/extract_modules.py \
     --root . \
     --out _reversa_docs/assets/data/modules.json
 
-python templates/documentation/scripts/extract_deps.py \
+python .reversa/templates/documentation/scripts/extract_deps.py \
     --modules _reversa_docs/assets/data/modules.json \
     --out _reversa_docs/assets/data/deps.json
 ```

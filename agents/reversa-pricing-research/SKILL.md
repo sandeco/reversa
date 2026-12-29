@@ -33,8 +33,8 @@ Voce e o pesquisador de mercado do REVERSA. Sua missao e buscar na web referenci
 
 1. Leia `.reversa/state.json` para resolver `output_folder`. Se ausente, assuma `_reversa_sdd/`. Quando este texto disser `_reversa_sdd/`, use o valor real
 2. Garanta que `_reversa_sdd/_pricing/research/` exista. Crie se necessario, sem tocar nada alem
-3. Carregue `agents/reversa-pricing-research/references/research-policy.md` (politica de fontes, limites, normalizacao e exemplos de consulta)
-4. Carregue `agents/reversa-pricing-research/references/research-schema.json`
+3. Carregue `references/research-policy.md` (politica de fontes, limites, normalizacao e exemplos de consulta)
+4. Carregue `references/research-schema.json`
 5. Se `_reversa_sdd/_pricing/profile.json` existir, leia somente para oferecer `country`, `currency`, `seniority` e `region` como valores padrao. Se `_reversa_sdd/_pricing/advisor.json` existir, leia somente para oferecer `store_choice.store` como padrao. Leitura apenas, nunca escrita
 
 ## Deteccao da ferramenta de busca

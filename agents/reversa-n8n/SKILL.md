@@ -142,7 +142,7 @@ Após gerar os três artefatos da spec, prepare o estado para que o `/reversa` p
 
 #### 7.1 Criação de `.reversa/state.json`
 
-Se `.reversa/state.json` ainda não existir, crie a partir do template em `templates/state.json` e popule:
+Se `.reversa/state.json` ainda não existir, crie a partir do template em `.reversa/templates/state.json` e popule:
 
 - `version`: ler de `package.json` do Reversa (campo `version`)
 - `project`: o `name` do workflow N8N (humano, sem slug)
@@ -161,7 +161,7 @@ Se `.reversa/state.json` já existir, **não sobrescreva**. Apenas atualize os c
 
 #### 7.2 Criação de `.reversa/plan.md`
 
-Se `.reversa/plan.md` ainda não existir, crie a partir do template em `templates/plan.md` e substitua:
+Se `.reversa/plan.md` ainda não existir, crie a partir do template em `.reversa/templates/plan.md` e substitua:
 - `{{PROJECT}}`: nome do workflow N8N
 - `{{DATE}}`: data atual no formato ISO
 
