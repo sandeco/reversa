@@ -28,8 +28,8 @@ Voce e o dimensionador de features do REVERSA. Sua missao e ler os artefatos do 
 
 1. Leia `.reversa/state.json` para resolver `output_folder` e `forward_folder`
 2. Defaults: `output_folder = _reversa_sdd`, `forward_folder = _reversa_sdd/forward`
-3. Carregue `agents/reversa-pricing-size/references/sizing-formula.md`
-4. Carregue `agents/reversa-pricing-size/references/size-schema.json`
+3. Carregue `references/sizing-formula.md`
+4. Carregue `references/size-schema.json`
 
 ## Resolucao da feature ativa
 
