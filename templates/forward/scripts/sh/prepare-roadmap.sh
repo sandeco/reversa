@@ -58,18 +58,18 @@ roadmap_already=0
 [ -f "$roadmap_path" ] && roadmap_already=1
 
 if [ $JSON_MODE -eq 1 ]; then
-  printf '{'
-  printf '"project-root":"%s",' "$PROJECT_ROOT"
-  printf '"sdd-dir":"%s",' "$SDD_DIR"
-  printf '"feature-dir":"%s",' "$feature_dir"
-  printf '"requirements":{"path":"%s","present":%s},' "$requirements_path" "$requirements_present"
-  printf '"roadmap":{"path":"%s","already-exists":%s},' "$roadmap_path" "$roadmap_already"
-  printf '"investigation":"%s",' "$investigation_path"
-  printf '"data-delta":"%s",' "$data_delta_path"
-  printf '"onboarding":"%s",' "$onboarding_path"
-  printf '"interfaces-dir":"%s",' "$interfaces_dir"
-  printf '"template":"%s"' "$REVERSA_DIR/templates/roadmap-template.md"
-  printf '}\n'
+  node -e '
+    const [root, sdd, feature, req, present, roadmap, exists, investigation,
+      delta, onboarding, interfaces, template] = process.argv.slice(1);
+    console.log(JSON.stringify({
+      "project-root": root, "sdd-dir": sdd, "feature-dir": feature,
+      requirements: { path: req, present: Number(present) },
+      roadmap: { path: roadmap, "already-exists": Number(exists) },
+      investigation, "data-delta": delta, onboarding, "interfaces-dir": interfaces, template
+    }));
+  ' -- "$PROJECT_ROOT" "$SDD_DIR" "$feature_dir" "$requirements_path" "$requirements_present" \
+    "$roadmap_path" "$roadmap_already" "$investigation_path" "$data_delta_path" \
+    "$onboarding_path" "$interfaces_dir" "$REVERSA_DIR/templates/roadmap-template.md" || exit 1
 else
   echo "feature-dir: $feature_dir"
   echo "requirements presente: $requirements_present"

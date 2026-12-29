@@ -64,31 +64,16 @@ for f in "${wanted[@]}"; do
   fi
 done
 
-emit_json() {
-  printf '{'
-  printf '"sdd-dir":"%s",' "$SDD_DIR"
-  printf '"target":"%s",' "$TARGET"
-  printf '"present":['
-  local first=1
-  for f in "${present[@]:-}"; do
-    [ -z "$f" ] && continue
-    if [ $first -eq 1 ]; then first=0; else printf ','; fi
-    printf '"%s/%s"' "$SDD_DIR" "$f"
-  done
-  printf '],'
-  printf '"absent":['
-  first=1
-  for f in "${absent[@]:-}"; do
-    [ -z "$f" ] && continue
-    if [ $first -eq 1 ]; then first=0; else printf ','; fi
-    printf '"%s"' "$f"
-  done
-  printf ']'
-  printf '}\n'
-}
-
 if [ $JSON_MODE -eq 1 ]; then
-  emit_json
+  node -e '
+    const [sdd, target, ...files] = process.argv.slice(1);
+    const split = files.indexOf("--");
+    console.log(JSON.stringify({
+      "sdd-dir": sdd, target,
+      present: files.slice(0, split).filter(Boolean).map(file => sdd + "/" + file),
+      absent: files.slice(split + 1).filter(Boolean)
+    }));
+  ' -- "$SDD_DIR" "$TARGET" "${present[@]:-}" -- "${absent[@]:-}" || exit 1
 else
   echo "presentes:"
   for f in "${present[@]:-}"; do

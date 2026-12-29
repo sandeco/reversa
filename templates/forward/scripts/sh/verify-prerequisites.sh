@@ -85,31 +85,19 @@ check_one() {
   esac
 }
 
-for r in "${REQUIRES[@]}"; do
+for r in "${REQUIRES[@]:-}"; do
   [ -n "$r" ] && check_one "$r"
 done
 
-emit_json() {
-  printf '{'
-  printf '"project-root":"%s",' "$PROJECT_ROOT"
-  printf '"reversa-dir":"%s",' "$REVERSA_DIR"
-  printf '"sdd-dir":"%s",' "$SDD_DIR"
-  printf '"forward-dir":"%s",' "$FORWARD_DIR"
-  printf '"active-requirements":"%s",' "$ACTIVE"
-  printf '"feature-dir":"%s",' "$feature_dir"
-  printf '"missing":['
-  local first=1
-  for m in "${missing[@]:-}"; do
-    if [ -z "$m" ]; then continue; fi
-    if [ $first -eq 1 ]; then first=0; else printf ','; fi
-    printf '"%s"' "$m"
-  done
-  printf ']}'
-  printf '\n'
-}
-
 if [ $JSON_MODE -eq 1 ]; then
-  emit_json
+  node -e '
+    const [root, reversa, sdd, forward, active, feature, ...missing] = process.argv.slice(1);
+    console.log(JSON.stringify({
+      "project-root": root, "reversa-dir": reversa, "sdd-dir": sdd,
+      "forward-dir": forward, "active-requirements": active, "feature-dir": feature,
+      missing: missing.filter(Boolean)
+    }));
+  ' -- "$PROJECT_ROOT" "$REVERSA_DIR" "$SDD_DIR" "$FORWARD_DIR" "$ACTIVE" "$feature_dir" "${missing[@]:-}" || exit 1
 else
   if [ ${#missing[@]} -eq 0 ]; then
     echo "ok"
