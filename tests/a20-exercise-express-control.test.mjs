@@ -17,7 +17,7 @@ test('express compatibility validates an explicit full-cycle control', t => {
     const env = { ...process.env };
     delete env.REVERSA_CONTROL_FEATURE;
     if (path !== undefined) env.REVERSA_CONTROL_FEATURE = path;
-    return spawnSync(process.execPath, ['scripts/test-code-express-compat.mjs'], { env, encoding: 'utf8' });
+    return spawnSync(process.execPath, ['scripts/test-code-express-compat.mjs'], { cwd: new URL('../', import.meta.url), env, encoding: 'utf8' });
   };
   assert.equal(run().status, 0);
   assert.equal(run(control).status, 1);
