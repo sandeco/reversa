@@ -38,7 +38,13 @@ REQUIRES=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --json) JSON_MODE=1; shift ;;
-    --require) shift; REQUIRES+=("${1:-}"); shift ;;
+    --require)
+      if [[ -z "${2:-}" || "$2" == --* ]]; then
+        echo "uso invalido: --require exige um campo" >&2
+        exit 2
+      fi
+      REQUIRES+=("$2")
+      shift 2 ;;
     *) echo "uso invalido: $1" >&2; exit 2 ;;
   esac
 done

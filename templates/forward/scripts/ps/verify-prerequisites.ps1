@@ -3,7 +3,7 @@
 # Saída padrão JSON em uma única linha.
 #
 # Uso:
-#   verify-prerequisites.ps1 [-Json] [-Require <campo>] [-Require <campo>] ...
+#   verify-prerequisites.ps1 [-Json] [-Require requirements,roadmap]
 #
 # Campos suportados:
 #   active-requirements, feature-dir, requirements, roadmap, actions, sdd, principles
