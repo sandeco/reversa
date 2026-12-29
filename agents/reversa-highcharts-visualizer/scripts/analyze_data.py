@@ -7,7 +7,6 @@ para recomendar tipos de gráfico adequados.
 
 Uso:
     python analyze_data.py <arquivo> [--format json|text]
-    python analyze_data.py dados.csv --suggest-chart
 
 Saída:
     Estatísticas + sugestões de tipos de gráfico.
@@ -17,6 +16,7 @@ import sys
 import json
 import argparse
 import re
+import statistics
 from pathlib import Path
 
 
@@ -25,10 +25,14 @@ def is_temporal(values: list) -> bool:
     date_patterns = [
         r'\d{4}[-/]\d{1,2}[-/]\d{1,2}',  # 2024-01-15
         r'\d{1,2}[-/]\d{1,2}[-/]\d{4}',  # 15/01/2024
-        r'\b(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)\b',
-        r'\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b',
+        # Nome ou abreviação de mês em português, inglês e espanhol.
+        r'\b(?:jan(?:eiro|uary)?|ene(?:ro)?|fev(?:ereiro)?|feb(?:ruary|rero)?|'
+        r'mar(?:ço|ch|zo)?|abr(?:il)?|apr(?:il)?|mai(?:o)?|may(?:o)?|'
+        r'jun(?:ho|e|io)?|jul(?:ho|y|io)?|ago(?:sto)?|aug(?:ust)?|'
+        r'set(?:embro|iembre)?|sep(?:t|tember|tiembre)?|out(?:ubro)?|oct(?:ober|ubre)?|'
+        r'nov(?:embro|ember|iembre)?|dez(?:embro)?|dec(?:ember)?|dic(?:iembre)?)\b',
         r'Q[1-4]\s*\d{4}',  # Q1 2024
-        r'\d{4}',  # Apenas anos
+        r'^\s*(19|20)\d{2}\s*$',  # Apenas anos
     ]
     if not values:
         return False
@@ -60,7 +64,7 @@ def analyze_series(values: list) -> dict:
         "min": min(nums),
         "max": max(nums),
         "mean": round(mean, 2),
-        "median": nums[n // 2],
+        "median": statistics.median(nums),
         "std": round(variance ** 0.5, 2),
         "sum": round(total, 2),
         "has_negatives": any(x < 0 for x in nums),
@@ -150,7 +154,6 @@ def main():
     parser = argparse.ArgumentParser(description="Analisa dados e sugere gráficos")
     parser.add_argument("filepath", help="Caminho do arquivo")
     parser.add_argument("--format", choices=["json", "text"], default="json")
-    parser.add_argument("--suggest-chart", action="store_true", default=True)
     parser.add_argument("--encoding", default=None)
     parser.add_argument("--sheet", default=None)
     args = parser.parse_args()
