@@ -10,7 +10,13 @@ O que o hook bloqueia:
 - Escrita em caminho que não casa com nenhum glob de `allowedPaths` quando `allowLegacyEdits` é `true`.
 - Qualquer escrita do agente em `.reversa/reversa-config.json`: a config só muda pela mão do usuário.
 
-As pastas próprias do Reversa continuam sempre graváveis, independentemente da política.
+### Pastas de saída e migração
+
+O hook lê `outputFolder` e `forwardFolder` em `.reversa/reversa-config.json`, inclusive com BOM UTF-8. Os padrões são `_reversa_sdd` e `_reversa_forward`. Ele protege a configuração e `.reversa/hooks/` mesmo quando a edição do legado está liberada.
+
+Em instalações antigas, o update e a reinstalação preenchem as chaves ausentes a partir de `output_folder` e `forward_folder` em `.reversa/state.json`. Confira essas pastas antes da primeira migração. A reinstalação acompanha uma nova seleção se a pasta na configuração ainda corresponde à seleção anterior. Uma pasta personalizada diretamente na configuração é preservada.
+
+Depois da migração, alterar apenas o estado não libera novas pastas. Se instalar o hook manualmente, defina as duas chaves na configuração antes de ativá-lo.
 
 ### Instalação (passo manual)
 
@@ -25,7 +31,7 @@ Adicione ao `.claude/settings.json` do projeto (crie o arquivo se não existir, 
         "hooks": [
           {
             "type": "command",
-            "command": "node .reversa/hooks/check-legacy-policy.mjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.reversa/hooks/check-legacy-policy.mjs\""
           }
         ]
       }
