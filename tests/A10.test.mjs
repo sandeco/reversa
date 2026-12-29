@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
@@ -20,7 +21,7 @@ for (const failures of [2, 1, 0]) {
       if (Number(output.match(/-(\\d+)\\.svg$/)[1]) <= ${failures}) process.exit(9);
       require('node:fs').writeFileSync(output, '<svg/>');
     `);
-    const run = spawnSync(process.execPath, [resolve('bin/reversa.js'), 'export-diagrams'], { cwd, encoding: 'utf8' });
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL('../bin/reversa.js', import.meta.url)), 'export-diagrams'], { cwd, encoding: 'utf8' });
     assert.ok(run.stdout.includes((2 - failures) + ' exported'), run.stderr);
     assert.equal(run.status, failures ? 1 : 0);
   });
