@@ -101,3 +101,12 @@ test('fresh installs record both folders and keep the safe policy default', () =
   assert.equal(config.forwardFolder, folders.forward_folder);
   assert.equal(config.allowLegacyEdits, false);
 });
+
+test('fresh install does not migrate a pre-existing personal policy without installation state', () => {
+  const root = tempProject('reversa-h3-personal-');
+  mkdirSync(join(root, '.reversa'));
+  writeFileSync(join(root, policy), '{}');
+  const writer = new Writer(root);
+  writer.createReversaDir({ ...folders, engines: [], agents: [], project_name: 'demo' }, '1.0.0');
+  assert.equal(readFileSync(join(root, policy), 'utf8'), '{}');
+});
