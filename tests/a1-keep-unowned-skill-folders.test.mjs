@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import inquirer from 'inquirer';
 import install from '../lib/commands/install.js';
+import { untrackedSkillFiles } from '../lib/installer/manifest.js';
 import update from '../lib/commands/update.js';
 
 // A1: update (and, with the BUG-18 fix, the reinstall) replaced every skill folder
@@ -159,4 +160,17 @@ test('update still refreshes an intact skill file', async (t) => {
 
   await run(update, dir, UPDATE_ANSWERS);
   assert.equal(read(dir, SKILL), PACKAGE_SKILL);
+});
+
+test('cache artifacts do not block a refresh, but unrelated files still protect the skill', t => {
+  const root = tempProject(t);
+  const dir = '.claude/skills/reversa-scout';
+  const cache = join(root, dir, 'scripts/__pycache__');
+  mkdirSync(cache, { recursive: true });
+  writeFileSync(join(root, dir, '.DS_Store'), '');
+  writeFileSync(join(cache, 'helper.cpython-312.pyc'), '');
+  const scan = () => untrackedSkillFiles(root, {}, ['reversa-scout'], [{ skillsDir: '.claude/skills' }]);
+  assert.equal(scan().size, 0);
+  writeFileSync(join(cache, 'notes.md'), 'mine');
+  assert.deepEqual(scan().get(dir), [dir + '/scripts/__pycache__/notes.md']);
 });
