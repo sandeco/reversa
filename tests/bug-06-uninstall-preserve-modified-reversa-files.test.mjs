@@ -106,7 +106,7 @@ test('uninstall keeps the modified files inside .reversa and says so before conf
   }
 
   const lines = out.join('\n').replace(/\u001b\[[0-9;]*m/g, '').split('\n');
-  assert.ok(lines.some(l => /✎\s+\.reversa\/\s+\(only the files modified by you are kept\)/.test(l)), lines.join('\n'));
+  assert.ok(lines.some(l => /✎\s+\.reversa\/\s+\(only the files with changes are kept\)/.test(l)), lines.join('\n'));
   assert.ok(!lines.some(l => /✗\s+\.reversa\/\s*$/.test(l)), 'preview must not announce removing .reversa/');
   assert.deepEqual(listFiles(join(dir, '.reversa')), ['hooks.yml', 'reversa-config.json']);
   assert.equal(readFileSync(join(dir, '.reversa', 'hooks.yml'), 'utf8'), hooks);
