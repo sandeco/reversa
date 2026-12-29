@@ -14,6 +14,7 @@ Saída:
     JSON com: { categories, series, metadata }
 """
 
+import re
 import sys
 import json
 import argparse
@@ -39,18 +40,20 @@ def parse_number(value: str) -> float | None:
     if not value or not isinstance(value, str):
         return value if isinstance(value, (int, float)) else None
     value = value.strip().replace(' ', '')
+    # Remover símbolos de moeda
+    for symbol in ['R$', '$', '€', '£', '%']:
+        value = value.replace(symbol, '')
     # Formato BR: 1.234,56
     if ',' in value and '.' in value and value.rindex(',') > value.rindex('.'):
         value = value.replace('.', '').replace(',', '.')
     # Formato US: 1,234.56
     elif ',' in value and '.' in value and value.rindex(',') < value.rindex('.'):
+        if not re.fullmatch(r'[+-]?\d{1,3}(?:,\d{3})+\.\d+(?:[eE][+-]?\d+)?', value):
+            return None
         value = value.replace(',', '')
     # Formato BR sem milhar: 123,45
     elif ',' in value and '.' not in value:
         value = value.replace(',', '.')
-    # Remover símbolos de moeda
-    for symbol in ['R$', '$', '€', '£', '%']:
-        value = value.replace(symbol, '')
     try:
         return float(value)
     except ValueError:
