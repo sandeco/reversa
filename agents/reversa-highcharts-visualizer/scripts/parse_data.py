@@ -14,6 +14,7 @@ Saída:
     JSON com: { categories, series, metadata }
 """
 
+import re
 import sys
 import json
 import argparse
@@ -41,6 +42,8 @@ def parse_number(value: str) -> float | None:
     # Formato BR: 1.234,56
     if ',' in value and '.' in value and value.rindex(',') > value.rindex('.'):
         value = value.replace('.', '').replace(',', '.')
+    elif re.fullmatch(r'[+-]?\d{1,3}(,\d{3}){2,}', value):
+        value = value.replace(',', '')
     # Formato BR sem milhar: 123,45
     elif ',' in value and '.' not in value:
         value = value.replace(',', '.')
@@ -87,9 +90,9 @@ def parse_csv(filepath: str, encoding: str = 'utf-8', delimiter: str = None) -> 
         for row in data_rows:
             if col_idx < len(row):
                 val = parse_number(row[col_idx])
-                values.append(val if val is not None else 0)
+                values.append(val)
             else:
-                values.append(0)
+                values.append(None)
         series.append({
             "name": headers[col_idx],
             "data": values

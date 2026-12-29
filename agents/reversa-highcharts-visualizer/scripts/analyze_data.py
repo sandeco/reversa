@@ -25,8 +25,8 @@ def is_temporal(values: list) -> bool:
     date_patterns = [
         r'\d{4}[-/]\d{1,2}[-/]\d{1,2}',  # 2024-01-15
         r'\d{1,2}[-/]\d{1,2}[-/]\d{4}',  # 15/01/2024
-        r'(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)',
-        r'(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)',
+        r'\b(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)\b',
+        r'\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b',
         r'Q[1-4]\s*\d{4}',  # Q1 2024
         r'\d{4}',  # Apenas anos
     ]
