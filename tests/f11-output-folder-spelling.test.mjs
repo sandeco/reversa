@@ -30,7 +30,7 @@ function project(t, outputFolder) {
 
 // Asks the hook about a Write to `filePath`: 'allow' or 'deny'.
 function decide(dir, filePath) {
-  const r = spawnSync(process.execPath, [HOOK], {
+  const r = spawnSync(process.execPath, [HOOK], { env: { ...process.env, CLAUDE_PROJECT_DIR: undefined },
     cwd: dir,
     input: JSON.stringify({ tool_name: 'Write', tool_input: { file_path: filePath }, cwd: dir }),
     encoding: 'utf8',
