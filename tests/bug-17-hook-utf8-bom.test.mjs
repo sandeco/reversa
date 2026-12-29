@@ -1,14 +1,15 @@
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { tempProject } from './temp-project.mjs';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const HOOK = resolve('templates/hooks/check-legacy-policy.mjs');
+const HOOK = fileURLToPath(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url));
 
 test('parses reversa-config.json with UTF-8 BOM', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'reversa-bug17-'));
+  const dir = tempProject('reversa-bug17-');
   mkdirSync(join(dir, '.reversa'), { recursive: true });
   const bom = Buffer.from([0xEF, 0xBB, 0xBF]);
   writeFileSync(join(dir, '.reversa', 'reversa-config.json'), Buffer.concat([bom, Buffer.from(JSON.stringify({ version: 1, allowLegacyEdits: true, allowedPaths: ['package.json'] }))]));

@@ -1,8 +1,8 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { tempProject } from './temp-project.mjs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import inquirer from 'inquirer';
@@ -62,8 +62,8 @@ function parseToml(path) {
   return JSON.parse(r.stdout);
 }
 
-test('reinstall keeps the decided [specs] and a custom forward_folder while updating version, config and state', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'reversa-bug18-'));
+test('reinstall keeps the decided [specs] and a custom forward_folder while updating version, config and state', async (t) => {
+  const dir = tempProject('reversa-bug18-');
   const reversa = (...p) => join(dir, '.reversa', ...p);
 
   await runInstall(dir, {
@@ -126,7 +126,7 @@ test('reinstall keeps the decided [specs] and a custom forward_folder while upda
   assert.match(configAfter, /^folder = "specs"$/m);
   assert.match(configAfter, /^answer_mode = "file"$/m);
 
-  if (pythonTomllibAvailable()) {
+  await t.test('parse config with tomllib', { skip: !pythonTomllibAvailable() && 'requires Python 3.11+' }, () => {
     const toml = parseToml(configPath);
     assert.equal(toml.project.name, 'novo "proj" \\ x');
     assert.equal(toml.project.version, PKG_VERSION);
@@ -140,7 +140,7 @@ test('reinstall keeps the decided [specs] and a custom forward_folder while upda
       scout_suggestion: 'module',
       decided_at: '2026-12-01T10:00:00Z',
     });
-  }
+  });
 
   // version e manifest.yaml atualizados (data da instalação original mantida)
   assert.equal(readFileSync(reversa('version'), 'utf8'), PKG_VERSION);
@@ -173,7 +173,7 @@ test('reinstall keeps the decided [specs] and a custom forward_folder while upda
 });
 
 test('reinstall replaces the skills left by the previous version and keeps the ones the user modified', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'reversa-bug18-skills-'));
+  const dir = tempProject('reversa-bug18-skills-');
   const answers = {
     engines: ['claude-code'],
     project_name: 'p',
@@ -212,7 +212,7 @@ test('reinstall replaces the skills left by the previous version and keeps the o
 });
 
 test('Writer reinstall never drops state/config values whose answer is undefined', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'reversa-bug18-writer-'));
+  const dir = tempProject('reversa-bug18-writer-');
   const answers = {
     project_name: 'p', user_name: 'u', chat_language: 'pt-br', doc_language: 'Português',
     answer_mode: 'chat', output_folder: '_reversa_sdd', engines: ['claude-code'], agents: ['reversa'],

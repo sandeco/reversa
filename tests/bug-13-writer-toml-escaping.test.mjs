@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
+import { tempProject } from './temp-project.mjs';
 import { join } from 'node:path';
 import { Writer, tomlString } from '../lib/installer/writer.js';
 
@@ -10,7 +10,7 @@ test('tomlString escapes quotes, backslashes and $&', () => {
 });
 
 test('createReversaDir writes escaped values and real version', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'reversa-bug13-'));
+  const dir = tempProject('reversa-bug13-');
   const w = new Writer(dir);
   w.createReversaDir({
     project_name: 'proj "quote" $&',

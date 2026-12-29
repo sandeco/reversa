@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { tempProject } from './temp-project.mjs';
 import { join } from 'node:path';
 import inquirer from 'inquirer';
 import update from '../lib/commands/update.js';
@@ -19,7 +19,7 @@ function countBy(items) {
 }
 
 test('update rewrites each shared skills dir and entry file exactly once', async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'reversa-bug19-'));
+  const dir = tempProject('reversa-bug19-');
   // .agents/skills é skillsDir ou universalSkillsDir das 8 engines;
   // AGENTS.md é o entry file de codex, antigravity, opencode e hermes.
   const engines = ['claude-code', 'codex', 'cursor', 'gemini-cli', 'antigravity', 'opencode', 'hermes', 'kiro'];

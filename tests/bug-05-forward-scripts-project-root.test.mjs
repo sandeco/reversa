@@ -6,6 +6,7 @@ import { join, sep, win32 } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+const bash = { skip: spawnSync('bash', ['--version']).status !== 0 && 'bash unavailable' };
 const FORWARD_SCRIPTS = fileURLToPath(new URL('../templates/forward/scripts/', import.meta.url));
 
 // Os scripts forward rodam instalados em <projeto>/.reversa/scripts/{sh,ps}/.
@@ -27,7 +28,7 @@ function runJson(script, args, cwd) {
 
 const assertUnder = (dir, path) => assert.ok(path.startsWith(dir + sep), `${path} should be under ${dir}`);
 
-test('forward verify-prerequisites resolves project root three levels up', (t) => {
+test('forward verify-prerequisites resolves project root three levels up', bash, (t) => {
   const { dir, script } = installShScript(t, 'verify-prerequisites.sh');
   mkdirSync(join(dir, '_reversa_sdd'), { recursive: true });
   const json = runJson(script, ['--json', '--require', 'sdd'], dir);
@@ -35,7 +36,7 @@ test('forward verify-prerequisites resolves project root three levels up', (t) =
   assert.deepEqual(json.missing, []);
 });
 
-test('forward bind-to-extraction reads _reversa_sdd at the project root', (t) => {
+test('forward bind-to-extraction reads _reversa_sdd at the project root', bash, (t) => {
   const { dir, script } = installShScript(t, 'bind-to-extraction.sh');
   mkdirSync(join(dir, '_reversa_sdd'), { recursive: true });
   writeFileSync(join(dir, '_reversa_sdd', 'architecture.md'), '# Architecture\n');
@@ -46,7 +47,7 @@ test('forward bind-to-extraction reads _reversa_sdd at the project root', (t) =>
   assert.deepEqual(json.absent, ['c4-context.md', 'state-machines.md', 'dependencies.md', 'code-analysis.md']);
 });
 
-test('forward prepare-roadmap reads .reversa/active-requirements.json at the project root', (t) => {
+test('forward prepare-roadmap reads .reversa/active-requirements.json at the project root', bash, (t) => {
   const { dir, script } = installShScript(t, 'prepare-roadmap.sh');
   writeFileSync(join(dir, '.reversa', 'active-requirements.json'),
     JSON.stringify({ 'feature-dir': '_reversa_forward/001-login' }, null, 2));
