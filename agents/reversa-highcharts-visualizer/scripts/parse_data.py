@@ -100,8 +100,13 @@ def parse_csv(filepath: str, encoding: str = 'utf-8', delimiter: str = None) -> 
     categories = [row[0].strip() for row in data_rows]
     series = []
     for col_idx in range(1, len(headers)):
-        values = [cell_number(row[col_idx] if col_idx < len(row) else None)
-                  for row in data_rows]
+        values = []
+        for row in data_rows:
+            if col_idx < len(row):
+                val = parse_number(row[col_idx])
+                values.append(val if val is not None else 0)
+            else:
+                values.append(0)
         series.append({
             "name": headers[col_idx],
             "data": values

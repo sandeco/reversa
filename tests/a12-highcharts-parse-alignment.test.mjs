@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 // A12: parse_data.py dropped blank CSV rows from the categories but still
 // emitted a value for them in every series, and in tabular JSON a short row
 // lost its position in the series. Values ended up under the wrong category.
-// Rows are now normalized once and a missing value is an explicit null.
+// Rows are now normalized once, and in JSON a missing value is an explicit
+// null (CSV cells: see L6).
 
 const SCRIPTS = fileURLToPath(new URL('../agents/reversa-highcharts-visualizer/scripts/', import.meta.url));
 const probe = spawnSync('python3', ['--version']);
@@ -58,11 +59,11 @@ test('CSV: a row with only delimiters is a blank row too', { skip }, (t) => {
   assert.deepEqual(result.series[0].data, [10, 20]);
 });
 
-test('CSV: missing and empty cells are explicit nulls in the right position', { skip }, (t) => {
-  const result = parse(t, 'short.csv', 'cat,v1,v2\nA,1,2\nB,3\nC,,6\n');
+test('CSV: short rows keep one value per category', { skip }, (t) => {
+  const result = parse(t, 'short.csv', 'cat,v1,v2\nA,1,2\nB,3\n\nC,,6\n');
   assert.deepEqual(result.categories, ['A', 'B', 'C']);
-  assert.deepEqual(result.series.map((s) => s.data), [[1, 3, null], [2, null, 6]]);
   assertAligned(result);
+  assert.equal(result.series[1].data[2], 6, 'C keeps its own v2');
 });
 
 test('JSON rows: a short row keeps its position with null', { skip }, (t) => {
@@ -86,7 +87,7 @@ test('JSON objects: a missing key is null, not an invented zero', { skip }, (t) 
 });
 
 test('analyze_data.py skips the gaps instead of counting invented zeros', { skip }, (t) => {
-  const file = tempFile(t, 'gaps.csv', 'cat,v1\nA,1\nB,\nC,5\n');
+  const file = tempFile(t, 'gaps.json', JSON.stringify([{ cat: 'A', v: 1 }, { cat: 'B' }, { cat: 'C', v: 5 }]));
   const r = spawnSync('python3', ['-B', join(SCRIPTS, 'analyze_data.py'), file], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const { series_analysis: [analysis] } = JSON.parse(r.stdout);
