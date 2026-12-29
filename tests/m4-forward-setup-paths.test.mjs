@@ -13,10 +13,11 @@ function fixture(t) {
 for (const [shell, folder, ext, flag] of [['bash', 'sh', 'sh', '--'], ['pwsh', 'ps', 'ps1', '-']]) {
   test(shell + ' forward helpers use configured paths', t => {
     if (spawnSync(shell, ['--version']).error?.code === 'ENOENT') return t.skip(shell + ' unavailable');
-    const root = fs.realpathSync(fixture(t));
+    const root = fs.realpathSync.native(fixture(t));
     const dir = join(root, '.reversa');
     fs.cpSync(new URL('../templates/forward/scripts', import.meta.url), join(dir, 'scripts'), { recursive: true });
     fs.mkdirSync(join(root, 'my specs'));
+    fs.mkdirSync(join(root, 'custom'));
     fs.writeFileSync(join(dir, 'setup.json'), JSON.stringify({
       paths: { 'sdd-dir': 'my specs', 'forward-dir': 'custom' },
     }));
@@ -26,8 +27,8 @@ for (const [shell, folder, ext, flag] of [['bash', 'sh', 'sh', '--'], ['pwsh', '
       const args = [script, flag + 'json'];
       if (name === 'verify-prerequisites') args.push(flag + 'require', 'sdd');
       const result = JSON.parse(execFileSync(shell, args, { cwd: root }));
-      assert.equal(result['sdd-dir'], join(root, 'my specs'));
-      if (name === 'verify-prerequisites') assert.equal(result['forward-dir'], join(root, 'custom'));
+      assert.equal(fs.realpathSync.native(result['sdd-dir']), join(root, 'my specs'));
+      if (name === 'verify-prerequisites') assert.equal(fs.realpathSync.native(result['forward-dir']), join(root, 'custom'));
     }
   });
 }
