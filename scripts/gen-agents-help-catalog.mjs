@@ -7,7 +7,7 @@
 //   node scripts/gen-agents-help-catalog.mjs           reescreve o catálogo
 //   node scripts/gen-agents-help-catalog.mjs --check   só confere (exit 1 se desatualizado)
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, realpathSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -177,14 +177,30 @@ export function renderCatalog(descriptions = agentDescriptions()) {
 }
 
 // Conteúdo de SKILL.md com o catálogo atualizado (substitui do cabeçalho do
-// catálogo até o fim; na primeira vez, acrescenta ao final).
+// catálogo até o fim; na primeira vez, acrescenta ao final). Mantém o fim de
+// linha do arquivo: com CRLF, o catálogo existente também é encontrado.
 export function withCatalog(skillMarkdown, catalog = renderCatalog()) {
-  const at = skillMarkdown.indexOf(`\n${CATALOG_HEADING}\n`);
-  if (at !== -1) return skillMarkdown.slice(0, at + 1) + catalog;
-  return `${skillMarkdown.replace(/\s*$/, '')}\n\n---\n\n${catalog}`;
+  const eol = skillMarkdown.includes('\r\n') ? '\r\n' : '\n';
+  const text = skillMarkdown.replace(/\r\n/g, '\n');
+  const at = text.indexOf(`\n${CATALOG_HEADING}\n`);
+  const next = at !== -1
+    ? text.slice(0, at + 1) + catalog
+    : `${text.replace(/\s*$/, '')}\n\n---\n\n${catalog}`;
+  return next.replace(/\n/g, eol);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Rodando como script, também por um caminho com link simbólico (o Node resolve
+// o link em import.meta.url, mas não em argv[1]); importado pelos testes, não.
+function invokedDirectly() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (invokedDirectly()) {
   const current = readFileSync(HELP_SKILL_PATH, 'utf8');
   const next = withCatalog(current);
   if (process.argv.includes('--check')) {
