@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $scriptDir   = Split-Path -Parent $PSCommandPath
-$projectRoot = (Resolve-Path (Join-Path $scriptDir '..\..')).Path
+$projectRoot = (Resolve-Path (Join-Path $scriptDir '..\..\..')).Path
 $sddDir      = Join-Path $projectRoot '_reversa_sdd'
 
 if (-not (Test-Path -LiteralPath $sddDir -PathType Container)) {
