@@ -66,6 +66,7 @@ jobs:
       - name: Verificar eixo de invocação
         if: steps.diff.outputs.changed == 'true'
         run: |
+          npm ci
           python3 scripts/verify-invocation.py
           node scripts/test-installer-transport.mjs
 
