@@ -15,11 +15,13 @@ with tempfile.TemporaryDirectory() as folder:
     path = os.path.join(folder, 'data.csv')
     with open(path, 'w') as f:
         f.write('cat,val\\n"multi\\nline",10\\n')
-    assert parse_csv(path)['series'][0]['data'] == [10]
+    parsed = parse_csv(path)
+    assert parsed['categories'] == ['multi\\nline']
+    assert parsed['series'][0]['data'] == [10]
 print('ok')
 `;
 test('highcharts parser and analyzer bug fixes', t => {
-  const r = spawnSync('python3', ['-I', '-B', '-c', code], { cwd: new URL('../', import.meta.url), encoding: 'utf8' });
+  const r = spawnSync('python3', ['-E', '-B', '-c', code], { cwd: new URL('../', import.meta.url), encoding: 'utf8' });
   if (r.error?.code === 'ENOENT') return t.skip('python3 unavailable');
   assert.equal(r.status, 0, r.stderr + r.stdout);
   assert.match(r.stdout, /ok/);

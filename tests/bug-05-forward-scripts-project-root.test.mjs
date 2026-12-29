@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, sep, win32 } from 'node:path';
+import { join, normalize, sep, win32 } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -26,13 +26,19 @@ function runJson(script, args, cwd) {
   return JSON.parse(r.stdout);
 }
 
-const assertUnder = (dir, path) => assert.ok(path.startsWith(dir + sep), `${path} should be under ${dir}`);
+// Git Bash may return /c/path or C:/path. Compare the same absolute path
+// that Node would construct on the runner, including its drive and root.
+function nativePath(value) {
+  return process.platform === 'win32' ? normalize(value.replace(/^\/([a-z])\//i, '$1:/')) : value;
+}
+
+const assertUnder = (dir, path) => assert.ok(nativePath(path).startsWith(dir + sep), `${path} should be under ${dir}`);
 
 test('forward verify-prerequisites resolves project root three levels up', bash, (t) => {
   const { dir, script } = installShScript(t, 'verify-prerequisites.sh');
   mkdirSync(join(dir, '_reversa_sdd'), { recursive: true });
   const json = runJson(script, ['--json', '--require', 'sdd'], dir);
-  assert.equal(json['project-root'], dir);
+  assert.equal(nativePath(json['project-root']), dir);
   assert.deepEqual(json.missing, []);
 });
 
@@ -41,9 +47,9 @@ test('forward bind-to-extraction reads _reversa_sdd at the project root', bash, 
   mkdirSync(join(dir, '_reversa_sdd'), { recursive: true });
   writeFileSync(join(dir, '_reversa_sdd', 'architecture.md'), '# Architecture\n');
   const json = runJson(script, ['--json', '--for', 'plan'], dir);
-  assert.equal(json['sdd-dir'], join(dir, '_reversa_sdd'));
+  assert.equal(nativePath(json['sdd-dir']), join(dir, '_reversa_sdd'));
   assert.equal(json.target, 'plan');
-  assert.deepEqual(json.present, [join(dir, '_reversa_sdd', 'architecture.md')]);
+  assert.deepEqual(json.present.map(nativePath), [join(dir, '_reversa_sdd', 'architecture.md')]);
   assert.deepEqual(json.absent, ['c4-context.md', 'state-machines.md', 'dependencies.md', 'code-analysis.md']);
 });
 
@@ -53,12 +59,12 @@ test('forward prepare-roadmap reads .reversa/active-requirements.json at the pro
     JSON.stringify({ 'feature-dir': '_reversa_forward/001-login' }, null, 2));
   const json = runJson(script, ['--json'], dir);
   const featureDir = join(dir, '_reversa_forward', '001-login');
-  assert.equal(json['project-root'], dir);
-  assert.equal(json['sdd-dir'], join(dir, '_reversa_sdd'));
-  assert.equal(json['feature-dir'], featureDir);
-  assert.equal(json['interfaces-dir'], join(featureDir, 'interfaces'));
-  assert.ok(existsSync(json['interfaces-dir']), 'interfaces/ is created under the feature dir');
-  assert.equal(json.template, join(dir, '.reversa', 'templates', 'roadmap-template.md'));
+  assert.equal(nativePath(json['project-root']), dir);
+  assert.equal(nativePath(json['sdd-dir']), join(dir, '_reversa_sdd'));
+  assert.equal(nativePath(json['feature-dir']), featureDir);
+  assert.equal(nativePath(json['interfaces-dir']), join(featureDir, 'interfaces'));
+  assert.ok(existsSync(nativePath(json['interfaces-dir'])), 'interfaces/ is created under the feature dir');
+  assert.equal(nativePath(json.template), join(dir, '.reversa', 'templates', 'roadmap-template.md'));
   for (const path of [json.requirements.path, json.roadmap.path, json.investigation, json['data-delta'], json.onboarding]) {
     assertUnder(featureDir, path);
   }

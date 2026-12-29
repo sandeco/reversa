@@ -13,7 +13,7 @@ function runHook(config) {
   mkdirSync(join(dir, '.reversa'), { recursive: true });
   writeFileSync(join(dir, '.reversa', 'reversa-config.json'), JSON.stringify(config));
   const payload = JSON.stringify({ tool_name: 'Write', cwd: dir, tool_input: { file_path: 'package.json' } });
-  const r = spawnSync(process.execPath, [HOOK], { cwd: dir, input: payload, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [HOOK], { env: { ...process.env, CLAUDE_PROJECT_DIR: undefined }, cwd: dir, input: payload, encoding: 'utf8' });
   return { exit: r.status, out: JSON.parse(r.stdout || '{}') };
 }
 
