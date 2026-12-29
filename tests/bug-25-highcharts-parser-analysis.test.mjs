@@ -15,7 +15,9 @@ with tempfile.TemporaryDirectory() as folder:
     path = os.path.join(folder, 'data.csv')
     with open(path, 'w') as f:
         f.write('cat,val\\n"multi\\nline",10\\n')
-    assert parse_csv(path)['series'][0]['data'] == [10]
+    parsed = parse_csv(path)
+    assert parsed['categories'] == ['multi\\nline']
+    assert parsed['series'][0]['data'] == [10]
 print('ok')
 `;
 test('highcharts parser and analyzer bug fixes', t => {
