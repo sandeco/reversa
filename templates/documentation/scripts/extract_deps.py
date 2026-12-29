@@ -4,7 +4,7 @@ extract_deps.py — Produz deps.json para o Time Reversa Docs.
 
 Esqueleto da Onda 1. Análise real de imports por linguagem entra na TASK-07.
 
-Schema de saída: ver specs/reversa-docs/design.md, seção "Schema de deps.json".
+deps.json v2 usa null para arestas e ciclos quando a análise está indisponível.
 
 Uso:
     python extract_deps.py --modules _reversa_docs/assets/data/modules.json \
@@ -37,7 +37,7 @@ def main():
 
     # Análise de imports real na TASK-07. Valores desconhecidos não são listas vazias.
     out = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "nodes": nodes,
         "analysisStatus": "unavailable",

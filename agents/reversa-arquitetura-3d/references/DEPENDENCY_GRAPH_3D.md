@@ -26,6 +26,20 @@ Grafo orientado de dependências entre módulos visualizado em 3D, com simulaç�
 
 Simulação tipo D3-force adaptada para 3 dimensões. Roda em loop até estabilizar, depois congela.
 
+Verifique os dados antes de iniciar a simulação. Se a análise estiver indisponível, mostre “Dependências não calculadas” no lugar do grafo e omita as contagens de arestas e ciclos.
+
+```javascript
+function renderDependencies(deps, container) {
+    if (deps.analysisStatus === "unavailable" || !Array.isArray(deps.edges)) {
+        container.textContent = "Dependências não calculadas";
+        return;
+    }
+    renderGraph(deps, container);
+}
+```
+
+Dentro de `renderGraph`, inicialize a simulação com os dados validados.
+
 ```javascript
 const nodes = deps.nodes.map((n) => ({
     id: n.id,
