@@ -38,8 +38,9 @@ const TAG_PREFIX = 'skill-v';
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes('--check');
-const tagIdx = args.indexOf('--tag');
-let requestedTag = tagIdx >= 0 ? args[tagIdx + 1] : null;
+const tagIdx = args.findIndex(arg => arg === '--tag' || arg.startsWith('--tag='));
+const requestedTag = tagIdx < 0 ? null
+  : args[tagIdx] === '--tag' ? args[tagIdx + 1] : args[tagIdx].slice('--tag='.length);
 if (tagIdx >= 0) {
   if (!requestedTag || !requestedTag.startsWith(TAG_PREFIX) || !parseSemver(requestedTag.slice(TAG_PREFIX.length))) {
     console.error(`  Uso inválido: --tag exige uma tag ${TAG_PREFIX}X.Y.Z válida.`);
@@ -52,7 +53,7 @@ function git(cmdArgs, opts = {}) {
 }
 
 function parseSemver(v) {
-  const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v);
+  const m = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(v);
   return m ? m.slice(1).map(Number) : null;
 }
 
