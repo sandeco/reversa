@@ -82,7 +82,7 @@ Se Python não estiver disponível, gere os JSONs lendo o código fonte direto v
 
 ### 2. Gerar `arquitetura.html` (Code City 3D)
 
-1. Carregue `modules.json` e `deps.json`.
+1. Carregue `modules.json` e `deps.json`. Se `analysisStatus` for `unavailable`, mostre “Dependências não calculadas” na página e no resumo. Omita o grafo de dependências, as contagens de arestas e o destaque de ciclos. Use apenas os dados de módulos.
 2. Invoque a skill `reversa-arquitetura-3d` em modo `code-city` passando:
    - `modules` (do JSON)
    - `seed` (do `.config.json.seed.hash`)
@@ -100,7 +100,7 @@ Se Python não estiver disponível, gere os JSONs lendo o código fonte direto v
 
 ### 3. Gerar `modulos.html` (force-directed 2D)
 
-1. Carregue `modules.json` e `deps.json`.
+1. Carregue `modules.json` e `deps.json`. Se `analysisStatus` for `unavailable`, mostre “Dependências não calculadas” na página e no resumo. Omita o grafo de dependências, as contagens de arestas e o destaque de ciclos. Use apenas os dados de módulos.
 2. Invoque a skill `especialista-d3` em modo `force-directed` passando os mesmos dados.
 3. Aplique o chassis `viewer.html` igual ao anterior, usando `templates/documentation/pages/modulos.html.tpl` como guia. Em `<!-- HEAD_EXTRAS -->` use `<script src="assets/vendor/d3.v7.min.js"></script>` (Publisher baixa via `vendor-pins.yaml`, d3@7.8.5).
 4. **NUNCA** use `fetch("assets/data/modules.json")` no script da página. Leia `window.RV_DATA.modules` e `window.RV_DATA.deps`. Em modo standalone (Mapper invocado sozinho sem Publisher), embed os JSONs via `<script id="data" type="application/json">{...}</script>`.

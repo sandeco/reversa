@@ -35,19 +35,20 @@ def main():
     modules_data = json.loads(Path(args.modules).read_text(encoding="utf-8"))
     nodes = [{"id": m["id"]} for m in modules_data.get("modules", [])]
 
-    # Análise de imports real na TASK-07. Por ora apenas nodes vazios + edges vazias.
+    # Análise de imports real na TASK-07. Valores desconhecidos não são listas vazias.
     out = {
         "schemaVersion": 1,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "nodes": nodes,
-        "edges": [],
-        "cycles": [],
+        "analysisStatus": "unavailable",
+        "edges": None,
+        "cycles": None,
     }
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"OK (esqueleto): {len(nodes)} nodes, 0 edges em {out_path}")
+    print(f"Aviso: dependências não calculadas. {len(nodes)} módulos em {out_path}")
 
 
 if __name__ == "__main__":
