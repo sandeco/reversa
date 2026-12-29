@@ -53,6 +53,21 @@ def parse_number(value: str) -> float | None:
         return None
 
 
+def is_blank(cell) -> bool:
+    """Célula ausente: None (null no JSON) ou texto vazio."""
+    return cell is None or (isinstance(cell, str) and not cell.strip())
+
+
+def cell_number(value):
+    """Valor de uma célula para a série. Ausente vira None (null no JSON, lacuna no
+    Highcharts) para manter o alinhamento com as categorias; o resto segue
+    parse_number, com 0 quando não é número."""
+    if is_blank(value):
+        return None
+    number = parse_number(str(value))
+    return number if number is not None else 0
+
+
 def parse_csv(filepath: str, encoding: str = 'utf-8', delimiter: str = None) -> dict:
     """Parseia CSV para formato Highcharts."""
     import csv
@@ -77,19 +92,16 @@ def parse_csv(filepath: str, encoding: str = 'utf-8', delimiter: str = None) -> 
         return {"error": "Arquivo com menos de 2 linhas"}
 
     headers = [h.strip() for h in rows[0]]
-    data_rows = rows[1:]
+    # Linhas em branco saem uma única vez, antes de montar categorias e séries,
+    # para que cada valor fique na posição da sua categoria
+    data_rows = [row for row in rows[1:] if not all(is_blank(cell) for cell in row)]
 
     # Primeira coluna = categorias, demais = séries
-    categories = [row[0].strip() for row in data_rows if row]
+    categories = [row[0].strip() for row in data_rows]
     series = []
     for col_idx in range(1, len(headers)):
-        values = []
-        for row in data_rows:
-            if col_idx < len(row):
-                val = parse_number(row[col_idx])
-                values.append(val if val is not None else 0)
-            else:
-                values.append(0)
+        values = [cell_number(row[col_idx] if col_idx < len(row) else None)
+                  for row in data_rows]
         series.append({
             "name": headers[col_idx],
             "data": values
@@ -121,30 +133,32 @@ def parse_json_data(filepath: str) -> dict:
     if isinstance(data, list) and len(data) > 0 and isinstance(data[0], dict):
         keys = list(data[0].keys())
         category_key = keys[0]
-        categories = [str(item.get(category_key, '')) for item in data]
+        items = [item for item in data if not all(is_blank(v) for v in item.values())]
+        categories = [str(item.get(category_key, '')) for item in items]
         series = []
         for key in keys[1:]:
-            values = [parse_number(str(item.get(key, 0))) or 0 for item in data]
+            values = [cell_number(item.get(key)) for item in items]
             series.append({"name": key, "data": values})
         return {
             "categories": categories,
             "series": series,
-            "metadata": {"rows": len(data), "keys": keys, "format": "array_of_objects"}
+            "metadata": {"rows": len(items), "keys": keys, "format": "array_of_objects"}
         }
 
     # Se é array de arrays [[cat, v1, v2], ...]
     if isinstance(data, list) and len(data) > 0 and isinstance(data[0], list):
-        categories = [str(row[0]) for row in data[1:]]
         headers = data[0]
+        rows = [row for row in data[1:] if not all(is_blank(cell) for cell in row)]
+        categories = [str(row[0]) for row in rows]
         series = []
         for col_idx in range(1, len(headers)):
-            values = [parse_number(str(row[col_idx])) or 0
-                      for row in data[1:] if col_idx < len(row)]
+            values = [cell_number(row[col_idx] if col_idx < len(row) else None)
+                      for row in rows]
             series.append({"name": str(headers[col_idx]), "data": values})
         return {
             "categories": categories,
             "series": series,
-            "metadata": {"rows": len(data) - 1, "format": "array_of_arrays"}
+            "metadata": {"rows": len(rows), "format": "array_of_arrays"}
         }
 
     return {"error": "Formato JSON não reconhecido", "raw": data}
