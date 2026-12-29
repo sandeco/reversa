@@ -15,7 +15,7 @@ for (const [shell, folder, ext, flag] of [['bash', 'sh', 'sh', '--'], ['pwsh', '
     if (spawnSync(shell, ['--version']).error?.code === 'ENOENT') return t.skip(shell + ' unavailable');
     const root = fs.realpathSync(fixture(t));
     const dir = join(root, '.reversa');
-    fs.cpSync('templates/forward/scripts', join(dir, 'scripts'), { recursive: true });
+    fs.cpSync(new URL('../templates/forward/scripts', import.meta.url), join(dir, 'scripts'), { recursive: true });
     fs.mkdirSync(join(root, 'my specs'));
     fs.writeFileSync(join(dir, 'setup.json'), JSON.stringify({
       paths: { 'sdd-dir': 'my specs', 'forward-dir': 'custom' },
