@@ -18,6 +18,11 @@ $scriptDir   = Split-Path -Parent $PSCommandPath
 $projectRoot = (Resolve-Path (Join-Path $scriptDir '..\..\..')).Path
 $reversaDir  = Join-Path $projectRoot '.reversa'
 $sddDir      = Join-Path $projectRoot '_reversa_sdd'
+$setup = Join-Path $projectRoot '.reversa/setup.json'
+if (Test-Path -LiteralPath $setup) {
+  $paths = (Get-Content -LiteralPath $setup -Raw -Encoding utf8 | ConvertFrom-Json).paths
+  if ($paths.'sdd-dir') { $sddDir = Join-Path $projectRoot $paths.'sdd-dir' }
+}
 $active      = Join-Path $reversaDir 'active-requirements.json'
 
 if (-not (Test-Path -LiteralPath $active)) {

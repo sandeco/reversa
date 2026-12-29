@@ -23,6 +23,12 @@ $projectRoot = (Resolve-Path (Join-Path $scriptDir '..\..\..')).Path
 $reversaDir  = Join-Path $projectRoot '.reversa'
 $sddDir      = Join-Path $projectRoot '_reversa_sdd'
 $forwardDir  = Join-Path $projectRoot '_reversa_forward'
+$setup = Join-Path $projectRoot '.reversa/setup.json'
+if (Test-Path -LiteralPath $setup) {
+  $paths = (Get-Content -LiteralPath $setup -Raw -Encoding utf8 | ConvertFrom-Json).paths
+  if ($paths.'sdd-dir') { $sddDir = Join-Path $projectRoot $paths.'sdd-dir' }
+  if ($paths.'forward-dir') { $forwardDir = Join-Path $projectRoot $paths.'forward-dir' }
+}
 $active      = Join-Path $reversaDir 'active-requirements.json'
 
 $missing  = New-Object System.Collections.Generic.List[string]

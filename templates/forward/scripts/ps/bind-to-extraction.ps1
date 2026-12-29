@@ -24,6 +24,11 @@ $ErrorActionPreference = 'Stop'
 $scriptDir   = Split-Path -Parent $PSCommandPath
 $projectRoot = (Resolve-Path (Join-Path $scriptDir '..\..\..')).Path
 $sddDir      = Join-Path $projectRoot '_reversa_sdd'
+$setup = Join-Path $projectRoot '.reversa/setup.json'
+if (Test-Path -LiteralPath $setup) {
+  $paths = (Get-Content -LiteralPath $setup -Raw -Encoding utf8 | ConvertFrom-Json).paths
+  if ($paths.'sdd-dir') { $sddDir = Join-Path $projectRoot $paths.'sdd-dir' }
+}
 
 if (-not (Test-Path -LiteralPath $sddDir -PathType Container)) {
   Write-Error "$sddDir nao existe. rode a pipeline reversa antes."

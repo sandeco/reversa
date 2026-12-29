@@ -20,6 +20,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 REVERSA_DIR="$PROJECT_ROOT/.reversa"
 SDD_DIR="$PROJECT_ROOT/_reversa_sdd"
+SETUP="$PROJECT_ROOT/.reversa/setup.json"
+if [ -f "$SETUP" ]; then
+  SDD_DIR="$PROJECT_ROOT/$(node -p 'require(process.argv[1]).paths?.["sdd-dir"] || "_reversa_sdd"' "$SETUP")" || exit 1
+fi
 ACTIVE="$REVERSA_DIR/active-requirements.json"
 
 JSON_MODE=0
