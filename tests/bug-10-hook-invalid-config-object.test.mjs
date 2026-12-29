@@ -17,5 +17,6 @@ for (const value of [null, [], 'true', 42]) {
     assert.equal(r.status, 0);
     const out = JSON.parse(r.stdout || '{}');
     assert.equal(out.hookSpecificOutput.permissionDecision, 'deny');
+    assert.match(out.hookSpecificOutput.permissionDecisionReason, /esperado objeto JSON/);
   });
 }
