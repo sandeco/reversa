@@ -4,7 +4,7 @@
 # Helper genérico de pré-condições, chamado pelos skills forward do Reversa.
 #
 # Saída padrão JSON em uma única linha. O agente lê e age conforme os campos.
-# Sem dependências externas além de bash, jq opcional.
+# Requer Bash e Node.js para ler o JSON.
 #
 # Uso:
 #   verify-prerequisites.sh [--json] [--require <campo>] [--require <campo>] ...
@@ -47,10 +47,17 @@ missing=()
 feature_dir=""
 
 if [ -f "$ACTIVE" ]; then
-  feature_dir_rel="$(grep -o '"feature-dir"[[:space:]]*:[[:space:]]*"[^"]*"' "$ACTIVE" | sed 's/.*"\([^"]*\)"$/\1/' | head -n 1)"
-  if [ -n "$feature_dir_rel" ]; then
-    feature_dir="$PROJECT_ROOT/$feature_dir_rel"
-  fi
+  feature_dir_rel="$(node -e '
+    try {
+      const value = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))["feature-dir"];
+      if (typeof value !== "string" || !value.trim()) throw new Error();
+      process.stdout.write(value);
+    } catch {
+      console.error("erro: active-requirements.json ou feature-dir invalido");
+      process.exit(1);
+    }
+  ' "$ACTIVE")" || exit 1
+  feature_dir="$PROJECT_ROOT/$feature_dir_rel"
 fi
 
 check_one() {

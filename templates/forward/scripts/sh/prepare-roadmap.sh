@@ -35,12 +35,16 @@ if [ ! -f "$ACTIVE" ]; then
   exit 1
 fi
 
-feature_dir_rel="$(grep -o '"feature-dir"[[:space:]]*:[[:space:]]*"[^"]*"' "$ACTIVE" | sed 's/.*"\([^"]*\)"$/\1/' | head -n 1)"
-if [ -z "$feature_dir_rel" ]; then
-  echo "erro: campo feature-dir nao encontrado em $ACTIVE" >&2
-  exit 1
-fi
-
+feature_dir_rel="$(node -e '
+  try {
+    const value = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))["feature-dir"];
+    if (typeof value !== "string" || !value.trim()) throw new Error();
+    process.stdout.write(value);
+  } catch {
+    console.error("erro: active-requirements.json ou feature-dir invalido");
+    process.exit(1);
+  }
+' "$ACTIVE")" || exit 1
 feature_dir="$PROJECT_ROOT/$feature_dir_rel"
 mkdir -p "$feature_dir/interfaces" || { echo "erro: nao foi possivel criar $feature_dir/interfaces" >&2; exit 2; }
 
