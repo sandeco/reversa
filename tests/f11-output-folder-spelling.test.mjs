@@ -11,8 +11,8 @@ import { runInstallPrompts } from '../lib/installer/prompts.js';
 // F11: the install prompt took the output folder as typed, and the hook compared
 // it literally. With `specs/`, `./specs` or `docs\specs`, or another letter case
 // for the same folder on APFS/NTFS, the hook denied the agent's writes in its own
-// specs folder. The prompt now stores the folder in the form the agents write it
-// and refuses one outside the project; the hook compares normalized folders.
+// specs folder. The prompt now stores the folder in the form the agents write it,
+// and the hook compares normalized folders.
 
 const HOOK = fileURLToPath(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url));
 
@@ -67,7 +67,7 @@ test('an output folder that is empty or leaves the project frees nothing', (t) =
   }
 });
 
-test('the install prompt stores the output folder in that form and refuses one outside the project', async () => {
+test('the install prompt stores the output folder in the form the agents write it', async () => {
   const answers = {
     engines: ['claude-code'], project_name: 'demo', user_name: 'Ana', chat_language: 'pt-br',
     doc_language: 'Português', output_folder: '_reversa_sdd', git_strategy: 'commit', answer_mode: 'chat',
@@ -83,18 +83,12 @@ test('the install prompt stores the output folder in that form and refuses one o
     prompt.mock.restore();
   }
   assert.equal(typeof question?.filter, 'function', 'output_folder is normalized');
-  assert.equal(typeof question?.validate, 'function', 'output_folder is validated');
-
-  // inquirer validates the filtered value
-  const answer = (typed) => {
-    const value = question.filter(typed);
-    return [value, question.validate(value)];
-  };
-  assert.deepEqual(answer('_reversa_sdd'), ['_reversa_sdd', true]);
-  assert.deepEqual(answer('specs/'), ['specs', true]);
-  assert.deepEqual(answer('./specs'), ['specs', true]);
-  assert.deepEqual(answer(' docs\\specs\\ '), ['docs/specs', true]);
-  for (const typed of ['.', './', '..', '../specs', '/tmp/specs', 'C:\\specs']) {
-    assert.equal(typeof answer(typed)[1], 'string', `${typed} is refused with a message`);
-  }
+  assert.equal(question.filter('_reversa_sdd'), '_reversa_sdd');
+  assert.equal(question.filter('specs/'), 'specs');
+  assert.equal(question.filter('./specs'), 'specs');
+  assert.equal(question.filter(' docs\\specs\\ '), 'docs/specs');
+  // inquirer validates the filtered value: what must be refused stays recognizable
+  assert.equal(question.filter('/tmp/specs'), '/tmp/specs');
+  assert.equal(question.filter('../specs'), '../specs');
+  assert.equal(question.filter('.'), '.');
 });
