@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -11,10 +11,11 @@ function fixture(t) {
   return root;
 }
 test('parser and analyzer emit strict JSON for non-finite inputs', t => {
+  if (spawnSync('python3', ['--version']).error?.code === 'ENOENT') return t.skip('python3 unavailable');
   const root = fixture(t);
   const run = (name, file) => JSON.parse(execFileSync('python3', [
     '-B', 'agents/reversa-highcharts-visualizer/scripts/' + name + '_data.py', file, '--encoding', 'utf-8',
-  ]));
+  ], { cwd: new URL('../', import.meta.url) }));
   const csv = join(root, 'data.csv');
   fs.writeFileSync(csv, 'key,value\na,NaN\nb,Infinity\nc,-inf\nd,\ne,12\n');
   assert.deepEqual(run('parse', csv).series[0].data, [0, 0, 0, 0, 12]);
