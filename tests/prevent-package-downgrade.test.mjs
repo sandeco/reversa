@@ -24,12 +24,14 @@ for (const online of [false, true]) {
     const moduleUrl = new URL('../lib/commands/update.js', import.meta.url);
     const script = `
       globalThis.fetch = async () => {
+        console.error("unexpected registry request");
         if (!${online}) throw Error('offline');
         return { ok: true, json: async () => ({ version: '100.0.0' }) };
       };
       await (await import(${JSON.stringify(moduleUrl)})).default([]);
     `;
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd, encoding: 'utf8' });
+    assert.doesNotMatch(result.stderr, /unexpected registry request/);
     assert.match(result.stderr, /npx reversa@latest update/);
     assert.equal(result.status, 1);
     assert.equal(readFileSync(path, 'utf8'), state);
