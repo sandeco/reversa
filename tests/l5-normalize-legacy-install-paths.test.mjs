@@ -32,8 +32,12 @@ test('legacy Windows state and hashes work on POSIX', async t => {
   const state = '.reversa/state.json';
   fs.writeFileSync(state, JSON.stringify({ created_files: legacy }));
   for (const path of paths.slice(0, 2)) fs.writeFileSync(path, 'edited');
-  new Writer(root).saveCreatedFiles();
+  const writer = new Writer(root);
+  writer.createdFiles.push(paths[0]);
+  writer.saveCreatedFiles();
   const saved = JSON.parse(fs.readFileSync(state));
+  // Also exercise the command with the original Windows spellings, before a rewrite.
+  fs.writeFileSync(state, JSON.stringify({ created_files: legacy }));
   await uninstall([]);
   assert.equal(fs.existsSync(paths[2]), false);
   for (const path of paths.slice(0, 2)) assert.equal(fs.readFileSync(path, 'utf8'), 'edited');
