@@ -44,7 +44,7 @@ $interfacesDir = Join-Path $featureDir 'interfaces'
 try {
   New-Item -ItemType Directory -Force -Path $interfacesDir | Out-Null
 } catch {
-  Write-Error "nao foi possivel criar $interfacesDir: $($_.Exception.Message)"
+  Write-Error "nao foi possivel criar ${interfacesDir}: $($_.Exception.Message)"
   exit 2
 }
 
