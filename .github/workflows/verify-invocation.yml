@@ -13,10 +13,13 @@ on:
       - 'lib/**'
       - 'templates/**'
       - 'package.json'
+      - 'package-lock.json'
+      - 'tests/**'
+      - 'scripts/gen-agents-help-catalog.mjs'
+      - '.github/workflows/verify-invocation.yml'
       - 'scripts/verify-invocation.py'
       - 'scripts/test-installer-transport.mjs'
       - 'scripts/test-code-express-compat.mjs'
-      - '.github/workflows/verify-invocation.yml'
   pull_request:
     paths:
       - 'agents/**'
@@ -24,6 +27,10 @@ on:
       - 'lib/**'
       - 'templates/**'
       - 'package.json'
+      - 'package-lock.json'
+      - 'tests/**'
+      - 'scripts/gen-agents-help-catalog.mjs'
+      - '.github/workflows/verify-invocation.yml'
       - 'scripts/verify-invocation.py'
       - 'scripts/test-installer-transport.mjs'
       - 'scripts/test-code-express-compat.mjs'
@@ -31,7 +38,12 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['18.20.2', '20', '22']
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,8 +51,12 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: ${{ matrix.node }}
       - name: Instalar dependências
         run: npm ci
       - name: Verificar (eixo de invocação + transporte + code-express)
         run: npm run verify
+      - run: npm test
+      - name: Conferir catálogo de agentes
+        if: hashFiles('scripts/gen-agents-help-catalog.mjs') != ''
+        run: node scripts/gen-agents-help-catalog.mjs --check

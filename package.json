@@ -7,6 +7,7 @@
   },
   "type": "module",
   "scripts": {
+    "test": "node --test tests/",
     "verify": "python3 scripts/verify-invocation.py && node scripts/test-installer-transport.mjs && node scripts/test-code-express-compat.mjs"
   },
   "keywords": [
