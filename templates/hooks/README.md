@@ -25,7 +25,7 @@ Adicione ao `.claude/settings.json` do projeto (crie o arquivo se não existir, 
         "hooks": [
           {
             "type": "command",
-            "command": "node .reversa/hooks/check-legacy-policy.mjs"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.reversa/hooks/check-legacy-policy.mjs\""
           }
         ]
       }
