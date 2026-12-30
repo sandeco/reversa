@@ -9,7 +9,8 @@ O que o hook bloqueia:
 - Qualquer escrita fora das pastas próprias do Reversa quando `allowLegacyEdits` é `false`, ou quando a config está ausente ou inválida (falha segura).
 - Escrita em caminho que não casa com nenhum glob de `allowedPaths` quando `allowLegacyEdits` é `true`.
 - Qualquer escrita do agente nos arquivos que configuram o enforcement: `.reversa/reversa-config.json`, `.reversa/hooks/` e `.claude/settings.json` / `.claude/settings.local.json`. Esses arquivos só mudam pela mão do usuário.
-- Escrita fora da raiz do projeto, exceto na pasta temporária do sistema e em `~/.claude`.
+- Escrita fora da raiz do projeto, exceto na pasta temporária do sistema e em `~/.claude`. Dentro de `~/.claude`, `settings.json` e `settings.local.json` também são bloqueados.
+- Requisição malformada (sem ferramenta, sem caminho do arquivo ou com campos inválidos).
 
 As pastas próprias do Reversa continuam sempre graváveis, independentemente da política. Se você escolheu uma pasta de specs ou forward diferente do padrão, ela fica registrada em `reversa-config.json` (`outputFolder` / `forwardFolder`), e é de lá que o hook a lê.
 

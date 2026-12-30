@@ -119,6 +119,12 @@ if errorlevel 1 goto verify_refuse
 set "expected="
 set /p expected=<"%sidecar%"
 for /f "tokens=1" %%h in ("%expected%") do set "expected=%%h"
+rem Reversa: hash fixado no pacote (modificacao do Reversa, Apache 2.0 secao 4b):
+rem com SHA256SUMS presente, o hash esperado vem dele, nao do servidor.
+if not exist "%~dp0SHA256SUMS" goto reversa_pin_done
+set "expected="
+for /f "usebackq tokens=1,2" %%a in ("%~dp0SHA256SUMS") do if /I "%%b"=="%asset%" set "expected=%%a"
+:reversa_pin_done
 call :check_download
 if errorlevel 1 exit /b 127
 set "actual="

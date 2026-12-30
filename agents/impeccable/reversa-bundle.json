@@ -12,5 +12,6 @@
   "repository": "https://github.com/pbakaus/impeccable",
   "syncedAt": "2026-10-21T00:46:46.141Z",
   "syncedBy": "scripts/sync-impeccable.mjs",
-  "modifications": "none: upstream .claude/skills/impeccable copied verbatim, plus agents/ (Codex marker) from .agents/skills/impeccable, LICENSE and NOTICE.md"
+  "modifications": "upstream .claude/skills/impeccable copied verbatim, plus agents/ (Codex marker) from .agents/skills/impeccable, LICENSE and NOTICE.md. Modified by Reversa: scripts/impeccable and scripts/impeccable.cmd read the expected engine hash from the added scripts/SHA256SUMS (pinned at sync time) instead of the .sha256 downloaded with the binary.",
+  "engineVersion": "0.1.16"
 }

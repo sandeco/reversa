@@ -100,7 +100,7 @@ Exporta los diagramas Mermaid encontrados en la carpeta de salida (`_reversa_sdd
 npx reversa uninstall
 ```
 
-Elimina Reversa del proyecto: borra los archivos creados por la instalación.
+Elimina Reversa del proyecto: borra los archivos creados por la instalación. Lo que modificaste o agregaste, incluso dentro de `.reversa/`, se conserva y se muestra en pantalla.
 
 !!! info "Tus archivos quedan intactos"
     `uninstall` elimina **solo** lo que Reversa creó. Ningún archivo original del proyecto es tocado. Las especificaciones generadas en `_reversa_sdd/` también se conservan por defecto.

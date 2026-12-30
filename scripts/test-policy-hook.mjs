@@ -31,9 +31,12 @@ function project(config, state) {
   return dir;
 }
 
+const fakeHome = join(base, 'home');
+mkdirSync(join(fakeHome, '.claude'), { recursive: true });
+
 function run(dir, { tool = 'Write', file, cwd = dir, raw } = {}) {
   const input = raw ?? JSON.stringify({ tool_name: tool, tool_input: { file_path: file, command: 'true' }, cwd });
-  const env = { ...process.env, TEMP: fakeTmp, TMP: fakeTmp, TMPDIR: fakeTmp };
+  const env = { ...process.env, TEMP: fakeTmp, TMP: fakeTmp, TMPDIR: fakeTmp, HOME: fakeHome, USERPROFILE: fakeHome };
   delete env.CLAUDE_PROJECT_DIR;
   const r = spawnSync(process.execPath, [HOOK], { input, env, encoding: 'utf8' });
   if (r.status !== 0) return `exit ${r.status}: ${r.stderr.trim()}`;
@@ -66,6 +69,17 @@ if (CASE_INSENSITIVE) {
   expect('config protegida com outra caixa', run(p, { file: '.reversa/REVERSA-CONFIG.json' }), 'deny');
 }
 expect('payload ilegível bloqueia', run(p, { raw: 'not json' }), 'deny');
+for (const [label, payload] of [
+  ['null', null], ['lista', []], ['texto', 'x'],
+  ['sem tool_name', { tool_input: { file_path: 'src/a.js' }, cwd: p }],
+  ['sem tool_input', { tool_name: 'Write', cwd: p }],
+  ['sem file_path', { tool_name: 'Edit', tool_input: {}, cwd: p }],
+  ['file_path não texto', { tool_name: 'Edit', tool_input: { file_path: 5 }, cwd: p }],
+  ['cwd não texto', { tool_name: 'Write', tool_input: { file_path: 'src/a.js' }, cwd: 5 }],
+]) expect(`payload malformado bloqueia (${label})`, run(p, { raw: JSON.stringify(payload) }), 'deny');
+expect('settings.json global do Claude é protegido', run(p, { file: join(fakeHome, '.claude', 'settings.json') }), 'deny');
+expect('settings.local.json global do Claude é protegido', run(p, { file: join(fakeHome, '.claude', 'settings.local.json') }), 'deny');
+expect('o resto de ~/.claude continua liberado', run(p, { file: join(fakeHome, '.claude', 'projects', 'nota.md') }), 'allow');
 expect('ferramenta que não edita arquivo passa', run(p, { tool: 'Read', file: 'src/a.js' }), 'allow');
 expect('sessão em subpasta não escapa da política', run(p, { file: join(p, 'legacy.js'), cwd: join(p, 'src') }), 'deny');
 
@@ -74,6 +88,10 @@ expect('output_folder do state.json não amplia a liberação', run(p, { file: '
 
 p = project({ ...closed, outputFolder: 'specs' });
 expect('outputFolder da config é liberado', run(p, { file: 'specs/x.md' }), 'allow');
+
+p = project({ ...closed, outputFolder: ' ./specs/ ' });
+expect('outputFolder "./specs/" vale como specs', run(p, { file: 'specs/x.md' }), 'allow');
+expect('outputFolder "./specs/" não libera o legado', run(p, { file: 'src/a.js' }), 'deny');
 
 p = project({ ...closed, outputFolder: '..' });
 expect('outputFolder inválido na config é ignorado', run(p, { file: 'src/a.js' }), 'deny');
@@ -112,6 +130,14 @@ if (linked) {
 } else {
   console.log('  · link simbólico: pulado (sem permissão para criar link)');
 }
+
+// Link quebrado em pasta liberada: gravar nele criaria o arquivo no destino
+p = project(closed);
+try {
+  mkdirSync(join(p, '_reversa_sdd'));
+  symlinkSync(join(p, 'src', 'novo'), join(p, '_reversa_sdd', 'quebrado'), process.platform === 'win32' ? 'junction' : 'dir');
+  expect('link quebrado para o legado bloqueia', run(p, { file: '_reversa_sdd/quebrado/a.js' }), 'deny');
+} catch { console.log('  · link quebrado: pulado (sem permissão para criar link)'); }
 
 // Config que é link para outro arquivo dentro de .reversa
 p = project(undefined);

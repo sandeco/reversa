@@ -166,6 +166,11 @@ if [ -n "$version" ] && [ "$os" != unknown ] && [ "$arch" != unknown ]; then
     check_download
     expected=""
     [ "$sidecar_ok" = 1 ] && expected=$(cut -d' ' -f1 < "$tmp.sha256")
+    # Reversa: hash fixado no pacote (modificação do Reversa, Apache 2.0 seção 4b):
+    # com scripts/SHA256SUMS presente, o hash esperado vem dele, não do servidor.
+    if [ -f "$dir/SHA256SUMS" ]; then
+      expected=$(awk -v a="${url##*/}" '$2 == a { print $1; exit }' "$dir/SHA256SUMS")
+    fi
     actual=""
     if command -v shasum >/dev/null 2>&1; then
       if digest=$(shasum -a 256 "$tmp" 2>/dev/null); then actual=${digest%% *}; fi

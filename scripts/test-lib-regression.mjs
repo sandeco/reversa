@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { Writer } from '../lib/installer/writer.js';
 import { ENGINES } from '../lib/installer/detector.js';
 import { listAllAgents } from '../lib/installer/prompts.js';
-import { buildManifest, saveManifest, loadManifest, fileStatus } from '../lib/installer/manifest.js';
+import { buildManifest, saveManifest, loadManifest, fileStatus, classifyFiles } from '../lib/installer/manifest.js';
 import { planUninstall, executeUninstall } from '../lib/commands/uninstall.js';
 import { extractMermaidBlocks } from '../lib/commands/export-diagrams.js';
 import { isSafeFolderName, isInsideProject } from '../lib/utils/paths.js';
@@ -165,12 +165,10 @@ console.log('\nUpdate entrega os scripts forward corrigidos:');
   writeFileSync(abs, '# versão antiga 1.3.6\n');
   // hash novo = arquivo intacto, como numa instalação 1.3.6
   const m = { ...loadManifest(r), ...buildManifest(r, [rel]) };
-  const modified = Object.entries(m).filter(([k, h]) => fileStatus(r, k, h) === 'modified').map(([k]) => k);
-  new Writer(r).refreshForwardAssets(new Set(modified));
+  new Writer(r).refreshForwardAssets(classifyFiles(r, m));
   check('script forward intacto é substituído pela versão do pacote', readFileSync(abs, 'utf8') === tpl);
   writeFileSync(abs, '# editado pelo usuário\n');
-  const modified2 = Object.entries(m).filter(([k, h]) => fileStatus(r, k, h) === 'modified').map(([k]) => k);
-  new Writer(r).refreshForwardAssets(new Set(modified2));
+  new Writer(r).refreshForwardAssets(classifyFiles(r, m));
   check('script forward modificado pelo usuário é preservado', readFileSync(abs, 'utf8') === '# editado pelo usuário\n');
 }
 

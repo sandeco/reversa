@@ -11,7 +11,7 @@
 //
 // Instalação: ver README.md nesta pasta.
 
-import { readFileSync, existsSync, realpathSync } from 'node:fs';
+import { readFileSync, existsSync, readlinkSync, realpathSync } from 'node:fs';
 import { join, resolve, relative, isAbsolute, dirname } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
 
@@ -20,6 +20,8 @@ const CONFIG_REL = '.reversa/reversa-config.json';
 // Arquivos que configuram o próprio enforcement: o agente nunca escreve neles
 const PROTECTED_FILES = [CONFIG_REL, '.claude/settings.json', '.claude/settings.local.json'];
 const PROTECTED_DIRS = ['.reversa/hooks'];
+// Settings globais do Claude Code: guardam os hooks do usuário. O resto de ~/.claude é livre
+const PROTECTED_HOME = ['settings.json', 'settings.local.json'].map((f) => join(homedir(), '.claude', f));
 
 // Pastas sempre graváveis do Reversa. As configuráveis vêm da config protegida,
 // nunca do state.json, que o agente pode editar.
@@ -52,13 +54,18 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8').replace(/^﻿/, ''));
 }
 
-// Caminho físico: resolve links do ancestral existente mais próximo
-function physical(p) {
+// Caminho físico: resolve links do ancestral existente mais próximo, inclusive
+// link quebrado (gravar nele cria o arquivo no destino)
+function physical(p, depth = 0) {
+  if (depth > 40) throw new Error(`links demais em ${p}`);
   let cur = resolve(p);
   const rest = [];
   while (!existsSync(cur)) {
     const parent = dirname(cur);
     if (parent === cur) break;
+    let link = null;
+    try { link = readlinkSync(cur); } catch { /* não é link */ }
+    if (link !== null) return physical(resolve(physical(parent, depth + 1), link, ...rest), depth + 1);
     rest.unshift(cur.slice(parent.length).replace(/^[\\/]/, ''));
     cur = parent;
   }
@@ -85,11 +92,12 @@ function findProjectRoot(cwd) {
   }
 }
 
-function isSafeFolder(name) {
-  if (typeof name !== 'string') return false;
-  const n = toPosix(name).trim().replace(/\/+$/, '');
-  if (!n || n.startsWith('/') || /^[A-Za-z]:/.test(n)) return false;
-  return n.split('/').every((seg) => seg !== '' && seg !== '.' && seg !== '..');
+// Pasta da config na forma única (`./specs/` = `specs`), ou null se inválida
+function safeFolder(name) {
+  if (typeof name !== 'string') return null;
+  const n = toPosix(name).trim().replace(/^(\.\/+)+/, '').replace(/\/+$/, '');
+  if (!n || n.startsWith('/') || /^[A-Za-z]:/.test(n)) return null;
+  return n.split('/').every((seg) => seg !== '' && seg !== '.' && seg !== '..') ? n : null;
 }
 
 // Glob simples relativo à raiz: `*` (sem `/`), `?` (um char sem `/`), `**`
@@ -122,17 +130,27 @@ function main() {
     deny('A política do Reversa não conseguiu ler a requisição da ferramenta; falha segura = bloqueado.');
   }
 
-  const toolName = payload.tool_name ?? '';
+  const malformed = (what) => deny(`A política do Reversa recebeu uma requisição malformada (${what}); falha segura = bloqueado.`);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) malformed('não é um objeto JSON');
+
+  const toolName = payload.tool_name;
+  if (typeof toolName !== 'string' || !toolName) malformed('tool_name ausente');
   if (!['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(toolName)) process.exit(0);
 
   const target = payload.tool_input?.file_path ?? payload.tool_input?.notebook_path;
-  if (!target || typeof target !== 'string') process.exit(0);
+  if (!target || typeof target !== 'string') malformed('caminho do arquivo ausente');
 
   const cwd = payload.cwd ?? process.cwd();
+  if (typeof cwd !== 'string') malformed('cwd inválido');
   const projectRoot = physical(findProjectRoot(cwd));
   CASE_INSENSITIVE = detectCaseInsensitive(projectRoot);
   const abs = physical(isAbsolute(target) ? target : resolve(cwd, target));
   const rel = toPosix(relative(projectRoot, abs));
+
+  const lexical = resolve(cwd, target);
+  if (PROTECTED_HOME.some((f) => [abs, lexical].some((p) => fold(p) === fold(f) || fold(p) === fold(physical(f))))) {
+    deny(`A política do Reversa proíbe o agente de editar \`${toPosix(lexical)}\`: esse arquivo guarda os hooks globais do usuário e só muda pela mão dele.`);
+  }
 
   // Fora da raiz do projeto: só a pasta temporária do sistema e ~/.claude
   if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) {
@@ -171,8 +189,10 @@ function main() {
 
   // Pastas próprias do Reversa: sempre graváveis (RF-07)
   const folders = [...DEFAULT_FOLDERS];
-  if (config && isSafeFolder(config.outputFolder)) folders.push(toPosix(config.outputFolder).replace(/\/+$/, ''));
-  if (config && isSafeFolder(config.forwardFolder)) folders.push(toPosix(config.forwardFolder).replace(/\/+$/, ''));
+  for (const name of [config?.outputFolder, config?.forwardFolder]) {
+    const folder = safeFolder(name);
+    if (folder) folders.push(folder);
+  }
   for (const folder of folders) {
     const key = fold(folder);
     if (relKey === key || relKey.startsWith(`${key}/`)) process.exit(0);
@@ -215,4 +235,8 @@ function main() {
   deny(`A política do Reversa proíbe alterar \`${rel}\`. Estado atual: allowLegacyEdits=true, allowedPaths=${JSON.stringify(patterns)}, e o caminho não casa com nenhum padrão. Para liberar, adicione o glob correspondente em allowedPaths de \`${CONFIG_REL}\`.`);
 }
 
-main();
+try {
+  main();
+} catch (err) {
+  deny(`A política do Reversa falhou ao avaliar a requisição (${err.message}); falha segura = bloqueado.`);
+}

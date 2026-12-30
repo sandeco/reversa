@@ -440,7 +440,7 @@ npx reversa uninstall    # Remove Reversa from the project
 ```
 
 The `update` command detects files you modified via SHA-256 and never overwrites customizations.
-The `uninstall` command removes only files created by Reversa — nothing from the legacy project is touched.
+The `uninstall` command removes only files that Reversa recorded and you haven't changed. Files you modified or added, including inside `.reversa/`, are kept and listed.
 
 ---
 

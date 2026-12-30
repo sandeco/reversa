@@ -27,6 +27,7 @@ const steps = [
   [process.execPath, ['scripts/test-code-express-compat.mjs']],
   [process.execPath, ['scripts/test-policy-hook.mjs']],
   [process.execPath, ['scripts/test-lib-regression.mjs']],
+  [process.execPath, ['scripts/test-commands.mjs']],
 ];
 
 for (const [cmd, args] of steps) {
