@@ -31,7 +31,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
     
     
       
@@ -39,7 +39,7 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
       
         
         <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
@@ -549,6 +549,17 @@
     <span class="md-ellipsis">
       
         add-engine
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#export-diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        export-diagrams
       
     </span>
   </a>
@@ -2237,6 +2248,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../invocation-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Invocation policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -2348,6 +2386,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#export-diagrams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        export-diagrams
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#uninstall" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2432,8 +2481,13 @@
 </code></pre></div>
 <p>Adds support for an AI engine that wasn't present when you installed. For example: you installed only for Claude Code and now want to add Codex.</p>
 <hr />
+<h3 id="export-diagrams"><code>export-diagrams</code><a class="headerlink" href="#export-diagrams" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>npx<span class="w"> </span>reversa<span class="w"> </span>export-diagrams<span class="w"> </span><span class="o">[</span>--format<span class="o">=</span>svg<span class="p">|</span>png<span class="o">]</span><span class="w"> </span><span class="o">[</span>--output<span class="o">=</span>&lt;folder&gt;<span class="o">]</span>
+</code></pre></div>
+<p>Exports the Mermaid diagrams found in the output folder (<code>_reversa_sdd/</code> by default) as SVG (default) or PNG images, saved in <code>&lt;output folder&gt;/diagrams/</code> or in the <code>--output</code> folder, which must be inside the project. Requires <code>npm install -g @mermaid-js/mermaid-cli</code>.</p>
+<hr />
 <h3 id="uninstall"><code>uninstall</code><a class="headerlink" href="#uninstall" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>npx<span class="w"> </span>reversa<span class="w"> </span>uninstall
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>npx<span class="w"> </span>reversa<span class="w"> </span>uninstall
 </code></pre></div>
 <p>Removes Reversa from the project: deletes the files created by the installation (<code>.reversa/</code>, <code>.agents/skills/reversa-*/</code>, engine entry files).</p>
 <div class="admonition info">
@@ -2504,7 +2558,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link", "content.tooltips"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
       
     
   </body>
